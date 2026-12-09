@@ -47,7 +47,32 @@ Bootstrap checks executed successfully:
 - Magnitude archive checksum, flat regular-file archive validation, extraction,
   `--version` (0.3.23), `--help` and bundled CLI documentation.
 
-The system setup script is prepared but has not executed successfully. It pins
-direct packages to current Ubuntu archive versions; transitive dependencies are
-resolved by apt and recorded after installation, not fully locked yet. It does
-not replace the kernel or install ROCm from another Ubuntu release.
+System setup executed successfully by the owner in the host terminal, including
+the approved LVM growth. Independently rechecked from this session:
+
+- Root filesystem 1,965,172,678,656 bytes; about 1.79TB available afterwards.
+- `/swap-oracle` active, 64GiB, root-owned mode 600; original 8GiB swap retained.
+- Swappiness 1. Docker and containerd active and enabled at boot.
+- Docker 29.1.3-0ubuntu4.1; Compose 2.40.3+ds1-0ubuntu1.
+- Mesa 26.2.4-1ubuntu1~26.04.1; Vulkan tools 1.4.341.0+dfsg1-1;
+  actual RADV STRIX_HALO / Radeon 8060S enumeration passed in owner terminal.
+- Wireshark/TShark 4.6.4-1 installed; TShark binary runs.
+- XRT libxrt2 1:2.21.75+dfsg-4 installed; NPU execution pending.
+
+System setup pins direct Ubuntu packages; transitive dependencies are resolved
+by apt and recorded under `/var/lib/oracle/packages-installed.txt`, not fully
+locked yet. Headless Vulkan prints expected DISPLAY/XDG warnings; it enumerated
+the physical GPU as well as llvmpipe. Shader execution remains untested.
+
+Magnitude canonical headless layout installed under `~/.magnitude/cli/0.3.23`.
+Config pins 0.3.23, disables automatic updates and external network access, and
+stores models under this repository's ignored `.oracle/models`. API live at
+127.0.0.1:10100. With refreshed render-group access, the live hardware query
+detects the Radeon 8060S Vulkan backend. This is detection, not inference proof.
+
+**Confirmed council blocker:** Magnitude 0.3.23 rejects the upstream
+MiniCPM5-15B-A2.5B Q4_K_M architecture `minicpm5_moe`: `no registered model
+family recognizes architecture "minicpm5_moe"`. The check uses upstream GGUF
+revision `9f0e57b2c67d789c4d746ea10090653fa37886c9` to test architecture support;
+it is not a substitution for the requested abliterated checkpoint. The requested
+CPU/Magnitude council assignment is not deployable with this runtime release.
