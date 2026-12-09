@@ -1,0 +1,10 @@
+{
+  "version": "0.3.23",
+  "source": "https://github.com/magnitudedev/magnitude",
+  "commit": "3fbd80ca2c78e5061b095a500c72466398243fed",
+  "platform": "linux-x64-gnu",
+  "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.23/magnitude-cli-only-linux-x64-gnu.tar.gz",
+  "sha256": "20a1a4f97e9e87089f34ac67669809925582cc53d36f55f11182d3dde47efcde",
+  "bytes": 88636860,
+  "license": "Apache-2.0"
+}
