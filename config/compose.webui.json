@@ -1,0 +1,43 @@
+{
+  "services": {
+    "open-webui": {
+      "image": "@@IMAGE@@",
+      "container_name": "oracle-open-webui",
+      "network_mode": "host",
+      "cgroup_parent": "oracle-ai.slice",
+      "user": "@@USER@@",
+      "restart": "unless-stopped",
+      "env_file": ["/etc/oracle/webui.env"],
+      "environment": {
+        "HOST": "127.0.0.1",
+        "PORT": "3000",
+        "FORWARDED_ALLOW_IPS": "127.0.0.1",
+        "WEBUI_AUTH": "true",
+        "ENABLE_OLLAMA_API": "false",
+        "OPENAI_API_BASE_URL": "http://127.0.0.1:10110/v1",
+        "OPENAI_API_BASE_URLS": "http://127.0.0.1:10110/v1",
+        "OFFLINE_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "RAG_EMBEDDING_ENGINE": "openai",
+        "RAG_EMBEDDING_MODEL": "oracle-embedding",
+        "RAG_OPENAI_API_BASE_URL": "http://127.0.0.1:10110/v1",
+        "XDG_CACHE_HOME": "/app/backend/data/cache",
+        "HF_HOME": "/app/backend/data/cache/huggingface",
+        "MPLCONFIGDIR": "/app/backend/data/cache/matplotlib"
+      },
+      "volumes": ["@@DATA@@:/app/backend/data"],
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges:true"],
+      "mem_limit": "2g",
+      "cpus": 2,
+      "healthcheck": {
+        "test": ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:3000/health"],
+        "interval": "15s",
+        "timeout": "5s",
+        "start_period": "90s",
+        "retries": 8
+      },
+      "logging": {"driver": "json-file", "options": {"max-size": "10m", "max-file": "3"}}
+    }
+  }
+}

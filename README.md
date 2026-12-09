@@ -3,6 +3,13 @@
 Turnkey installation in progress. **The requested AI platform is not installed.**
 Measured results and blockers: [validation](docs/VALIDATION.md).
 
+Power-cycle requirement: every installed interface, API, model registry, cache,
+agent and supporting service must start unattended and recover automatically.
+All startup settings must be scripted here. Model availability means on-demand
+loading with resource admission; it does not mean every weight and context stays
+resident. A component is not turnkey-complete until startup and recovery checks
+have passed. No reboot is triggered automatically during installation.
+
 ```bash
 ./install.sh list
 ./install.sh preflight

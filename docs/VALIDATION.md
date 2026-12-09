@@ -119,9 +119,13 @@ FastFlowLM **1.0.15** and libxrt-npu2 **1:2.21.75+dfsg-4** installed. The initia
 8MiB memlock ceiling blocked NPU validation. The installer now sets render-group
 PAM memlock limits to unlimited and applies them immediately to validation.
 The owner's rerun passed: XDNA2 aie2p, 8 columns, firmware **1.1.2.65**, amdxdna
-**0.7**, memlock infinity. This is device validation; GPT-OSS inference is pending.
+**0.7**, memlock infinity. GPT-OSS actual NPU chat, tool calls, strict JSON and SSE also passed; see the committed functional benchmark.
 
 The two-family warm benchmark uses 256 output tokens per model, two trials and
 alternating sequential order, then simultaneous requests. Reports include actual
 token counts, wall times, runtime timings, GPU busy, per-process CPU use and
 minimum available RAM. It does not represent the complete four-family council.
+
+Core startup deployment, private HTTPS checks and remaining cold-boot/client checks
+are recorded in [STARTUP.md](STARTUP.md). The measured memory allocation baseline
+and unapplied firmware/TTM candidate are recorded in [UNIFIED-MEMORY.md](UNIFIED-MEMORY.md).

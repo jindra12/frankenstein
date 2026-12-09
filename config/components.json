@@ -4,36 +4,46 @@
   "implemented": {
     "preflight": "Host inventory only; hardware functionality requires runtime tests",
     "resources": "Admission calculator only; not a process scheduler",
-    "magnitude": "Pinned CLI install and version/help checks; inference not validated"
+    "magnitude": "0.3.23 canonical layout; actual Inkling Vulkan inference validated",
+    "system": "Host-tested root expansion, 64GiB extra swap, swappiness 1, pinned base dependencies",
+    "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
+    "fastflowlm": "1.0.15, XRT 2.21.75, amdxdna 0.7; NPU model inference passed",
+    "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
+    "inkling": "Exact v3.1 Q4/BF16/DFlash2; GPU chat, tools, structured outputs, streaming and vision passed",
+    "minicpm5": "Exact abliterated Q4 + DSpark; CPU chat/tools/JSON/streaming passed at 4K test context",
+    "gpt-oss": "Exact Q4NX/MXFP4 NPU checkpoint; 32K configured; chat/tools/JSON/streaming passed",
+    "startup": "Six core units enabled; private HTTPS and persistent web chat healthy; cold boot not yet tested",
+    "api": "Authenticated loopback gateway lists installed models; managed Inkling chat/tools/JSON/SSE/vision passed"
   },
   "pending": {
-    "system": "Administrative authentication required in installer execution context",
-    "storage": "Root LVM expansion approved; LVM inspection requires administrator access",
-    "memory": "64GiB VRAM reported; Linux RAM 61.4GiB; dynamic memory and 64GiB swap pending",
-    "rocm": "gfx1151 detected; user-space installation and acceleration test pending",
-    "vulkan": "Mesa installation and actual shader/inference test pending",
-    "xdna2": "amdxdna bound; FastFlowLM 1.0.15 package available; NPU execution pending",
+    "memory": "HIP allocation baseline passed; small UMA plus 96GiB TTM candidate documented, unapplied; post-change and three-processor tests pending",
+    "vulkan": "Actual Radeon Vulkan inference passed; dedicated stable-diffusion.cpp pipeline pending",
     "docker": "Docker, Compose and container restart verification pending",
-    "llama.cpp": "Source revision, build and exact model compatibility pending",
     "stable-diffusion.cpp": "Vulkan build and generated image validation pending",
     "comfyui": "ROCm environment and workflow outputs pending",
     "models": "Artifact manifests, compatibility, inference, tools and context benchmarks pending",
     "specialists": "Per-model runtime and specialized output validation pending",
     "multimedia": "Dedicated pipelines, isolation and actual generated outputs pending",
-    "council": "MiniCPM5 Magnitude CPU compatibility and concurrent utilization benchmarks pending",
+    "council": "Two-family CPU/GPU sequential/concurrent benchmark passed; NPU functional checks passed; four-family council pending",
     "scheduler": "Atomic reservations, dynamic residency, eviction and context persistence pending",
     "hermes": "Pinned source, orchestration, MCP and skills validation pending",
     "opencode": "Pinned source, integration and Codex history migration pending",
-    "webui": "Local authentication, shared histories and multimedia interface pending",
-    "api": "Unified authenticated API and protocol conformance tests pending",
+    "webui": "Installed, healthy and persistent; owner signup and external-device access pending",
+    "api": "Responses conformance, embeddings and full scheduler integration pending",
     "mcp": "Browser, CAD, multimedia and resource integrations plus tool-call validation pending",
     "model-management": "Owner approval, artifact locks, registration, inference and memory reclamation pending",
     "rag": "Crawl4AI, SearXNG, Qdrant, embeddings, reranker and citation tests pending",
-    "networking": "WireGuard endpoint and peer details needed; private HTTPS and isolation pending",
+    "networking": "Private Tailscale HTTPS works from owner client. Hosted coordination exception; manual per-peer PSKs not implemented.",
     "recovery": "WOL, watchdog, restart and Tapo P110 access/recovery tests pending",
-    "wireshark": "Package installation pending",
-    "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending"
+    "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending",
+    "startup": "Cold-boot validation and startup for remaining uninstalled interfaces pending",
+    "qwen4": "Exact core/table/projector acquired and locally assembled; Magnitude recognizes qwen4exp and native MTP; inference pending"
   },
-  "excluded": ["Halogen"],
-  "constraints": {"ram_headroom_bytes": 20000000000, "ssd_min_free_fraction": 0.2}
+  "excluded": [
+    "Halogen"
+  ],
+  "constraints": {
+    "ram_headroom_bytes": 20000000000,
+    "ssd_min_free_fraction": 0.2
+  }
 }
