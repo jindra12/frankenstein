@@ -22,12 +22,12 @@ def read(path):
         return None
 
 
-def inventory():
+def inventory(storage_path=ROOT):
     mem = {}
     for line in Path('/proc/meminfo').read_text().splitlines():
         key, value = line.split(':', 1)
         mem[key] = int(value.strip().split()[0]) * 1024
-    disk = shutil.disk_usage(ROOT)
+    disk = shutil.disk_usage(storage_path)
     pci = []
     for device in sorted(Path('/sys/bus/pci/devices').glob('*')):
         driver = device / 'driver'
@@ -51,7 +51,7 @@ def inventory():
                          Path('/proc/cpuinfo').read_text().splitlines()
                          if x.startswith('model name')), None),
             'memory': {k: mem.get(k) for k in ('MemTotal', 'MemAvailable', 'SwapTotal')},
-            'storage': {'path': str(ROOT), 'total': disk.total, 'free': disk.free,
+            'storage': {'path': str(storage_path), 'total': disk.total, 'free': disk.free,
                         'free_fraction': disk.free / disk.total},
             'devices': nodes, 'pci': pci, 'gpus': gpus,
             'swappiness': read('/proc/sys/vm/swappiness')}
