@@ -1,0 +1,269 @@
+{
+  "configuration": "Current BIOS and kernel settings; no tuning applied",
+  "ram_headroom_bytes": 20000000000,
+  "cases": [
+    {
+      "kind": "device",
+      "bytes": 1073741824,
+      "allocation_seconds": 0.159427,
+      "gpu_write_seconds": 0.0234726,
+      "gpu_write_GB_per_second": 45.7445,
+      "available_ram_after_touch": 35230445568,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35346092032,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "154939392",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18661376",
+          "gpu_busy_percent": "0"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35317915648,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "device",
+      "bytes": 4294967296,
+      "allocation_seconds": 0.0645046,
+      "gpu_write_seconds": 0.0316242,
+      "gpu_write_GB_per_second": 135.812,
+      "available_ram_after_touch": 35217248256,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35317420032,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "155009024",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "2"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35236425728,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "device",
+      "bytes": 8589934592,
+      "allocation_seconds": 0.120308,
+      "gpu_write_seconds": 0.051823,
+      "gpu_write_GB_per_second": 165.755,
+      "available_ram_after_touch": 35177402368,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35236425728,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "4596858880",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "10"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35253940224,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "host",
+      "bytes": 1073741824,
+      "allocation_seconds": 0.197127,
+      "gpu_write_seconds": 0.0200487,
+      "gpu_write_GB_per_second": 53.5568,
+      "available_ram_after_touch": 34092871680,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35253940224,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "8891826176",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "25"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35266494464,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "host",
+      "bytes": 4294967296,
+      "allocation_seconds": 0.52491,
+      "gpu_write_seconds": 0.0358695,
+      "gpu_write_GB_per_second": 119.739,
+      "available_ram_after_touch": 30766678016,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35266494464,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "155009024",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "25"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35145637888,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "host",
+      "bytes": 8589934592,
+      "allocation_seconds": 1.06139,
+      "gpu_write_seconds": 0.057529,
+      "gpu_write_GB_per_second": 149.315,
+      "available_ram_after_touch": 26417405952,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35145637888,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "155017216",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "14"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35149533184,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "managed",
+      "bytes": 1073741824,
+      "allocation_seconds": 0.0665082,
+      "gpu_write_seconds": 0.0164053,
+      "gpu_write_GB_per_second": 65.4511,
+      "available_ram_after_touch": 33949523968,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35149533184,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "155004928",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "6"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35088228352,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "managed",
+      "bytes": 4294967296,
+      "allocation_seconds": 9.47945,
+      "gpu_write_seconds": 0.080233,
+      "gpu_write_GB_per_second": 53.5312,
+      "available_ram_after_touch": 30912524288,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35087732736,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "155004928",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "7"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35297062912,
+        "SwapTotal": 77309403136
+      }
+    },
+    {
+      "kind": "managed",
+      "bytes": 8589934592,
+      "allocation_seconds": 45.7569,
+      "gpu_write_seconds": 0.0553157,
+      "gpu_write_GB_per_second": 155.289,
+      "available_ram_after_touch": 26674003968,
+      "verified": true,
+      "status": "passed",
+      "memory_before": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35297062912,
+        "SwapTotal": 77309403136
+      },
+      "gpu_before": [
+        {
+          "mem_info_vram_total": "68719476736",
+          "mem_info_vram_used": "156217344",
+          "mem_info_gtt_total": "32981757952",
+          "mem_info_gtt_used": "18706432",
+          "gpu_busy_percent": "2"
+        }
+      ],
+      "memory_after_free": {
+        "MemTotal": 65963515904,
+        "MemAvailable": 35379109888,
+        "SwapTotal": 77309403136
+      }
+    }
+  ],
+  "passed": true,
+  "minimum_available_memory_bytes": 26413129728
+}

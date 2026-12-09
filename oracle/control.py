@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import sys
 
@@ -35,7 +36,10 @@ def inventory(storage_path=ROOT):
                     'device': read(device / 'device'),
                     'driver': driver.resolve().name if driver.exists() else None})
     gpus = []
-    for device in sorted(Path('/sys/class/drm').glob('card[0-9]*/device')):
+    for card in sorted(Path('/sys/class/drm').glob('card*')):
+        if not re.fullmatch(r'card\d+',card.name):
+            continue
+        device=card/'device'
         gpus.append({key: read(device / key) for key in (
             'mem_info_vram_total', 'mem_info_vram_used',
             'mem_info_gtt_total', 'mem_info_gtt_used', 'gpu_busy_percent')})
