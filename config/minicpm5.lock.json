@@ -1,0 +1,28 @@
+{
+  "id": "minicpm5-abliterated",
+  "requested": "MiniCPM5-15B-A2.5B Abliterated Q4 with DSpark on CPU",
+  "license": "apache-2.0",
+  "processor": "cpu",
+  "runtime": "llama.cpp-v1.1.1-cpu",
+  "runtime_exception": "Owner authorized a compatible CPU runtime after Magnitude 0.3.23 rejected minicpm5_moe",
+  "provenance": "mradermacher GGUF from mondk directional-ablation checkpoint, revision 87ff040a543a5df816ee7e7b15a3d982466dea4c",
+  "artifacts": [
+    {
+      "repository": "mradermacher/MiniCPM5-15B-A2.5B-Uncensored-GGUF",
+      "revision": "d6dbb7868cfdb3b4ab939736536bd9b5ce5e0cb1",
+      "filename": "MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf",
+      "bytes": 9115881312,
+      "sha256": "393f9f15ab842b2f5438a6f107d4cba4f615677fa502694009c996ee96f05ce5"
+    },
+    {
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF",
+      "revision": "fbb7871fae0a29ca526185497e6aafe15e024e99",
+      "filename": "MiniCPM5-15B-A2.5B-DSpark.gguf",
+      "bytes": 862445472,
+      "sha256": "13841d58795d722acfe260b30f8ef2bcd7dfa83709309287d399bb7ecd46df9e"
+    }
+  ],
+  "context_target": 524288,
+  "inference_validated": false,
+  "draft_lineage_caveat": "Draft trained for upstream base; acceptance and speed must be measured on abliterated target"
+}

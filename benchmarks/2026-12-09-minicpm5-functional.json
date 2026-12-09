@@ -1,0 +1,87 @@
+{
+  "date_utc": "2026-12-09",
+  "model": "MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf",
+  "passed": true,
+  "minimum_available_memory_bytes": 50230882304,
+  "maximum_gpu_busy_percent": 17,
+  "test_results": {
+    "chat": {
+      "seconds": 0.23689202700006717,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 26,
+        "total_tokens": 28,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 26,
+        "prompt_ms": 146.312,
+        "prompt_per_token_ms": 5.627384615384615,
+        "prompt_per_second": 177.7024440920772,
+        "predicted_n": 2,
+        "predicted_ms": 82.635,
+        "predicted_per_token_ms": 82.635,
+        "predicted_per_second": 12.10140981424336,
+        "draft_n": 3,
+        "draft_n_accepted": 0
+      }
+    },
+    "tools": {
+      "seconds": 1.2708340780000071,
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 232,
+        "total_tokens": 253,
+        "prompt_tokens_details": {
+          "cached_tokens": 2
+        }
+      },
+      "timings": {
+        "cache_n": 2,
+        "prompt_n": 230,
+        "prompt_ms": 791.906,
+        "prompt_per_token_ms": 3.443069565217391,
+        "prompt_per_second": 290.43851164153324,
+        "predicted_n": 21,
+        "predicted_ms": 475.29,
+        "predicted_per_token_ms": 23.7645,
+        "predicted_per_second": 42.079572471543685,
+        "draft_n": 27,
+        "draft_n_accepted": 11
+      }
+    },
+    "structured": {
+      "seconds": 0.3899375430000873,
+      "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 27,
+        "total_tokens": 36,
+        "prompt_tokens_details": {
+          "cached_tokens": 10
+        }
+      },
+      "timings": {
+        "cache_n": 10,
+        "prompt_n": 17,
+        "prompt_ms": 105.362,
+        "prompt_per_token_ms": 6.197764705882353,
+        "prompt_per_second": 161.34849376435528,
+        "predicted_n": 9,
+        "predicted_ms": 280.567,
+        "predicted_per_token_ms": 35.070875,
+        "predicted_per_second": 28.513688352514727,
+        "draft_n": 15,
+        "draft_n_accepted": 3
+      }
+    },
+    "streaming": {
+      "seconds": 0.14471632299955672,
+      "usage": null,
+      "timings": null
+    }
+  },
+  "scope": "Short functional requests; not sustained throughput or full-context validation"
+}
