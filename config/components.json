@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "complete": false,
+  "implemented": {
+    "preflight": "Host inventory only; hardware functionality requires runtime tests",
+    "resources": "Admission calculator only; not a process scheduler",
+    "magnitude": "Pinned CLI install and version/help checks; inference not validated"
+  },
+  "pending": {
+    "system": "Administrative authentication required in installer execution context",
+    "storage": "Root LVM expansion approved; LVM inspection requires administrator access",
+    "memory": "64GiB VRAM reported; Linux RAM 61.4GiB; dynamic memory and 64GiB swap pending",
+    "rocm": "gfx1151 detected; user-space installation and acceleration test pending",
+    "vulkan": "Mesa installation and actual shader/inference test pending",
+    "xdna2": "amdxdna bound; FastFlowLM 1.0.15 package available; NPU execution pending",
+    "docker": "Docker, Compose and container restart verification pending",
+    "llama.cpp": "Source revision, build and exact model compatibility pending",
+    "stable-diffusion.cpp": "Vulkan build and generated image validation pending",
+    "comfyui": "ROCm environment and workflow outputs pending",
+    "models": "Artifact manifests, compatibility, inference, tools and context benchmarks pending",
+    "specialists": "Per-model runtime and specialized output validation pending",
+    "multimedia": "Dedicated pipelines, isolation and actual generated outputs pending",
+    "council": "MiniCPM5 Magnitude CPU compatibility and concurrent utilization benchmarks pending",
+    "scheduler": "Atomic reservations, dynamic residency, eviction and context persistence pending",
+    "hermes": "Pinned source, orchestration, MCP and skills validation pending",
+    "opencode": "Pinned source, integration and Codex history migration pending",
+    "webui": "Local authentication, shared histories and multimedia interface pending",
+    "api": "Unified authenticated API and protocol conformance tests pending",
+    "mcp": "Browser, CAD, multimedia and resource integrations plus tool-call validation pending",
+    "model-management": "Owner approval, artifact locks, registration, inference and memory reclamation pending",
+    "rag": "Crawl4AI, SearXNG, Qdrant, embeddings, reranker and citation tests pending",
+    "networking": "WireGuard endpoint and peer details needed; private HTTPS and isolation pending",
+    "recovery": "WOL, watchdog, restart and Tapo P110 access/recovery tests pending",
+    "wireshark": "Package installation pending",
+    "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending"
+  },
+  "excluded": ["Halogen"],
+  "constraints": {"ram_headroom_bytes": 20000000000, "ssd_min_free_fraction": 0.2}
+}
