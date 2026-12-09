@@ -1,0 +1,265 @@
+{
+  "version": "7.14.0-3",
+  "gpu": "gfx1151",
+  "repository": "https://repo.amd.com/rocm/packages-multi-arch/ubuntu2604",
+  "packages": [
+    {
+      "Package": "amdrocm-amdsmi7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-amdsmi7.14_7.14.0-3_amd64.deb",
+      "Size": "4305512",
+      "SHA256": "f0004a48ebec4e8e2c059cc196058e870eeb8ab38daa3b58c24e350f7b42b20c",
+      "Installed-Size": 36482
+    },
+    {
+      "Package": "amdrocm-base7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-base7.14_7.14.0-3_amd64.deb",
+      "Size": "984356",
+      "SHA256": "4221475e72a3481ae746f7562d6db2094133bb5b9c394fd7f9f1820a5f83695b",
+      "Installed-Size": 5286
+    },
+    {
+      "Package": "amdrocm-blas-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-blas-host7.14_7.14.0-3_amd64.deb",
+      "Size": "17834224",
+      "SHA256": "6ae820948d8aa9cbcdfcbadcd1bb0b8e2601b08e329463ef88259b354ae77118",
+      "Installed-Size": 279503
+    },
+    {
+      "Package": "amdrocm-blas7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-blas7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "53105116",
+      "SHA256": "0e3ef5efb688114b036d09ceea520c7d63e6b4e76d3e06551c3894bf3236b26a",
+      "Installed-Size": 70882
+    },
+    {
+      "Package": "amdrocm-ck7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-ck7.14_7.14.0-3_amd64.deb",
+      "Size": "182839856",
+      "SHA256": "c0fb55060b3d1ab5a0aa903dd1a67336572d325c0930f6b2b8102865db8ab61b",
+      "Installed-Size": 2382550
+    },
+    {
+      "Package": "amdrocm-core7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-core7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "2928",
+      "SHA256": "241de187bd95e040bcd5b00e88b9b23bb53b839c5b785f39c4fe96c9d78c70fe",
+      "Installed-Size": 15
+    },
+    {
+      "Package": "amdrocm-debugger7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-debugger7.14_7.14.0-3_amd64.deb",
+      "Size": "24993404",
+      "SHA256": "951345de64afff64e51d7f712c575a4afd4b66dfff4131d3bf5c36b7485b9898",
+      "Installed-Size": 90255
+    },
+    {
+      "Package": "amdrocm-decode7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-decode7.14_7.14.0-3_amd64.deb",
+      "Size": "754876",
+      "SHA256": "bd936c7fa02fe4d4fd90a5bb9d6f881e696eaf2f63757fbecaa77059ff8840b8",
+      "Installed-Size": 3786
+    },
+    {
+      "Package": "amdrocm-dnn-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-dnn-host7.14_7.14.0-3_amd64.deb",
+      "Size": "10916724",
+      "SHA256": "60b5881d4de4965e8c943505bdf3de644b4f654f95d82d4929ce3f81bd543296",
+      "Installed-Size": 473817
+    },
+    {
+      "Package": "amdrocm-dnn7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-dnn7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "70015748",
+      "SHA256": "b09507f24042c4b4c5bb7cc1f23598de9399f40d46c5db9d5e2eba720e980ec6",
+      "Installed-Size": 348975
+    },
+    {
+      "Package": "amdrocm-fft-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-fft-host7.14_7.14.0-3_amd64.deb",
+      "Size": "2775708",
+      "SHA256": "fb7b39883e51e25fbe9bd46aa4b76b089cd0edfea97be80e8631a85c6c70934d",
+      "Installed-Size": 13591
+    },
+    {
+      "Package": "amdrocm-fft7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-fft7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "3968",
+      "SHA256": "152fea84cdae050455d94380e91b4f890b774f87970460cd66e0badc22262e7c",
+      "Installed-Size": 13
+    },
+    {
+      "Package": "amdrocm-hipfile7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-hipfile7.14_7.14.0-3_amd64.deb",
+      "Size": "181692",
+      "SHA256": "c2cf1a5b075601b9a1cb8813f52f4dedde910e470e5598a42d67188cb0523a27",
+      "Installed-Size": 1016
+    },
+    {
+      "Package": "amdrocm-hipify7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-hipify7.14_7.14.0-3_amd64.deb",
+      "Size": "13299888",
+      "SHA256": "376e7958128d6938400b567d65f482ebd204224e3e75a73692c822ea9fd4fdc2",
+      "Installed-Size": 59405
+    },
+    {
+      "Package": "amdrocm-jpeg7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-jpeg7.14_7.14.0-3_amd64.deb",
+      "Size": "253868",
+      "SHA256": "09f125d176b83e70dcf6ccbcc1a638df940d08ba87664f912ee44bf45dd48a0e",
+      "Installed-Size": 2229
+    },
+    {
+      "Package": "amdrocm-llvm-dev7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-llvm-dev7.14_7.14.0-3_amd64.deb",
+      "Size": "147553272",
+      "SHA256": "d5319c83a26687ece983b03da6d68ca6b3dcf3f20313c5c93efd7fd9df9b7de9",
+      "Installed-Size": 2023432
+    },
+    {
+      "Package": "amdrocm-llvm7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-llvm7.14_7.14.0-3_amd64.deb",
+      "Size": "145850548",
+      "SHA256": "46f336f876528d0c2c98503491cb1e1e176986caaf2ea281f84c56c1a8822747",
+      "Installed-Size": 859574
+    },
+    {
+      "Package": "amdrocm-math-common7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-math-common7.14_7.14.0-3_amd64.deb",
+      "Size": "15018348",
+      "SHA256": "fc6c0a3388a0e662c26924668404ac65f4293cc2e1274b69da5aa73837685817",
+      "Installed-Size": 99729
+    },
+    {
+      "Package": "amdrocm-profiler-base7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-profiler-base7.14_7.14.0-3_amd64.deb",
+      "Size": "19978232",
+      "SHA256": "ae0657637788e4e22f8a8a56b7465751650465efda0f56eb7e1498f24950ac48",
+      "Installed-Size": 124583
+    },
+    {
+      "Package": "amdrocm-rand-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-rand-host7.14_7.14.0-3_amd64.deb",
+      "Size": "17506260",
+      "SHA256": "9ee4c29fd1360b5169009136dd8223e81272113945572e25abe9ffa57882854c",
+      "Installed-Size": 52874
+    },
+    {
+      "Package": "amdrocm-rand7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-rand7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "1415036",
+      "SHA256": "04842fb48b049fb1dd416111ccb8773702d2903ed069c6116883f9066a3b7484",
+      "Installed-Size": 3111
+    },
+    {
+      "Package": "amdrocm-rccl-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-rccl-host7.14_7.14.0-3_amd64.deb",
+      "Size": "1072852",
+      "SHA256": "0d418c1f2a5f15d329e26458a39a395d8236b10cc16397922e1df61e699b90d6",
+      "Installed-Size": 4262
+    },
+    {
+      "Package": "amdrocm-rccl7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-rccl7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "19537008",
+      "SHA256": "2cdf93160d63d3e329399de716b9261b9c9b6f776b09ffbe7bab4746f7d86ed3",
+      "Installed-Size": 19166
+    },
+    {
+      "Package": "amdrocm-rocshmem7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-rocshmem7.14_7.14.0-3_amd64.deb",
+      "Size": "36390424",
+      "SHA256": "cc6bce1b709aa25e9e4d23b088af5aa39ab3b33e69c1831db24a539cb073420e",
+      "Installed-Size": 407266
+    },
+    {
+      "Package": "amdrocm-runtime-dev7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-runtime-dev7.14_7.14.0-3_amd64.deb",
+      "Size": "506444",
+      "SHA256": "2b3f822939a87291ccf19670c3a0a20472df6aa4ae3042472988afa7de552e8d",
+      "Installed-Size": 4942
+    },
+    {
+      "Package": "amdrocm-runtime7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-runtime7.14_7.14.0-3_amd64.deb",
+      "Size": "13846040",
+      "SHA256": "3b940320e839d68e05360ef70e6c4d3222cd135a4b02d68ece2267366330748c",
+      "Installed-Size": 48331
+    },
+    {
+      "Package": "amdrocm-solver-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-solver-host7.14_7.14.0-3_amd64.deb",
+      "Size": "2888560",
+      "SHA256": "a90bdb7806459ec274446dac2dafe5355290211068f4f719348ab578e55589a7",
+      "Installed-Size": 29834
+    },
+    {
+      "Package": "amdrocm-solver7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-solver7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "1252",
+      "SHA256": "736ab9ee57018110fd6299eeaf092edcc67d9fbf38ea671f1843241174bdf3db",
+      "Installed-Size": 9
+    },
+    {
+      "Package": "amdrocm-sparse-host7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-sparse-host7.14_7.14.0-3_amd64.deb",
+      "Size": "8149120",
+      "SHA256": "44fcdf4dde5b78c5dcc36fe59f6dcf37cb2b6cbcab76a257c8a55e9ac4a246b3",
+      "Installed-Size": 75745
+    },
+    {
+      "Package": "amdrocm-sparse7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-sparse7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "1248",
+      "SHA256": "735c32e3b322ed32476dd343e4c46bffa7d9ac48c98a53acb538c9f251e6ec75",
+      "Installed-Size": 9
+    },
+    {
+      "Package": "amdrocm-sysdeps7.14",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm-sysdeps7.14_7.14.0-3_amd64.deb",
+      "Size": "13949100",
+      "SHA256": "6e6ab8b0560f9157ceb2afefe481eddb93789041cbb53137018571d749205a8b",
+      "Installed-Size": 61838
+    },
+    {
+      "Package": "amdrocm7.14-gfx1151",
+      "Version": "7.14.0-3",
+      "Filename": "pool/main/amdrocm7.14-gfx1151_7.14.0-3_amd64.deb",
+      "Size": "1220",
+      "SHA256": "d94824fd8a75be9c9450052c5cad8f0b6eedb8b0576e8e3bc4381599487d055f",
+      "Installed-Size": 9
+    }
+  ],
+  "download_bytes": 825932832,
+  "installed_bytes": 7764499456
+}

@@ -76,3 +76,52 @@ family recognizes architecture "minicpm5_moe"`. The check uses upstream GGUF
 revision `9f0e57b2c67d789c4d746ea10090653fa37886c9` to test architecture support;
 it is not a substitution for the requested abliterated checkpoint. The requested
 CPU/Magnitude council assignment is not deployable with this runtime release.
+
+## Completed live inference checks
+
+The owner authorized a compatible CPU runtime for MiniCPM5 after the Magnitude
+architecture rejection, preferably with disk-backed weights. The exact chosen
+checkpoint is `mradermacher/MiniCPM5-15B-A2.5B-Uncensored-GGUF` Q4_K_M,
+derived from mondk's directional-ablation model. The manifest pins its revision
+and checksum. This preserves the requested abliterated model family and Q4
+configuration; it does not replace it with the unmodified OpenBMB checkpoint.
+
+- llama.cpp v1.1.1 at `1579b02545274244eb159d204218d8dfab37baf0` built with
+  GNU 15.2.0, native CPU kernels and GPU backends disabled. Actual CPU inference
+  passed chat arithmetic, forced function arguments, strict JSON schema and SSE
+  streaming. Q8_0 K/V caches, mmap, 16 threads, one 4096-token test slot, and
+  the pinned OpenBMB DSpark draft are active. 512K is a target, not validated.
+- Source review confirms Linux mmap and OS reclaim of file-backed weights.
+  No Magnitude-style predictive expert cache or asynchronous expert-streaming
+  implementation was enabled for MiniCPM5. DSpark draft acceptance was observed
+  on the abliterated target; sustained speed is recorded separately.
+- Inkling **v3.1** Q4_K_M, BF16 projector and DFlash2 files all passed pinned
+  checksums. Magnitude recognized architecture `inkling2_loop`, bound DFlash2,
+  and serves a configured 65,536-token window on Radeon Vulkan. Chat, tools,
+  strict JSON schema, streaming and image-color recognition passed. Peak GPU
+  busy was 92% in the initial functional run. This does not fill/test all 64K
+  tokens or validate the requested 1M session.
+- Synthetic functional reports are committed under `benchmarks/`; private
+  runtime files and model weights stay under ignored `.oracle/`.
+
+## Accelerator correction and validation
+
+The first ROCm phase exposed missing HIP development headers. It also exposed
+unconstrained host dependencies that apt selected from 7.14.1. The installer now
+locks the complete 32-package AMD dependency closure at **7.14.0-3**, including
+runtime/LLVM development packages, verifies every downloaded SHA-256, records
+apt version preferences, and uses an `_apt`-writable public download cache.
+The corrected host-terminal rerun passed a real gfx1151 HIP kernel with copied
+results checked on the CPU. The standalone test also passed independently from
+this session. No DKMS or kernel replacement was performed.
+
+FastFlowLM **1.0.15** and libxrt-npu2 **1:2.21.75+dfsg-4** installed. The initial
+8MiB memlock ceiling blocked NPU validation. The installer now sets render-group
+PAM memlock limits to unlimited and applies them immediately to validation.
+The owner's rerun passed: XDNA2 aie2p, 8 columns, firmware **1.1.2.65**, amdxdna
+**0.7**, memlock infinity. This is device validation; GPT-OSS inference is pending.
+
+The two-family warm benchmark uses 256 output tokens per model, two trials and
+alternating sequential order, then simultaneous requests. Reports include actual
+token counts, wall times, runtime timings, GPU busy, per-process CPU use and
+minimum available RAM. It does not represent the complete four-family council.
