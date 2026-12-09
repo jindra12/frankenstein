@@ -1,0 +1,9 @@
+{
+  "version": "1.106.4",
+  "platform": "linux-amd64",
+  "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz",
+  "sha256_url": "https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz.sha256",
+  "sha256": "b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1",
+  "deployment": "userspace networking, private Tailscale Serve; no public Funnel",
+  "coordination": "Tailscale hosted Personal plan; owner sign-in required"
+}
