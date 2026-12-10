@@ -1,0 +1,8 @@
+{
+  "id": "flux3-klein-q8",
+  "status": "artifacts-verified",
+  "manifest_sha256": "252664003055b11e3977938ea0d17b3b8591c6f4601dbe78ba033417e3909d36",
+  "inference_validated": true,
+  "directory": "/home/jan/frankenstein/.oracle/models/flux3-klein-q8",
+  "render": "768x512 fox image via sdcpp Vulkan with Qwen3-VL LLM encoder"
+}

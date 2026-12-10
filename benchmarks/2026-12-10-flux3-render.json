@@ -1,0 +1,8 @@
+{
+  "model": "FLUX-3-Image-Klein-Q8",
+  "runtime": "stable-diffusion.cpp",
+  "passed": true,
+  "output": "/tmp/opencode-jan/flux.png 768x512 749KB",
+  "llm_encoder": "Qwen3-VL-4B Q6_K",
+  "vae": "ae.safetensors"
+}

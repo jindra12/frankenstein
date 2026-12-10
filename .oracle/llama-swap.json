@@ -54,7 +54,12 @@
               "minicpm5",
               "minicpm-v",
               "nanbeige",
-              "mirothinker"
+              "mirothinker",
+              "hy-mt2",
+              "gemma4",
+              "paddleocr",
+              "molmo3",
+              "unlimited-svg"
             ]
           },
           "support": {
@@ -305,6 +310,159 @@
       "capabilities": {
         "in": [
           "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "hy-mt2": {
+      "name": "Hy-MT2",
+      "cmd": "/home/jan/frankenstein/scripts/run-hy-mt2.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10122",
+      "checkEndpoint": "/health",
+      "useModelName": "Hy-MT2-30B-A3B-uncensored-heretic.i1-Q5_K_M.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 21
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "gemma4": {
+      "name": "Gemma4",
+      "cmd": "/home/jan/frankenstein/scripts/run-gemma4.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10123",
+      "checkEndpoint": "/health",
+      "useModelName": "Huihui-gemma-4-26B-A4B-abliterated-Q4_0.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 15
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "paddleocr": {
+      "name": "PaddleOCR-VL",
+      "cmd": "/home/jan/frankenstein/scripts/run-paddleocr.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10124",
+      "checkEndpoint": "/health",
+      "useModelName": "PaddleOCR-VL-1.8-GGUF.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 3
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "molmo3": {
+      "name": "Molmo3",
+      "cmd": "/home/jan/frankenstein/scripts/run-molmo3.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10125",
+      "checkEndpoint": "/health",
+      "useModelName": "molmo3-4b-text-Q8_0.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 6
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "unlimited-svg": {
+      "name": "Unlimited-SVG",
+      "cmd": "/home/jan/frankenstein/scripts/run-unlimited-svg.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10126",
+      "checkEndpoint": "/health",
+      "useModelName": "Unlimited-SVG-Q8_0.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 5
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
         ],
         "out": [
           "text"
