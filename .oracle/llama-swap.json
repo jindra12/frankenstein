@@ -1,0 +1,357 @@
+{
+  "apiKeys": [],
+  "healthCheckTimeout": 180,
+  "hooks": {
+    "on_startup": {
+      "preload": [
+        "inkling",
+        "qwen4"
+      ]
+    }
+  },
+  "logToStdout": "proxy",
+  "captureBuffer": 0,
+  "maxRequestBodyMB": 32,
+  "store": {
+    "path": "/home/jan/frankenstein/.oracle/state/llama-swap.sqlite",
+    "persistCaptures": false
+  },
+  "security": {
+    "cors": {
+      "allowedOrigins": [
+        "http://127.0.0.1:3000",
+        "https://oracle-prague.tail07fa76.ts.net"
+      ]
+    }
+  },
+  "routing": {
+    "router": {
+      "use": "group",
+      "settings": {
+        "groups": {
+          "gpu-inkling": {
+            "persistent": true,
+            "swap": false,
+            "exclusive": false,
+            "members": [
+              "inkling"
+            ]
+          },
+          "gpu-primary": {
+            "persistent": true,
+            "swap": true,
+            "exclusive": false,
+            "members": [
+              "qwen4",
+              "flash-next"
+            ]
+          },
+          "bonus": {
+            "persistent": false,
+            "swap": true,
+            "exclusive": false,
+            "members": [
+              "minicpm5",
+              "minicpm-v",
+              "nanbeige",
+              "mirothinker"
+            ]
+          },
+          "support": {
+            "persistent": true,
+            "swap": false,
+            "exclusive": false,
+            "members": [
+              "oracle-embedding"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "models": {
+    "inkling": {
+      "name": "Inkling",
+      "cmd": "/home/jan/frankenstein/scripts/run-magnitude-inkling.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1",
+        "ORACLE_GPU_HOST_BUDGET_BYTES=10737418240",
+        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "ORACLE_MAGNITUDE_CONTEXT=512k"
+      ],
+      "proxy": "http://127.0.0.1:10106/inference",
+      "checkEndpoint": "/v1/models",
+      "useModelName": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+      "ttl": 0,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 10,
+        "gpu_slots": 1
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 65536,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "gpu",
+        "context_length": 65536
+      },
+      "aliases": [
+        "inkling-deep"
+      ],
+      "evict_cost": 1000
+    },
+    "qwen4": {
+      "name": "Qwen4",
+      "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1",
+        "ORACLE_GPU_HOST_BUDGET_BYTES=23622320128",
+        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+        "ORACLE_MAGNITUDE_CONTEXT=512k"
+      ],
+      "proxy": "http://127.0.0.1:10100/inference",
+      "checkEndpoint": "/v1/models",
+      "useModelName": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+      "ttl": 0,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 22,
+        "gpu_slots": 1,
+        "magnitude_primary_slots": 1
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 65536,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "gpu",
+        "context_length": 65536
+      },
+      "aliases": [
+        "qwen4-deep"
+      ],
+      "evict_cost": 1000
+    },
+    "minicpm5": {
+      "name": "MiniCPM5",
+      "cmd": "/home/jan/frankenstein/scripts/run-minicpm5.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10101",
+      "checkEndpoint": "/health",
+      "useModelName": "MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 23
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 524288,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 524288
+      },
+      "filters": {
+        "setParams": {
+          "chat_template_kwargs?": {
+            "enable_thinking": false
+          }
+        }
+      }
+    },
+    "oracle-embedding": {
+      "name": "Oracle Embeddings",
+      "cmd": "/home/jan/frankenstein/scripts/run-embeddings.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10103",
+      "checkEndpoint": "/health",
+      "useModelName": "oracle-embedding",
+      "ttl": 0,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 3
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": false,
+        "context": 2048,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 2048
+      },
+      "evict_cost": 100
+    },
+    "minicpm-v": {
+      "name": "MiniCPM-V",
+      "cmd": "/home/jan/frankenstein/scripts/run-minicpmv.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10105",
+      "checkEndpoint": "/health",
+      "useModelName": "minicpm-v",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 7
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      },
+      "filters": {
+        "setParams": {
+          "chat_template_kwargs?": {
+            "enable_thinking": false
+          }
+        }
+      }
+    },
+    "nanbeige": {
+      "name": "Nanbeige",
+      "cmd": "/home/jan/frankenstein/scripts/run-nanbeige.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10104",
+      "checkEndpoint": "/health",
+      "useModelName": "nanbeige",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 16
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144,
+        "limitations": [
+          "Pinned llama.cpp generic template grammar fails to initialize for strict JSON and forced function calls; automatic tool calls work. Zero reasoning budget has the same grammar failure."
+        ]
+      }
+    },
+    "mirothinker": {
+      "name": "MiroThinker",
+      "cmd": "/home/jan/frankenstein/scripts/run-mirothinker.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10121",
+      "checkEndpoint": "/health",
+      "useModelName": "MiroThinker-1.7-mini-heretic.i1-Q5_K_M.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 22
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 262144
+      }
+    },
+    "flash-next": {
+      "name": "Qwen Flash Next",
+      "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1",
+        "ORACLE_GPU_HOST_BUDGET_BYTES=34359738368"
+      ],
+      "proxy": "http://127.0.0.1:10100/inference",
+      "checkEndpoint": "/v1/models",
+      "useModelName": "local:qwen3.8-flash-next-gsq-rco-iq3_s:d289b49724ee",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 32,
+        "gpu_slots": 1,
+        "magnitude_primary_slots": 1
+      },
+      "capabilities": {
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 262144,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "gpu",
+        "context_length": 262144
+      },
+      "unlisted": false
+    }
+  }
+}
