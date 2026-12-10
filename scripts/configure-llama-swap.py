@@ -19,7 +19,7 @@ mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_
 ram_gib=(mem_total-24_000_000_000)//(1024**3)
 assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
 models={}
-display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2'}
+display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4'}
 def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False):
     m={'name':display_names.get(name,name),'cmd':shlex.quote(str(ROOT/'scripts'/script)),
        'env':['ORACLE_MANAGED_PROXY=1'],
@@ -61,6 +61,9 @@ if miro_registry.exists() and json.loads(miro_registry.read_text()).get('inferen
 hy_registry=ROOT/'.oracle/registry/hy-mt2-heretic-q5.json'
 if hy_registry.exists() and json.loads(hy_registry.read_text()).get('inference_validated'):
     add('hy-mt2','run-hy-mt2.sh',10122,'Hy-MT2-30B-A3B-uncensored-heretic.i1-Q5_K_M.gguf',21,262144)
+gemma_registry=ROOT/'.oracle/registry/gemma4-voidsip-qat-q4.json'
+if gemma_registry.exists() and json.loads(gemma_registry.read_text()).get('inference_validated'):
+    add('gemma4','run-gemma4.sh',10123,'Huihui-gemma-4-26B-A4B-abliterated-Q4_0.gguf',15,262144)
 flash_registry=ROOT/'.oracle/registry/flash-next-runtime.json'
 if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())
