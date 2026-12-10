@@ -1,188 +1,143 @@
-# Accessing Oracle of Prague
+# Oracle access: Ubuntu terminal setup
 
-## Connect a new device
+Run steps 1–3 on the **new Ubuntu device** you want to use as a client.
+The server is already installed. No downloaded Bash installer is required.
 
-Install [Tailscale](https://tailscale.com/download) on your desktop, laptop,
-iPhone/iPad or Android device. Sign in with the **same Google account used for
-this server**, and turn the connection on. Keep Tailscale connected while using
-these private addresses. No router changes or public inference ports are needed.
-
-If the address reports `NXDOMAIN`, first check that Tailscale is connected to the
-correct account and that its DNS/MagicDNS settings are enabled.
-
-## Web chat
-
-Open **https://oracle-prague.tail07fa76.ts.net/**.
-
-Sign in with the owner account created in Open WebUI. This account's password is
-the one you chose in the browser; it is **not** the OpenCode password. Chats,
-accounts, uploads and indexes persist in `.oracle/webui-data` on the server.
-Choose a model in the model selector. Enable **Web Search** in the chat controls
-for internet searches; the local SearXNG connection is configured.
-
-Available context capacity and response speed depend on the selected runtime.
-An uploaded document is stored whole, but retrieval may select excerpts. The
-native file-reading tool returns up to 50,000 characters by default and supports
-pagination. For a full-chapter review, ask the model to read every page and check
-the ending rather than assume a retrieved excerpt is the whole file.
-
-## OpenCode in a browser
-
-Open **https://oracle-prague.tail07fa76.ts.net:8443/** while connected to Tailscale.
-
-- Username: `opencode`.
-- Password: stored privately on the server at
-  `/home/jan/frankenstein/.oracle/secrets/opencode-password`.
-
-Read the password in your server terminal:
-
-```bash
-cat /home/jan/frankenstein/.oracle/secrets/opencode-password
-```
-
-Enter it only into your client or the private browser login. Do not put it in
-Git, a URL, a screenshot or a chat message. OpenCode sessions and configuration
-persist under `.oracle/opencode`. The service operates on the server's files.
-
-## Terminal access without installing anything on your device
-
-Use the SSH connection you already use for this server. In that server terminal:
-
-```bash
-cd /home/jan/frankenstein
-./scripts/opencode.sh --server http://127.0.0.1:4096
-```
-
-That opens the official terminal interface and reads its password automatically.
-Your device only needs its existing SSH client. To do it in one step, replace
-`YOUR_EXISTING_SSH_HOST` with the server address you normally SSH to:
-
-```bash
-ssh -t jan@YOUR_EXISTING_SSH_HOST 'cd /home/jan/frankenstein && ./scripts/opencode.sh --server http://127.0.0.1:4096'
-```
-
-## OpenCode terminal on the server
-
-```bash
-cd /home/jan/frankenstein
-./scripts/opencode.sh --server http://127.0.0.1:4096
-```
-
-The repository launcher reads the stored password automatically and runs the
-official pinned OpenCode 2.5.1 client. No separate login or service-start command
-is needed during normal operation.
-
-## Install the terminal client on a new Ubuntu or macOS device
-
-### 1. Install OpenCode
-
-On **Ubuntu**, run these commands in the new device's terminal:
+## 1. Install Tailscale
 
 ```bash
 sudo apt update
+sudo apt install -y ca-certificates wget
+. /etc/os-release
+oracle_ubuntu_codename=${UBUNTU_CODENAME:-$VERSION_CODENAME}
+wget -qO- "https://pkgs.tailscale.com/stable/ubuntu/${oracle_ubuntu_codename}.noarmor.gpg" | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+wget -qO- "https://pkgs.tailscale.com/stable/ubuntu/${oracle_ubuntu_codename}.tailscale-keyring.list" | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+sudo apt update
+sudo apt install -y tailscale
+sudo systemctl enable --now tailscaled
+```
+
+This adds Tailscale's official Ubuntu package repository and installs its normal
+APT package. The Ubuntu 26.04 `resolute` repository/key URLs were checked.
+[Official repository instructions](https://pkgs.tailscale.com/stable/).
+
+## 2. Install OpenCode
+
+```bash
 sudo apt install -y nodejs npm
 sudo npm install -g @opencode/cli@2.5.1
 opencode --version
 ```
 
-On **macOS with Homebrew already installed**, run:
+The version should be `2.5.1`. This uses the
+[official OpenCode npm package](https://opencode.ai/docs/).
+
+## 3. Connect to the server
+
+First connect your new device to Tailscale:
 
 ```bash
-brew install node
-npm install -g @opencode/cli@2.5.1
-opencode --version
+sudo tailscale up
 ```
 
-The version should be `2.5.1`. These commands use the
-[official OpenCode npm package](https://opencode.ai/docs/).
-If your Mac does not have Homebrew, install Node.js using the macOS `.pkg`
-installer from [nodejs.org](https://nodejs.org/en/download), then run
-`sudo npm install -g @opencode/cli@2.5.1` instead.
+Open the login URL it prints. Sign in with the **same Google account used for
+Oracle**, and approve this device. Then check the connection:
 
-### 2. Connect the private network
+```bash
+tailscale status
+```
 
-Install [Tailscale](https://tailscale.com/download), open it, sign in with the
-same Google account used for the server, and turn the connection on. Leave it
-connected. Opening the Tailscale website alone does not connect your device.
+You should see `oracle-prague` in the device list. Leave Tailscale connected.
 
-### 3. Get the server's OpenCode password
-
-In your **existing SSH terminal on the server**, run:
+Next get your OpenCode password. Run this command in your **existing SSH
+terminal on the Oracle server**, not on the new client:
 
 ```bash
 cat /home/jan/frankenstein/.oracle/secrets/opencode-password
 ```
 
-Copy that password privately. It is not your Google, SSH or WebUI password.
-Do not paste it into chat or put it in a command line.
-
-### 4. Open the terminal interface on your new device
-
-Back in the **new device's terminal**, run these lines. `bash` makes the hidden
-password prompt work the same way on Ubuntu and macOS:
+Copy that password privately. Back in the **new Ubuntu device's terminal**:
 
 ```bash
-bash
 read -rsp 'OpenCode password: ' OPENCODE_PASSWORD
 echo
 export OPENCODE_PASSWORD
 opencode --server https://oracle-prague.tail07fa76.ts.net:8443
 ```
 
-Paste the password at the prompt and press Enter. It will not be displayed.
-OpenCode then opens in this terminal and connects to the server's models,
-sessions and files. The username is `opencode`, the client's default.
-No separate model-provider setup or API subscription is needed.
+Paste the password at the prompt and press Enter; it stays hidden. OpenCode
+opens in your terminal, connected to the server's local models, sessions and
+files. The username is `opencode`, the client's default. No model-provider
+account or separate API subscription is required.
 
-For subsequent launches in that same shell, run:
+In that same terminal, subsequent launches need just:
 
 ```bash
 opencode --server https://oracle-prague.tail07fa76.ts.net:8443
 ```
 
-In a new shell, repeat the hidden password prompt and connection commands.
-After use, `unset OPENCODE_PASSWORD` removes it from that shell's environment.
-If you see a DNS error, check Tailscale; if authentication fails, check that you
-used the OpenCode password from step 3.
+In a new terminal, repeat the hidden password prompt and connection commands.
+`unset OPENCODE_PASSWORD` removes it from the shell environment after use.
 
-Windows users can use the browser interface or the Ubuntu terminal instructions
-inside WSL with functioning access to the private server. Native Windows client
-installation is not covered by the Linux/macOS commands above.
+## Chat and browser access
 
-## API and credentials
+While connected to Tailscale:
 
-The authenticated OpenAI-compatible inference endpoint is
-`http://127.0.0.1:10110/v1` **on the server**. Its persistent key is in
-`.oracle/secrets/oracle-api-key`. It is not exposed publicly. For a remote API
-client, use an SSH tunnel over your existing SSH connection:
+- **Web chat:** https://oracle-prague.tail07fa76.ts.net/
+- **OpenCode in a browser:** https://oracle-prague.tail07fa76.ts.net:8443/
+
+Web chat uses the owner account/password you created in Open WebUI. OpenCode
+uses username `opencode` and the password from the server file above. These are
+different passwords. For internet lookup, enable **Web Search** in the chat
+controls; local SearXNG is configured.
+
+## Use the server terminal directly
+
+No client installation is needed if you use your existing SSH connection. Once
+logged into the server:
+
+```bash
+cd /home/jan/frankenstein
+./scripts/opencode.sh --server http://127.0.0.1:4096
+```
+
+The server launcher reads its password automatically.
+
+## API
+
+The server's authenticated model API is `http://127.0.0.1:10110/v1`. The private
+key is stored in `/home/jan/frankenstein/.oracle/secrets/oracle-api-key`.
+Inference ports are not publicly exposed. To use the API from another device,
+keep your existing SSH connection and create a tunnel:
 
 ```bash
 ssh -N -L 10110:127.0.0.1:10110 jan@YOUR_EXISTING_SSH_HOST
 ```
 
-Point the client at `http://127.0.0.1:10110/v1` on your own device and supply the
-API key privately. `/v1/models` lists currently registered models. Registration
-does not imply every model is resident: the maintained llama-swap router starts
-and evicts runtime processes on demand.
+Configure the client with `http://127.0.0.1:10110/v1` and supply the API key
+privately. `/v1/models` lists registered models; they load on demand.
 
-## Startup and troubleshooting
+## Startup, troubleshooting and persistence
 
-OpenCode, WebUI, the inference router, private networking, search and Docker are
-configured to start at boot. Models and contexts are loaded on demand so the
-20GB operational RAM reserve can be preserved. A cold power-cycle test has not
-yet been performed; no reboot has been authorized.
+OpenCode, WebUI, the model router, private networking, search and Docker are
+boot-enabled. Normal use needs no physical login or startup commands. A cold
+power-cycle test has not yet been performed; no reboot has been authorized.
 
-Check service state on the server:
+- `NXDOMAIN`: check that Tailscale is connected to the same account and accepts
+  tailnet DNS settings.
+- Authentication error: use the OpenCode password, not your Google/SSH/WebUI
+  password.
+- On the server, inspect service state with:
 
 ```bash
 systemctl status oracle-opencode oracle-webui oracle-gateway oracle-private-network oracle-search --no-pager
 ```
 
-The scripted administrative setup is `sudo ./scripts/core-startup-setup.sh` from
-this repository. It installs the persistent configuration; it is not required
-each time you use the system. See [STARTUP.md](STARTUP.md) and
-[VALIDATION.md](VALIDATION.md) for validation details and remaining limitations.
+Persistent chat data is under `.oracle/webui-data`; OpenCode sessions/config are
+under `.oracle/opencode`; credentials are under `.oracle/secrets`. Never commit
+these directories. Codex history migration remains unfinished.
 
-Chat history is private local data. Codex history migration into OpenCode has
-not yet been completed. Keep `.oracle` and `/var/lib/oracle` in your private
-backup plan; Git deliberately excludes credentials, histories and model weights.
+The administrative deployment script is `sudo ./scripts/core-startup-setup.sh`
+from this repository. It is not required every time you use the system. See
+[STARTUP.md](STARTUP.md) and [VALIDATION.md](VALIDATION.md) for deployment details
+and current validation limits.
