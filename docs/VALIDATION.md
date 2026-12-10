@@ -129,3 +129,37 @@ minimum available RAM. It does not represent the complete four-family council.
 Core startup deployment, private HTTPS checks and remaining cold-boot/client checks
 are recorded in [STARTUP.md](STARTUP.md). The measured memory allocation baseline
 and unapplied firmware/TTM candidate are recorded in [UNIFIED-MEMORY.md](UNIFIED-MEMORY.md).
+
+## Chat regression correction
+
+The original 4096-token MiniCPM5 smoke-test slot was insufficient for WebUI
+requests (a 7,509-token request failed). Its service now allocates a native
+524,288-token slot with Q8 K/V, DSpark and a 24GB startup admission budget.
+Actual greeting, negation, history recall and concise explanation checks passed.
+A 16,234-token prompt retained its verification code, with 16,238 occupied
+sequence tokens and no truncation. First content for this long CPU prompt took
+623.37 seconds; the full request took 627.71 seconds. This verifies allocation
+and a larger prompt, not full 512K prefill throughput. The allocated CPU service
+used about 18.1GB before temporary prefill buffers. Full residency alongside
+other engines must therefore be admitted dynamically on the current BIOS split.
+
+Qwen4 passed GPU chat/tools/JSON/SSE/vision with native MTP acceptance. See
+[QWEN4.md](QWEN4.md). The three-processor benchmark results are in
+[UNIFIED-MEMORY.md](UNIFIED-MEMORY.md), including the trial without speedup.
+
+An earlier GPT-OSS regression failed a history-format check (`Maple)` instead
+of `Maple`). The requested checkpoint has since passed eight synthetic cases
+through deployed conservative sampling defaults. The earlier failed result is
+retained in the dated report; it does not describe the current profile.
+Weights and tokenizer were not replaced. See the committed GPT-OSS quality
+reports and `config/gpt-oss-chat-profile.json`; broader language-quality and
+long-context evaluation remain pending.
+
+## Tailnet forwarded-host correction
+
+Magnitude initially rejected inference forwarded with the tailnet Host header
+with HTTP 421 while network.enabled was false. Its bundled remote-access guide
+was checked, then network access was enabled with bind=127.0.0.1 and the exact
+private tailnet hostname in allowedHosts. A synthetic completion through actual
+private HTTPS returned TAILNET_READY without a client API password. This tests
+the complete route, beyond model discovery or a loopback-only completion.

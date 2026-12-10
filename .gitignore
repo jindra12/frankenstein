@@ -16,3 +16,4 @@ secrets/
 *.key
 *.pem
 *.pcap*
+node_modules/

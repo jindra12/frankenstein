@@ -11,7 +11,7 @@ with GPU layers zero and projector offload disabled. It allocates a 262,144-toke
 slot with Q8 K/V, mmap weights and persistent slot storage. A fully filled 256K
 prompt has not been benchmarked.
 
-Chat, automatic/forced function calling as tested, strict JSON schema, streaming
+Chat, forced function calling, strict JSON schema, streaming
 and red-image recognition passed. See the [functional report](../benchmarks/2026-12-10-minicpmv-functional.json).
 Its sampled GPU counter is system-wide and includes another model's concurrent
 GPU inference; this backend uses the CPU-only binary. The maintained router

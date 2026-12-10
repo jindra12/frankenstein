@@ -1,0 +1,429 @@
+{
+  "scope": "Three-processor experiment; Qwen4 not included; NPU activity inferred from dedicated FLM backend, no NPU utilization percentage",
+  "target_output_tokens": 256,
+  "trials": [
+    {
+      "sequential_seconds": 34.98876993600061,
+      "concurrent_seconds": 17.083034562998364,
+      "pair_speedup": 2.048158938446793,
+      "sequential": [
+        {
+          "endpoint": "inkling_gpu",
+          "wall_seconds": 11.528627371000766,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 22.20559237120849,
+          "usage": {
+            "prompt_tokens": 64,
+            "completion_tokens": 256,
+            "total_tokens": 320,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 0,
+            "prompt_n": 64,
+            "prompt_ms": 1861.86729,
+            "time_to_first_token_ms": 1864.52168,
+            "prompt_per_token_ms": 29.09167640625,
+            "prompt_per_second": 34.37409333293567,
+            "predicted_n": 256,
+            "predicted_ms": 9584.082522,
+            "predicted_per_token_ms": 37.584637341176474,
+            "predicted_per_second": 26.606615647836342,
+            "sampler_ms": 0.0,
+            "parser_ms": 7.50437,
+            "draft_n": 153,
+            "draft_n_accepted": 71
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "minicpm5_cpu",
+          "wall_seconds": 7.32349325800169,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 34.95599585898341,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 59,
+            "total_tokens": 315,
+            "prompt_tokens_details": {
+              "cached_tokens": 7
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 7,
+            "prompt_n": 52,
+            "prompt_ms": 221.229,
+            "prompt_per_token_ms": 4.2544038461538465,
+            "prompt_per_second": 235.0505584710865,
+            "predicted_n": 256,
+            "predicted_ms": 7099.233,
+            "predicted_per_token_ms": 27.840129411764707,
+            "predicted_per_second": 35.919373261872096,
+            "draft_n": 439,
+            "draft_n_accepted": 107
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "gpt_oss_npu",
+          "wall_seconds": 16.136497174000397,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 15.86465744328173,
+          "usage": {
+            "prompt_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 256,
+            "total_tokens": 368,
+            "kv_token_occupancy_rate_percentage": 1.1199951171875,
+            "load_duration": 1.242e-05,
+            "prefill_duration_ttft": 2.573234176,
+            "decoding_duration": 13.469376,
+            "prefill_speed_tps": 43.524993195178205,
+            "decoding_speed_tps": 19.00607719318252,
+            "flm_prefix_cache": {
+              "lookup": "miss",
+              "prompt_tokens": 112,
+              "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 66 tokens)",
+              "saved": [
+                {
+                  "slot": 5,
+                  "slot_type": "end",
+                  "tokens": 112,
+                  "kv_from": 0,
+                  "bytes": 5898240
+                }
+              ],
+              "dropped": 0,
+              "slots_used": 5,
+              "slots_max": 8,
+              "bytes_used": 27082752,
+              "bytes_budget": 4294967296
+            }
+          },
+          "runtime_timings": null,
+          "finish_reason": "length"
+        }
+      ],
+      "concurrent": [
+        {
+          "endpoint": "inkling_gpu",
+          "wall_seconds": 14.398537248998764,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 17.779583826669725,
+          "usage": {
+            "prompt_tokens": 64,
+            "completion_tokens": 256,
+            "total_tokens": 320,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 0,
+            "prompt_n": 64,
+            "prompt_ms": 2834.490851,
+            "time_to_first_token_ms": 2836.7691750000004,
+            "prompt_per_token_ms": 44.288919546875,
+            "prompt_per_second": 22.579010963263823,
+            "predicted_n": 256,
+            "predicted_ms": 11472.744108,
+            "predicted_per_token_ms": 44.99115336470589,
+            "predicted_per_second": 22.22659179003106,
+            "sampler_ms": 0.0,
+            "parser_ms": 10.346969,
+            "draft_n": 190,
+            "draft_n_accepted": 78
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "minicpm5_cpu",
+          "wall_seconds": 10.066454435997002,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 25.43099972563927,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 59,
+            "total_tokens": 315,
+            "prompt_tokens_details": {
+              "cached_tokens": 7
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 7,
+            "prompt_n": 52,
+            "prompt_ms": 247.716,
+            "prompt_per_token_ms": 4.763769230769231,
+            "prompt_per_second": 209.91780910397392,
+            "predicted_n": 256,
+            "predicted_ms": 9813.822,
+            "predicted_per_token_ms": 38.485576470588235,
+            "predicted_per_second": 25.98376045540667,
+            "draft_n": 407,
+            "draft_n_accepted": 118
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "gpt_oss_npu",
+          "wall_seconds": 17.078791052997985,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 14.989351366006796,
+          "usage": {
+            "prompt_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 256,
+            "total_tokens": 368,
+            "kv_token_occupancy_rate_percentage": 1.1199951171875,
+            "load_duration": 1.311e-05,
+            "prefill_duration_ttft": 2.748214016,
+            "decoding_duration": 14.184194,
+            "prefill_speed_tps": 40.75374019197201,
+            "decoding_speed_tps": 18.048258505206572,
+            "flm_prefix_cache": {
+              "lookup": "miss",
+              "prompt_tokens": 112,
+              "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 66 tokens)",
+              "saved": [
+                {
+                  "slot": 6,
+                  "slot_type": "end",
+                  "tokens": 112,
+                  "kv_from": 0,
+                  "bytes": 5898240
+                }
+              ],
+              "dropped": 0,
+              "slots_used": 6,
+              "slots_max": 8,
+              "bytes_used": 32980992,
+              "bytes_budget": 4294967296
+            }
+          },
+          "runtime_timings": null,
+          "finish_reason": "length"
+        }
+      ]
+    },
+    {
+      "sequential_seconds": 33.61985863999871,
+      "concurrent_seconds": 34.869156449,
+      "pair_speedup": 0.9641718373420209,
+      "sequential": [
+        {
+          "endpoint": "gpt_oss_npu",
+          "wall_seconds": 15.982822236001084,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 16.017196226043456,
+          "usage": {
+            "prompt_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 256,
+            "total_tokens": 368,
+            "kv_token_occupancy_rate_percentage": 1.1199951171875,
+            "load_duration": 1.167e-05,
+            "prefill_duration_ttft": 2.43742848,
+            "decoding_duration": 13.453831,
+            "prefill_speed_tps": 45.9500661943525,
+            "decoding_speed_tps": 19.02803744152874,
+            "flm_prefix_cache": {
+              "lookup": "miss",
+              "prompt_tokens": 112,
+              "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 68 tokens)",
+              "saved": [
+                {
+                  "slot": 7,
+                  "slot_type": "end",
+                  "tokens": 112,
+                  "kv_from": 0,
+                  "bytes": 5898240
+                }
+              ],
+              "dropped": 0,
+              "slots_used": 7,
+              "slots_max": 8,
+              "bytes_used": 38879232,
+              "bytes_budget": 4294967296
+            }
+          },
+          "runtime_timings": null,
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "minicpm5_cpu",
+          "wall_seconds": 6.12612528200043,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 41.78824105216561,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 59,
+            "total_tokens": 315,
+            "prompt_tokens_details": {
+              "cached_tokens": 7
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 7,
+            "prompt_n": 52,
+            "prompt_ms": 207.999,
+            "prompt_per_token_ms": 3.999980769230769,
+            "prompt_per_second": 250.00120192885544,
+            "predicted_n": 256,
+            "predicted_ms": 5912.827,
+            "predicted_per_token_ms": 23.187556862745097,
+            "predicted_per_second": 43.126578876736964,
+            "draft_n": 368,
+            "draft_n_accepted": 131
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "inkling_gpu",
+          "wall_seconds": 11.51075486800255,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 22.24007051975588,
+          "usage": {
+            "prompt_tokens": 64,
+            "completion_tokens": 256,
+            "total_tokens": 320,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 0,
+            "prompt_n": 64,
+            "prompt_ms": 1966.999418,
+            "time_to_first_token_ms": 1969.536832,
+            "prompt_per_token_ms": 30.73436590625,
+            "prompt_per_second": 32.53686778670922,
+            "predicted_n": 256,
+            "predicted_ms": 9462.337434,
+            "predicted_per_token_ms": 37.10720562352941,
+            "predicted_per_second": 26.948943829009515,
+            "sampler_ms": 0.0,
+            "parser_ms": 6.689973,
+            "draft_n": 210,
+            "draft_n_accepted": 90
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "concurrent": [
+        {
+          "endpoint": "gpt_oss_npu",
+          "wall_seconds": 17.49234308599989,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 14.63497478533286,
+          "usage": {
+            "prompt_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 256,
+            "total_tokens": 368,
+            "kv_token_occupancy_rate_percentage": 1.1199951171875,
+            "load_duration": 1.374e-05,
+            "prefill_duration_ttft": 3.173776128,
+            "decoding_duration": 14.182433,
+            "prefill_speed_tps": 35.28919352940574,
+            "decoding_speed_tps": 18.050499515844706,
+            "flm_prefix_cache": {
+              "lookup": "miss",
+              "prompt_tokens": 112,
+              "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 68 tokens)",
+              "saved": [
+                {
+                  "slot": 8,
+                  "slot_type": "end",
+                  "tokens": 112,
+                  "kv_from": 0,
+                  "bytes": 5898240
+                }
+              ],
+              "dropped": 0,
+              "slots_used": 8,
+              "slots_max": 8,
+              "bytes_used": 44777472,
+              "bytes_budget": 4294967296
+            }
+          },
+          "runtime_timings": null,
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "minicpm5_cpu",
+          "wall_seconds": 9.50846952700158,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 26.92336545571573,
+          "usage": {
+            "completion_tokens": 256,
+            "prompt_tokens": 59,
+            "total_tokens": 315,
+            "prompt_tokens_details": {
+              "cached_tokens": 7
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 7,
+            "prompt_n": 52,
+            "prompt_ms": 271.755,
+            "prompt_per_token_ms": 5.226057692307692,
+            "prompt_per_second": 191.34882522860667,
+            "predicted_n": 256,
+            "predicted_ms": 9231.606,
+            "predicted_per_token_ms": 36.202376470588234,
+            "predicted_per_second": 27.62249602073572,
+            "draft_n": 414,
+            "draft_n_accepted": 116
+          },
+          "finish_reason": "length"
+        },
+        {
+          "endpoint": "inkling_gpu",
+          "wall_seconds": 34.86753967000186,
+          "completion_tokens": 256,
+          "wall_tokens_per_second": 7.342072380869721,
+          "usage": {
+            "prompt_tokens": 64,
+            "completion_tokens": 256,
+            "total_tokens": 320,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "runtime_timings": {
+            "cache_n": 0,
+            "prompt_n": 64,
+            "prompt_ms": 2359.522736,
+            "time_to_first_token_ms": 2362.056539,
+            "prompt_per_token_ms": 36.86754275,
+            "prompt_per_second": 27.124129394275947,
+            "predicted_n": 256,
+            "predicted_ms": 32456.311443,
+            "predicted_per_token_ms": 127.27965271764705,
+            "predicted_per_second": 7.856715340183766,
+            "sampler_ms": 0.0,
+            "parser_ms": 11.994494,
+            "draft_n": 87,
+            "draft_n_accepted": 31
+          },
+          "finish_reason": "length"
+        }
+      ]
+    }
+  ],
+  "minimum_available_memory_bytes": 31376965632,
+  "maximum_gpu_busy_percent": 98,
+  "cpu_process_pid": 98685,
+  "maximum_cpu_process_percent": 1617.5975996471914,
+  "headroom_passed": true
+}

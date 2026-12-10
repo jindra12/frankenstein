@@ -1,0 +1,14 @@
+{
+  "version": "0.48.0",
+  "source": "https://github.com/Comfy-Org/ComfyUI",
+  "source_commit": "96489a738aa2b10cf8505d63348543d5d9e0595a",
+  "source_archive": {
+    "url": "https://codeload.github.com/Comfy-Org/ComfyUI/tar.gz/96489a738aa2b10cf8505d63348543d5d9e0595a",
+    "bytes": 13151285,
+    "sha256": "9b4a4aafa495b98bc79633f1125d9f5c6b8fe42c797c5a1834dc39d2e06f9e06"
+  },
+  "python": "3.14",
+  "torch": "2.12.0+rocm7.14.0",
+  "processor": "gfx1151",
+  "license": "GPL-3.0"
+}

@@ -45,3 +45,16 @@ remains the scope; these record explicit subsequent owner instructions.
   Hermes, remaining models, specialist capabilities, multimedia, RAG, MCP,
   recovery and learning. Do not stop at an access fix or produce a handoff
   instead of completing authorized work.
+
+- At the pre-reboot checkpoint the owner confirmed no physical BIOS access and
+  questioned the 512MiB proposal. The initial candidate was revised to 4GiB UMA
+  plus 96GiB GTT, pending physical recovery access and actual validation. No boot
+  memory changes were staged. A restart alone cannot reclaim the fixed 64GiB.
+
+- The owner subsequently selected shutdown rather than reboot to reconnect
+  peripherals, tentatively accepted 4GiB UMA, then raised GPU performance
+  concerns. No boot changes have been applied. The current recommendation is
+  to retain the measured 64GiB profile until a controlled Magnitude/GTT
+  comparison with physical recovery access. `safe-poweroff.sh` defaults to
+  unchanged memory; staging the experimental 4GiB/96GiB profile requires an
+  explicit flag and a settled owner decision.

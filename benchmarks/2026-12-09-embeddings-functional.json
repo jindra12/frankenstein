@@ -1,0 +1,14 @@
+{
+  "model": "bge-m3-q8",
+  "passed": true,
+  "dimensions": 1024,
+  "batch_size": 4,
+  "seconds": 0.12093237500084797,
+  "cosine_scores": {
+    "relevant": 0.7668103150997132,
+    "irrelevant": 0.3393412771274132,
+    "czech_relevant": 0.6947944509795965,
+    "czech_irrelevant": 0.30246902677273046
+  },
+  "scope": "Dense embeddings and English/Czech retrieval smoke test; WebUI upload validation pending"
+}

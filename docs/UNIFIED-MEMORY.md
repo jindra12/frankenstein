@@ -18,20 +18,37 @@ The BIOS reservation must be reduced to recover that memory.
 
 ## Recommended next configuration, awaiting firmware change and validation
 
-Select a **512MiB fixed UMA reservation** if this BIOS offers it. AMD explicitly
-recommends a small reservation such as 0.5GB for Strix Halo. If unavailable,
-record the actual choices and use the smallest supported reservation; 2GiB is
-an acceptable candidate. The exact menu path for EVO-X2S 1.13 has not been
-verified, so no guessed menu sequence is prescribed. Photograph/record the
-current setting before changing it. Keep IOMMU and the NPU enabled.
+The initial recommendation has been revised after the owner's risk questions:
+use **4GiB fixed UMA as the first candidate**, not 512MiB. AMD documents small
+UMA reservations, but that does not prove a 512MiB setting works reliably with
+this exact firmware and every installed application. The owner plans to reconnect peripherals, but then raised GPU performance
+concerns. **No boot memory setting is staged. Keep the current measured profile
+until the alternative is explicitly selected for a controlled comparison.**
 
-After Linux sees the recovered RAM, evaluate a **96GiB dynamic GTT ceiling**:
-`options ttm pages_limit=25165824` on 4096-byte pages. This is a candidate
-ceiling, not a validated host setting, a reservation or permission to consume
-96GiB concurrently. Recalculate for the actual page size and recovered memory.
-Do not apply this profile while the current 64GiB firmware carve-out remains.
-An explicit administrator installation step and an approved reboot are still
-required; the installer does not silently stage or activate it.
+The candidate Linux ceiling is **96GiB dynamic GTT**:
+`options ttm pages_limit=25165824` on 4096-byte pages. Together with 4GiB fixed
+UMA this describes theoretical separate pools totaling 100GiB, not a guaranteed
+100GiB single allocation or permission to consume both pools concurrently.
+The script subtracts the planned fixed reservation and a 24GB OS/interfaces/
+operational reserve from estimated recoverable RAM before accepting the plan.
+Actual post-boot memory must be measured again.
+
+The hardware-aware `./scripts/unified-memory-setup.sh --plan` prints the proposal
+without changing the system. The administrator's `--stage-for-bios-change` mode
+writes only its dedicated TTM configuration and regenerates initramfs; it never
+reboots or edits BIOS. **Do not run it until physical recovery/BIOS access is
+available and the next boot includes the planned UMA change.** The stage/apply
+path has not been executed or validated. A later move toward 100GiB dynamic GTT
+and a smaller fixed reservation requires separate successful allocation and
+application tests; it is not the first boot profile.
+
+An EVO-X2 walkthrough reports Esc → Advanced → GFX Configuration → iGPU
+Configuration → UMA_SPECIFIED → UMA Frame Buffer Size. This specific unit and
+BIOS revision have not been inspected directly.
+Record the current setting before changing anything. Keep IOMMU and NPU enabled.
+Possible failures include applications treating the small fixed pool as a hard
+VRAM limit, failed allocations, driver hangs or missing display output. Recovery
+may require BIOS access or Linux recovery mode. No firmware flashing is involved.
 
 Every model allocation must retain at least **20,000,000,000 bytes** of actual
 available Linux RAM, after accounting for CPU/NPU models, KV caches, transient
@@ -72,8 +89,13 @@ with MiniCPM5 are validated on the current partition. The two-family benchmark
 showed 1.51–1.58x aggregate speedup over sequential execution, GPU busy up to
 98%, CPU process use up to 1623%, with more than 50GB available RAM. That run
 preceded simultaneous NPU residency. FastFlowLM 1.0.15 separately passed actual
-GPT-OSS inference on XDNA2 with unlimited memlock. Concurrent CPU/GPU/NPU
-inference and all runtimes after a small-UMA change remain unvalidated.
+GPT-OSS inference on XDNA2 with unlimited memlock. Concurrent CPU/GPU/NPU inference subsequently passed two 256-token trials
+with 31,376,965,632 bytes minimum available RAM, peak GPU busy 98% and CPU
+process use 1618%. Sequential/concurrent speedups were 2.048 and 0.964: one
+trial benefited substantially and the other was slightly slower. These short
+measurements do not justify an always-concurrent policy. NPU execution used
+the dedicated FLM backend; a hardware NPU utilization percentage was not
+available. All runtimes after a small-UMA change remain unvalidated.
 
 The proposed GTT profile requires repeating physical Vulkan enumeration,
 Magnitude image/tool inference, HIP allocations, CPU inference, NPU inference
@@ -85,7 +107,7 @@ nor success under the existing partition proves success under that profile.
 If a later approved change fails, restore the recorded BIOS UMA reservation.
 Remove only the installer-created TTM modprobe configuration, regenerate the
 initramfs when applicable, and reboot with approval. Preserve existing unrelated
-boot options. There is currently no TTM change from this project to roll back.
+boot options. Use `sudo ./scripts/unified-memory-setup.sh --rollback` for the installer-owned file only. There is currently no TTM change from this project to roll back.
 
 ## Primary sources
 
