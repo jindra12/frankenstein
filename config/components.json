@@ -27,7 +27,9 @@
     "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference and 20GB reserve passed",
     "gpu-dual-residency": "Two official isolated Magnitude 0.3.23 profiles; direct 512K-configured short inference/concurrency passed on Vulkan; 64K routed test passed; native deep aliases and reasoning controls validated",
     "webui-tools": "Native time, URL fetch and search executed with verified results on both GPU models; owner Always search and direct built-in tool visibility enabled",
-    "mcp-git": "Official 2026.12.5 loopback Git MCP, unattended user service and native WebUI connector; status and staged/unstaged diffs passed including SHA256 repository confinement"
+    "mcp-git": "Official 2026.12.5 loopback Git MCP, unattended user service and native WebUI connector; status and staged/unstaged diffs passed including SHA256 repository confinement",
+    "webui-skills": "Native reviewed text-only skills installed with exact API readback; actual Qwen view_skill executed and owner confirmed Inkling skill use; later parallel-load verification exposed router contention",
+    "playwright": "Official 0.0.86, Chromium sandbox enabled, pinned native HTTP MCP and unattended user service; actual JavaScript SPA rendering and public HTTPS navigation verified; read tools enabled in WebUI"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
@@ -57,7 +59,8 @@
     "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending",
     "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
     "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation",
-    "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested"
+    "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
+    "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps"
   },
   "excluded": [
     "Halogen"

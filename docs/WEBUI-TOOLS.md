@@ -58,9 +58,33 @@ Disable it with `systemctl --user disable --now oracle-mcp-git.service` and
 remove Oracle Git in WebUI Admin Settings / Integrations. Previous connector
 settings are backed up privately in `.oracle/backups/webui-connectors-before-git.json`.
 
-Isolated browser automation, document extraction and the requested specialist
-pipelines remain separate integrations; a research link does not imply they
-have been installed or validated.
+The official Playwright MCP 0.0.86 is installed on isolated Node 24.24.0 with
+Playwright 1.66.0-alpha-2026-11-18 and Chromium revision 1255. Its native MCP
+listener is loopback-only on port 10131 and starts through the owner's lingering
+systemd manager. Chromium's sandbox is explicitly enabled; exact executable
+AppArmor profiles permit its user namespaces without changing the system-wide
+restriction. An outer user-service filesystem namespace prevented Chromium's
+sandbox from starting on this Ubuntu host, so that extra layer is not enabled.
+The anonymous automation browser uses a separate workspace and shares browser
+state between this owner's tool calls. WebUI exposes navigation, snapshots,
+waiting, screenshots, tabs, console and network inspection; it excludes arbitrary
+evaluation/Node code, form filling, clicking and uploads. This is page reading,
+not an authenticated personal browser or a general terminal.
+
+Installation: run the administrative `scripts/playwright-system-setup.sh` for
+the pinned system libraries and AppArmor policy, then `./install.sh playwright-webui`
+as the installation owner. Actual JavaScript-only text was retrieved from a
+test SPA through the production MCP service, and external HTTPS navigation
+passed. A model-driven browser chat is a separate verification step.
+Stop/remove startup with `systemctl --user disable --now oracle-playwright.service`
+and remove Oracle Browser under WebUI Admin Settings / Integrations. Previous
+connectors are saved in `.oracle/backups/webui-connectors-before-playwright.json`.
+The optional AppArmor policy can be unloaded by an administrator with
+`apparmor_parser -R /etc/apparmor.d/oracle-playwright`; restore its previous
+file from `/var/lib/oracle/backups/playwright` if one existed. Do not remove
+shared library packages without checking other applications' dependencies.
+
+Document extraction and specialist pipelines remain separate integrations.
 
 Reviewed text-only instruction skills live in `config/webui-skills/`.
 `./install.sh webui-skills` imports them through WebUI's native Skills API and

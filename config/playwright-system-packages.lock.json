@@ -1,0 +1,14 @@
+{
+  "os": "ubuntu",
+  "version_id": "26.04",
+  "architecture": "amd64",
+  "packages": {
+    "at-spi2-common": "2.60.4-0ubuntu0.1",
+    "libxres1": "2:1.2.1-1build2",
+    "libatk1.0-0t64": "2.60.4-0ubuntu0.1",
+    "libatk-bridge2.0-0t64": "2.60.4-0ubuntu0.1",
+    "libatspi2.0-0t64": "2.60.4-0ubuntu0.1",
+    "libxcomposite1": "1:0.4.6-1build1",
+    "libxdamage1": "1:1.1.7-1"
+  }
+}

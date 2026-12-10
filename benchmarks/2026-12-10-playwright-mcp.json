@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "server": "@playwright/mcp 0.0.86",
+  "playwright": "1.66.0-alpha-2026-11-18",
+  "chromium_revision": "1255",
+  "javascript_rendered_content_verified": true,
+  "public_https_navigation_verified": true,
+  "webui_exposed_tools": [
+    "browser_close",
+    "browser_console_messages",
+    "browser_navigate",
+    "browser_navigate_back",
+    "browser_network_requests",
+    "browser_snapshot",
+    "browser_tabs",
+    "browser_take_screenshot",
+    "browser_wait_for"
+  ],
+  "scope": "Actual native MCP browser execution under the production service and WebUI discovery; model-driven chat tested separately"
+}
