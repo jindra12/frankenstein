@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "torch": "2.12.0+rocm7.14.0",
+  "hip": "7.14.60850",
+  "device": "AMD Radeon 8060S Graphics",
+  "architecture": "gfx1151",
+  "device_total_memory_bytes": 68719476736,
+  "peak_allocated_bytes": 89130496,
+  "tests": {
+    "torch.float32": {
+      "passed": true,
+      "seconds": 0.08787799399578944
+    },
+    "torch.float16": {
+      "passed": true,
+      "seconds": 0.03599086399481166
+    },
+    "torch.bfloat16": {
+      "passed": true,
+      "seconds": 0.038692556001478806
+    }
+  },
+  "scope": "Actual HIP float32/float16/BF16 GEMM; not model generation or maximum unified allocation capacity"
+}

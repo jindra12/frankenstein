@@ -1,0 +1,4 @@
+# AMD validated ROCm 7.14.0 / gfx1151 stack; Python 3.14.
+torch[device-gfx1151]==2.12.0+rocm7.14.0
+torchvision[device-gfx1151]==0.27.0+rocm7.14.0
+torchaudio==2.11.0+rocm7.14.0
