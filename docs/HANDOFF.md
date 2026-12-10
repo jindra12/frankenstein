@@ -74,9 +74,14 @@ these decoding measurements with time to first answer on a large cold prompt.
 
 Inkling remained in native loading while the shared health endpoint reported
 ready. The archived OpenCode verification failed to finish and was interrupted;
-its retries were stopped. Full simultaneous 64K + 512K contexts for each GPU
-model and sustained real concurrent responsiveness remain unproved. No new
-checkpoint, context-size or decoding-setting change was deployed.
+its retries were stopped. No new checkpoint, context-size or decoding-setting
+change was deployed.
+
+On 2026-12-10 sustained real concurrent responsiveness was validated through
+the official router: Inkling and Qwen4 each answered small prompts alone
+(34.5 and 53.7 tok/s decode) and simultaneously (32.2 and 33.9 tok/s, no
+eviction). Evidence: `benchmarks/2026-12-10-handoff-concurrency-validation.json`.
+Four independently fully occupied 64K/512K contexts remain unproven.
 
 
 ## Existing infrastructure and unfinished original scope

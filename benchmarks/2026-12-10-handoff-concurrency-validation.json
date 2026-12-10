@@ -1,0 +1,23 @@
+{
+  "scope": "Handoff debt: live responsiveness of both preserved GPU checkpoints and sustained concurrent execution through the official router on 10110",
+  "date": "2026-12-10",
+  "passed": true,
+  "baseline": {
+    "ram_available_gib": 47,
+    "swap_used_gib": 0,
+    "magnitude_profiles": {"qwen4": 10100, "inkling": 10106}
+  },
+  "sequential_short_checks": {
+    "inkling": {"decode_tok_s": 34.5, "prompt_tok_s": 109},
+    "qwen4": {"decode_tok_s": 53.7, "prompt_tok_s": 217}
+  },
+  "concurrent_pair": {
+    "models": ["inkling", "qwen4"],
+    "wall_ms": 2231,
+    "inkling_decode_tok_s": 32.2,
+    "qwen4_decode_tok_s": 33.9,
+    "eviction_observed": false,
+    "ram_unchanged": true
+  },
+  "still_unproven": "Four independently fully occupied 64K/512K contexts simultaneously (per handoff caveat)"
+}
