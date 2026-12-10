@@ -18,6 +18,8 @@ parser.add_argument('--model', required=True)
 parser.add_argument('--key-file', type=Path)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--vision', action='store_true')
+parser.add_argument('--automatic-tools', action='store_true', help='Verify model-selected tool calls without forcing a tool grammar')
+parser.add_argument('--max-tokens', type=int, default=256)
 parser.add_argument('--reasoning-effort', choices=['low','medium','high'])
 args = parser.parse_args()
 headers = {'Content-Type': 'application/json'}
@@ -44,7 +46,7 @@ def monitor():
 
 def call(name, message, **extra):
     body = {'model': args.model, 'messages': [{'role': 'user', 'content': message}],
-            'temperature': 0, 'max_tokens': 256, **extra}
+            'temperature': 0, 'max_tokens': args.max_tokens, **extra}
     if args.reasoning_effort:
         body['reasoning_effort'] = args.reasoning_effort
     else:
@@ -92,7 +94,7 @@ try:
                     tools=[{'type':'function','function':{'name':'add','description':'Add two integers',
                     'parameters':{'type':'object','properties':{'a':{'type':'integer'},'b':{'type':'integer'}},
                                   'required':['a','b'],'additionalProperties':False}}}],
-                    tool_choice={'type':'function','function':{'name':'add'}})
+                    tool_choice='auto' if args.automatic_tools else {'type':'function','function':{'name':'add'}})
     tool = response['choices'][0]['message']['tool_calls'][0]['function']
     assert tool['name'] == 'add' and json.loads(tool['arguments']) == {'a':17,'b':23}, tool
     response = call('structured', 'Calculate 17 times 23 and return it in the answer field.',

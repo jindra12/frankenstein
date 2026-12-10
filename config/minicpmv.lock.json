@@ -1,0 +1,24 @@
+{
+  "id": "minicpm-v-abliterated-disinhibited",
+  "requested": "MiniCPM-V 4.6 Abliterated AND Disinhibited Q8 + Q8 projector",
+  "license": "apache-2.0",
+  "context_target": 262144,
+  "processor": "cpu",
+  "runtime_target": "llama.cpp-v1.1.1-cpu",
+  "artifacts": [
+    {
+      "repository": "mradermacher/MiniCPM-V-4.6-Abliterated-AND-Disinhibited-GGUF",
+      "revision": "9f0cf4b47cf9d36d5f80a621b8b30b0b78fdf67d",
+      "filename": "MiniCPM-V-4.6-Abliterated-AND-Disinhibited.Q8_0.gguf",
+      "bytes": 811592576,
+      "sha256": "c0eda9395b8f56a38da7c160cda0a196217327ff3c2f959d6199267ce172dede"
+    },
+    {
+      "repository": "mradermacher/MiniCPM-V-4.6-Abliterated-AND-Disinhibited-GGUF",
+      "revision": "9f0cf4b47cf9d36d5f80a621b8b30b0b78fdf67d",
+      "filename": "MiniCPM-V-4.6-Abliterated-AND-Disinhibited.mmproj-Q8_0.gguf",
+      "bytes": 727954944,
+      "sha256": "efa720a22025462782e81d6c2b0b42a2e1c9906b4fd1d89c8216a63287f79556"
+    }
+  ]
+}

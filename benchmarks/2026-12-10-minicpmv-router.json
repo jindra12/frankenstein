@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "public_alias": "minicpm-v",
+  "maintained_router_completion": true,
+  "processor": "cpu",
+  "deployed_thinking_default": false
+}

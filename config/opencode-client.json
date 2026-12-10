@@ -50,6 +50,13 @@
             "context": 262144,
             "output": 8192
           }
+        },
+        "minicpm-v": {
+          "name": "MiniCPM-V CPU vision",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
         }
       }
     }

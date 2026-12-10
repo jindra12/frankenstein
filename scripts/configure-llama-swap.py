@@ -27,7 +27,7 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
     if gpu:
         m['capacities']['gpu_slots']=1
         m['env'].append('ORACLE_GPU_HOST_BUDGET_BYTES='+str(ram*1024**3))
-    if name in ['inkling','qwen4','minicpm5','flash-next']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
+    if name in ['inkling','qwen4','minicpm5','minicpm-v','flash-next']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
     if npu:m['filters']={'setParams':{'reasoning_effort?':'low'}}
     if embedding:m['evict_cost']=100
     models[name]=m
@@ -40,6 +40,9 @@ add('gpt-oss','run-gpt-oss.sh',10102,'gpt-oss-heretic-npu:local',27,32768)
 profile=json.loads((ROOT/'config/gpt-oss-chat-profile.json').read_text())
 models['gpt-oss']['filters']['setParams'].update({key+'?':value for key,value in profile['defaults'].items()})
 add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embedding=True)
+minicpmv_registry=ROOT/'.oracle/registry/minicpmv-runtime.json'
+if minicpmv_registry.exists() and json.loads(minicpmv_registry.read_text()).get('actual_inference_validated'):
+    add('minicpm-v','run-minicpmv.sh',10105,'minicpm-v',7,262144,['text','image'])
 flash_registry=ROOT/'.oracle/registry/flash-next-runtime.json'
 if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())

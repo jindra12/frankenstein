@@ -1,0 +1,185 @@
+{
+  "model": "minicpm-v",
+  "base_url": "http://127.0.0.1:10105/v1",
+  "tests": {
+    "chat": {
+      "seconds": 0.10342629600199871,
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391"
+            }
+          }
+        ],
+        "created": 1796900489,
+        "model": "minicpm-v",
+        "system_fingerprint": "b4-1579b02545274244eb159d204218d8dfab37baf0",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 27,
+          "total_tokens": 31,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "id": "chatcmpl-LXnEKu7BQ3zrmw8TO3AQLSroL6f7sqq7",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 27,
+          "prompt_ms": 64.579,
+          "prompt_per_token_ms": 2.3918148148148144,
+          "prompt_per_second": 418.0925687917125,
+          "predicted_n": 4,
+          "predicted_ms": 30.73,
+          "predicted_per_token_ms": 10.243333333333334,
+          "predicted_per_second": 97.62447120078099
+        }
+      }
+    },
+    "tools": {
+      "seconds": 0.8932513449981343,
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "I will call the add function with a=17 and b=23 to calculate the sum.",
+              "tool_calls": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\":17,\"b\":23}"
+                  },
+                  "id": "AzLEN2lIbRq0XRjcCCKTCAvLY5w4VoI3"
+                }
+              ]
+            }
+          }
+        ],
+        "created": 1796900490,
+        "model": "minicpm-v",
+        "system_fingerprint": "b4-1579b02545274244eb159d204218d8dfab37baf0",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 59,
+          "prompt_tokens": 296,
+          "total_tokens": 355,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "id": "chatcmpl-tHgvsj8JRDZqyVIKjoqJVQFnp7yFYfVZ",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 296,
+          "prompt_ms": 299.225,
+          "prompt_per_token_ms": 1.0108952702702703,
+          "prompt_per_second": 989.2221572395354,
+          "predicted_n": 59,
+          "predicted_ms": 585.725,
+          "predicted_per_token_ms": 10.098706896551725,
+          "predicted_per_second": 99.02257885526484
+        }
+      }
+    },
+    "structured": {
+      "seconds": 0.1812094119959511,
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{ \"answer\": 391 }"
+            }
+          }
+        ],
+        "created": 1796900490,
+        "model": "minicpm-v",
+        "system_fingerprint": "b4-1579b02545274244eb159d204218d8dfab37baf0",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 10,
+          "prompt_tokens": 28,
+          "total_tokens": 38,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "id": "chatcmpl-wkfHxCKihqw3hSZYotqV9iwEkIldsqAv",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 28,
+          "prompt_ms": 65.757,
+          "prompt_per_token_ms": 2.348464285714286,
+          "prompt_per_second": 425.810179904801,
+          "predicted_n": 10,
+          "predicted_ms": 107.934,
+          "predicted_per_token_ms": 11.992666666666667,
+          "predicted_per_second": 83.3842903996887
+        }
+      }
+    },
+    "streaming": {
+      "seconds": 0.09689483800320886,
+      "response": {
+        "content": "391",
+        "done": true
+      }
+    },
+    "vision": {
+      "seconds": 0.4104740439943271,
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Red"
+            }
+          }
+        ],
+        "created": 1796900490,
+        "model": "minicpm-v",
+        "system_fingerprint": "b4-1579b02545274244eb159d204218d8dfab37baf0",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 94,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "id": "chatcmpl-gtfBnqBDBr11jZXoM0FrN42KNaMtTtiS",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 94,
+          "prompt_ms": 392.643,
+          "prompt_per_token_ms": 4.177053191489361,
+          "prompt_per_second": 239.40322379362428,
+          "predicted_n": 2,
+          "predicted_ms": 10.161,
+          "predicted_per_token_ms": 10.161,
+          "predicted_per_second": 98.41551028442083
+        }
+      }
+    }
+  },
+  "passed": true,
+  "minimum_available_memory_bytes": 44769996800,
+  "maximum_gpu_busy_percent": 98,
+  "processor": "cpu",
+  "runtime": "llama.cpp-v1.1.1-cpu-only",
+  "gpu_utilization_attribution": "Global system sample includes concurrent Hermes/Inkling GPU inference; MiniCPM-V uses the CPU-only binary and CPU projector"
+}
