@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "endpoint": "https://oracle-prague.tail07fa76.ts.net:8444/v1/chat/completions",
+  "model": "inkling",
+  "response": "TAILNET_READY",
+  "client_api_password_required": false,
+  "magnitude_network_enabled": true,
+  "magnitude_bind": "127.0.0.1",
+  "allowed_hostname": "oracle-prague.tail07fa76.ts.net",
+  "scope": "Actual tailnet HTTPS completion verifies forwarded-host acceptance; no public inference listener"
+}

@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import secrets
 
 os.umask(0o077)
 root = Path(__file__).resolve().parents[1]
@@ -17,8 +18,18 @@ if path.exists():
 data.update({'pinnedVersion': '0.3.23', 'autoDownloadUpdates': False,
              'modelsDirectory': str(root / '.oracle' / 'models')})
 network = data.setdefault('network', {})
-network.update({'enabled': False, 'requireApiKey': True})
+secret_path=root/'.oracle/secrets/magnitude-network-key'
+secret_path.parent.mkdir(parents=True,exist_ok=True)
+if not secret_path.exists():secret_path.write_text(secrets.token_urlsafe(32)+'\n')
+network.update({'enabled': True, 'bind': '127.0.0.1', 'requireApiKey': True})
+network.setdefault('apiKey',secret_path.read_text().strip())
+hosts=set(network.get('allowedHosts',[]))
+status=root/'.oracle/tailscale-status.json'
+if status.exists():
+    hostname=json.loads(status.read_text()).get('Self',{}).get('DNSName','').rstrip('.')
+    if hostname:hosts.add(hostname)
+network['allowedHosts']=sorted(hosts)
 temporary = directory / 'config.oracle-tmp.json'
 temporary.write_text(json.dumps(data, indent=2) + '\n')
 temporary.replace(path)
-print('Magnitude 0.3.23 pinned; remote network access disabled; model directory set.')
+print('Magnitude 0.3.23 pinned; network access enabled on loopback with the private tailnet hostname allowed. No key printed.')
