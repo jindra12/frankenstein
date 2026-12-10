@@ -44,6 +44,23 @@ Enter it only into your client or the private browser login. Do not put it in
 Git, a URL, a screenshot or a chat message. OpenCode sessions and configuration
 persist under `.oracle/opencode`. The service operates on the server's files.
 
+## Terminal access without installing anything on your device
+
+Use the SSH connection you already use for this server. In that server terminal:
+
+```bash
+cd /home/jan/frankenstein
+./scripts/opencode.sh --server http://127.0.0.1:4096
+```
+
+That opens the official terminal interface and reads its password automatically.
+Your device only needs its existing SSH client. To do it in one step, replace
+`YOUR_EXISTING_SSH_HOST` with the server address you normally SSH to:
+
+```bash
+ssh -t jan@YOUR_EXISTING_SSH_HOST 'cd /home/jan/frankenstein && ./scripts/opencode.sh --server http://127.0.0.1:4096'
+```
+
 ## OpenCode terminal on the server
 
 ```bash
@@ -57,23 +74,16 @@ is needed during normal operation.
 
 ## OpenCode terminal on a new Linux or macOS device
 
-Connect Tailscale first. Download the official installer from the exact source
-revision used here, inspect it if desired, verify it, and install version 2.5.1:
+With Node.js/npm installed, use the normal official package-manager install:
 
 ```bash
-curl -fL https://raw.githubusercontent.com/anomalyco/opencode/d98c6c183c72d0f9aa66108721b2a27c04936df2/install -o /tmp/oracle-opencode-install.sh
+npm install -g @opencode/cli@2.5.1
 ```
 
-Expected SHA-256:
-`64b7f16c3c7113a5d088435c355027b0e83ff42d1362780a491a48a4ecd7e255`.
-Check it with `sha256sum /tmp/oracle-opencode-install.sh` on Linux or
-`shasum -a 256 /tmp/oracle-opencode-install.sh` on macOS, then:
-
-```bash
-bash /tmp/oracle-opencode-install.sh --version 2.5.1
-export PATH="$HOME/.opencode/bin:$PATH"
-opencode --version
-```
+This is OpenCode's [official npm installation](https://opencode.ai/docs/), pinned
+to the same version as the server. No downloaded Bash installer or manual
+checksum procedure is needed. Connect Tailscale, then connect the terminal
+client to `https://oracle-prague.tail07fa76.ts.net:8443`.
 
 In Bash, enter the server's OpenCode password without displaying it or saving it
 in shell history, then connect:
