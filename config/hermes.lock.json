@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "source": "https://github.com/NousResearch/hermes-agent",
+  "source_commit": "2e0157dd930767521e3f9ed1a7f61a7b59a0576d",
+  "source_archive": {
+    "url": "https://codeload.github.com/NousResearch/hermes-agent/tar.gz/2e0157dd930767521e3f9ed1a7f61a7b59a0576d",
+    "bytes": 113264893,
+    "sha256": "1b8bca77f44853bcf35a143edaf7b924b523ce756628f806c2682b6f519868a5"
+  },
+  "python": "/usr/bin/python3.14",
+  "uv_version": "0.13.13",
+  "dependency_mode": "upstream uv.lock frozen; all extra; no development groups",
+  "license": "MIT",
+  "validated": true,
+  "validation_scope": "Actual local inference, native file/search tools and authenticated loopback API; council/MCP/startup/learning require their own evidence"
+}

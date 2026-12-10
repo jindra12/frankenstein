@@ -1,0 +1,44 @@
+{
+  "smoke-host": {
+    "passed": true,
+    "seconds": 177.107,
+    "tokens": {
+      "input": 3190,
+      "output": 23,
+      "total": 3213,
+      "cache_read": 0,
+      "cache_write": 0
+    }
+  },
+  "tools": {
+    "passed": true,
+    "seconds": 60.444,
+    "tokens": {
+      "input": 8504,
+      "output": 158,
+      "total": 8662,
+      "cache_read": 3915,
+      "cache_write": 0
+    },
+    "actual_read_file": true,
+    "actual_searxng_search": true,
+    "canary_verified": true
+  },
+  "api": {
+    "passed": true,
+    "unauthenticated_status": 401,
+    "model": "hermes",
+    "native_api_completion": true,
+    "seconds": 168.1553066350025,
+    "bind": "127.0.0.1:10120"
+  },
+  "passed": true,
+  "scope": "Official Hermes local inference, native file/search tools, authenticated loopback API and real MCP execution; council/startup/learning remain separate validations",
+  "mcp": {
+    "passed": true,
+    "native_tool_search_and_describe": true,
+    "actual_filesystem_mcp_read": true,
+    "canary_verified": true,
+    "seconds": 159.072
+  }
+}
