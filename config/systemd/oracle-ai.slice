@@ -1,0 +1,8 @@
+[Unit]
+Description=Oracle AI memory accounting
+
+[Slice]
+MemoryAccounting=yes
+MemoryHigh=infinity
+MemoryMax=infinity
+MemorySwapMax=infinity

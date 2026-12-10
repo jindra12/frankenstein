@@ -29,15 +29,10 @@ for name in selected:
     active=subprocess.run(['systemctl','is-active','--quiet',unit]).returncode==0
     occupied=subprocess.check_output(['ss','-H','-ltn',f'sport = :{services[name][1]}'],text=True).strip()
     if occupied and not active and not check_only:raise SystemExit(f'Port {services[name][1]} is already used by an unmanaged runtime; stop it before installing {unit}')
-mem={line.split(':',1)[0]:int(line.split()[1])*1024 for line in pathlib.Path('/proc/meminfo').read_text().splitlines()}
-current_path=pathlib.Path('/sys/fs/cgroup/oracle.slice/oracle-ai.slice/memory.current')
-existing_charge=int(current_path.read_text()) if current_path.exists() else 0
-budget=min(mem['MemAvailable']+existing_charge-20_000_000_000,mem['MemTotal']-24_000_000_000)
-if budget<8_000_000_000:raise SystemExit('Not enough RAM for a protected AI service slice')
 staging=tempfile.TemporaryDirectory(prefix='oracle-units-')
 unit_root=pathlib.Path(staging.name)
 slice_path=unit_root/'oracle-ai.slice'
-slice_path.write_text('[Unit]\nDescription=Oracle AI memory accounting\n\n[Slice]\nMemoryAccounting=yes\nMemoryHigh='+str(budget)+'\nMemoryMax='+str(budget)+'\nMemorySwapMax=0\n')
+slice_path.write_text((root/'config/systemd/oracle-ai.slice').read_text())
 def quote(value):return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('%','%%')+'"'
 for name in selected:
     executable=services[name][0]

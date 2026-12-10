@@ -53,11 +53,15 @@ runtime processes remained ready. This short test does not certify full-context
 peaks. Larger combinations still require admission/eviction, and budgets must be
 remeasured after any BIOS memory change.
 
-`oracle-ai.slice` retains a hard memory budget and disables swap for inference
-services. MemoryHigh equals MemoryMax: the previous lower soft threshold caused
-heavy reclaim stalls. Admission scripts also check live RAM and 20% SSD free
-space. Capacity accounting is not a guarantee against every native allocation;
-keep measured safety margins and do not inflate budgets to force concurrency.
+`oracle-ai.slice` is now accounting-only: MemoryHigh, MemoryMax and
+MemorySwapMax are infinity. The earlier approximately 39GiB aggregate hard cap
+and swap prohibition were errors and were removed using
+`scripts/memory-accounting-setup.sh`. Fresh service deployment uses
+`config/systemd/oracle-ai.slice` so it cannot silently restore that cap.
+Admission still checks real 20GB RAM headroom and 20% SSD free space. The router's
+39GiB host-cost pool is separate from total GPU memory. Dual GPU residency is
+not validated: Magnitude's native singleton replaces one model with the other.
+See `GPU-MEMORY-PLAN.md` for measured allocation and remaining constraints.
 
 Magnitude needs the user service manager even in foreground mode. The service
 and launchers set XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS and enable user

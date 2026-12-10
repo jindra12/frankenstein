@@ -1,7 +1,7 @@
 # GPU memory planning — estimates, not deployment approval
 
-No BIOS, TTM, service-limit or model-context setting was changed for this
-investigation. No shutdown/reboot is authorized while the owner is discussing
+No BIOS or TTM settings were changed. The erroneous aggregate service memory
+cap was removed and verified on 2026-12-10; see the measurement below. No shutdown/reboot is authorized while the owner is discussing
 this plan. Priority remains Inkling and Qwen4, each with a 64K conversation and
 1M deep context; CPU/NPU work is secondary.
 
@@ -39,13 +39,64 @@ A full 1M prompt also needs prefill peak measurement and long-context quality
 and speed tests; an empty configured context does not establish those results.
 Requested Q8 KV precision must be checked against actual runtime allocation.
 
-The current `oracle-ai.slice` hard memory limit is 41,963,515,904 bytes
-(39.08GiB). Magnitude's current planner reflects that limit: Inkling's minimum
-1M plan is 43,993,650,718 bytes, giving a matching 2,030,134,814-byte shortfall.
-This configured limit is not the machine's complete 128GiB physical capacity.
-Deleting CPU/NPU weights would not change the service limit or the router's
-single GPU slot. Rework GPU versus host accounting with actual measurements;
-do not simply remove the host safety boundary.
+## Applied correction and measured result
+
+The former `oracle-ai.slice` limit of 41,963,515,904 bytes (39.08GiB)
+incorrectly capped every inference allocation and disabled swap. Magnitude
+used it as the capacity of its entire unified-memory domain. This was an
+installation error, not a physical hardware limit.
+
+The owner applied `sudo ./scripts/memory-accounting-setup.sh`. The previous
+slice was backed up under `/var/lib/oracle/backups/memory-accounting/`.
+`memory.high`, `memory.max` and `memory.swap.max` now all read `max`.
+The reusable service installer uses the same accounting-only slice. Actual
+20GB RAM admission and 20% SSD checks remain; accounting does not impose a
+second artificial limit on device memory. Eligible host pages may now swap.
+Rollback: restore the backed-up slice, daemon-reload, restore its runtime
+properties and restart the inference parent; this would reinstate the known
+restriction and is not recommended as a normal configuration.
+
+Magnitude 0.3.23 now detects 65,963,515,904 bytes (61.44GiB), matching
+Linux-visible RAM. It still does not report the separate 64GiB firmware GPU
+reservation as additional unified-memory capacity. No false hardware-capacity
+override was applied.
+
+A short real 64K-configured inference trial recorded:
+
+| Observation | Result |
+|---|---:|
+| Minimum Linux MemAvailable | 55,099,043,840 bytes (51.31GiB) |
+| Peak measured VRAM use | 20,225,597,440 bytes (18.84GiB) |
+| Peak measured GTT use | 1,430,810,624 bytes (1.33GiB) |
+| Maximum GPU utilization | 93% |
+| Swap growth | 0 bytes |
+| Inkling native decode | about 29–31 tokens/sec |
+| Qwen4 native decode | about 48–53 tokens/sec |
+| Concurrent two-model requests | 76.36 seconds; replacements, not dual residency |
+
+These rates exclude model loading. End-to-end requests were much slower:
+Inkling about 25–27 seconds; Qwen about 50 seconds after a prior load and
+173.6 seconds on its first tested request. Alternating models reloaded them;
+those requests must not be labelled warm inference. Native speculative draft
+and acceptance counters were present for both models. This does not establish
+an optimization speedup versus disabled speculation.
+
+**Simultaneous residency failed.** The native server reports the previous
+model as `Stopped`, reason `replacement`, whenever the other loads. This also
+happens with direct native API requests, bypassing llama-swap. Both pinned
+0.3.23 and inspected 0.3.25 source define a singleton residency actor with a
+single Ready payload:
+https://github.com/magnitudedev/magnitude/blob/3fbd80ca2c78e5061b095a500c72466398243fed/inference/service/server/src/residency/mod.rs
+https://github.com/magnitudedev/magnitude/blob/d732395002ec400fcaace34d5ada23d726f6d81a/inference/service/server/src/residency/mod.rs
+
+Neither extra free RAM nor removing CPU/NPU models fixes that runtime
+constraint. Isolated official runtime instances need investigation before
+promising dual residency; duplicated per-model context profiles would waste
+weights. A short prompt at a 64K configured limit does not fill a 64K KV cache.
+Full 64K/1M prompts and the extra independent sessions remain unvalidated.
+
+Evidence: `benchmarks/2026-12-10-memory-cap-correction.json`; private raw
+allocations/timings are in `.oracle/benchmarks/gpu-pair-64k.json`.
 
 A candidate to investigate before changing BIOS is retaining 64GiB fixed VRAM
 and testing a larger, host-safe GTT ceiling. Current visible Linux memory minus

@@ -1,0 +1,109 @@
+{
+  "context_setting": "64k",
+  "scope": "Configured capacity, model residency and short actual inference; not fully occupied 64K/1M prompts or additional independently live 64K sessions",
+  "inference_passed": true,
+  "simultaneous_residency_passed": false,
+  "passed": false,
+  "minimum_available_memory_bytes": 55099043840,
+  "peak_vram_bytes": 20225597440,
+  "peak_gtt_bytes": 1430810624,
+  "maximum_gpu_busy_percent": 93,
+  "swap_used_before_bytes": 30285824,
+  "swap_used_after_bytes": 30285824,
+  "reserve_stop_triggered": false,
+  "magnitude_version": "0.3.23",
+  "detected_memory_before_bytes": 41963515904,
+  "detected_memory_after_bytes": 65963515904,
+  "cgroup_limits": {
+    "memory.high": "max",
+    "memory.max": "max",
+    "memory.swap.max": "max"
+  },
+  "result": "Memory cap correction passed; requested simultaneous model residency failed because native runtime replaces models.",
+  "requests": [
+    {
+      "phase": "first-inference",
+      "model": "inkling",
+      "seconds": 25.206358327006456,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 265.637428,
+        "time_to_first_token_ms": 269.468276,
+        "prompt_per_token_ms": 5.651860170212766,
+        "prompt_per_second": 176.93289817577966,
+        "predicted_n": 128,
+        "predicted_ms": 4295.110992,
+        "predicted_per_token_ms": 33.81977159055118,
+        "predicted_per_second": 29.568502475616583,
+        "sampler_ms": 0.0,
+        "parser_ms": 5.6500639999999995,
+        "draft_n": 103,
+        "draft_n_accepted": 47
+      }
+    },
+    {
+      "phase": "first-inference",
+      "model": "qwen4",
+      "seconds": 173.6022505909932,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 201.034314,
+        "time_to_first_token_ms": 217.11929,
+        "prompt_per_token_ms": 3.5269177894736843,
+        "prompt_per_second": 283.53368569705964,
+        "predicted_n": 128,
+        "predicted_ms": 2631.432451,
+        "predicted_per_token_ms": 20.719940559055118,
+        "predicted_per_second": 48.262686717167036,
+        "sampler_ms": 0.0,
+        "parser_ms": 4.476561,
+        "draft_n": 45,
+        "draft_n_accepted": 17
+      }
+    },
+    {
+      "phase": "reload-inference",
+      "model": "inkling",
+      "seconds": 26.204110306003713,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 267.666987,
+        "time_to_first_token_ms": 271.497936,
+        "prompt_per_token_ms": 5.6950422765957445,
+        "prompt_per_second": 175.59132161486914,
+        "predicted_n": 128,
+        "predicted_ms": 4317.394174,
+        "predicted_per_token_ms": 33.995229716535434,
+        "predicted_per_second": 29.415891827717097,
+        "sampler_ms": 0.0,
+        "parser_ms": 5.554571,
+        "draft_n": 99,
+        "draft_n_accepted": 45
+      }
+    },
+    {
+      "phase": "reload-inference",
+      "model": "qwen4",
+      "seconds": 50.07210599799873,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 198.337761,
+        "time_to_first_token_ms": 205.88853300000002,
+        "prompt_per_token_ms": 3.4796098421052633,
+        "prompt_per_second": 287.38854221511554,
+        "predicted_n": 128,
+        "predicted_ms": 2412.824718,
+        "predicted_per_token_ms": 18.99861982677165,
+        "predicted_per_second": 52.63540241964647,
+        "sampler_ms": 0.0,
+        "parser_ms": 5.236049,
+        "draft_n": 7,
+        "draft_n_accepted": 2
+      }
+    }
+  ]
+}

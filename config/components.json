@@ -23,10 +23,11 @@
     "minicpm-v": "Exact Abliterated AND Disinhibited Q8 + Q8 projector on CPU; 256K slot; chat/tools/JSON/SSE/vision and production router completion passed",
     "mcp-filesystem": "Maintained server 2.4.2 on isolated Node 24.24.0; real discovery/read/path denial and Hermes execution passed",
     "nanbeige": "Exact Heretic Q6_K on CPU, 256K slot; chat, automatic tool/result round-trip and SSE passed; strict/forced grammar unsupported and documented",
-    "torch-rocm": "Isolated AMD 2.12.0+rocm7.14.0/gfx1151; actual float32/float16/BF16 HIP GEMM passed"
+    "torch-rocm": "Isolated AMD 2.12.0+rocm7.14.0/gfx1151; actual float32/float16/BF16 HIP GEMM passed",
+    "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference and 20GB reserve passed"
   },
   "pending": {
-    "memory": "Memory boot changes remain unapplied. 4GiB UMA/96GiB GTT candidate is held after GPU performance questions; retain measured 64GiB profile pending a controlled comparison with physical recovery access",
+    "memory": "BIOS/TTM unchanged. Direct native API proves Magnitude singleton replaces GPU models; dual residency and full 64K+1M contexts remain unvalidated. Investigate isolated native instances and correct separate VRAM/host accounting before changing boot memory.",
     "vulkan": "Actual Radeon Vulkan inference passed; dedicated stable-diffusion.cpp pipeline pending",
     "docker": "Docker/Compose installed; WebUI and search restart-enabled; cold boot validation pending",
     "stable-diffusion.cpp": "Pinned official Vulkan binary installed and CLI runs; actual image generation pending",
