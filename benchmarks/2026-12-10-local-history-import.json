@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "visible_source_messages": 150,
+  "missing_visible_message_indices": [],
+  "native_export_messages": 689,
+  "scope": "Exact visible-text preservation in official OpenCode export; provider internals and native tool replay are not certified",
+  "cli_version": "2.5.1",
+  "native_url_import_passed": true,
+  "private_https_payload_matches": true,
+  "local_project_assignment_passed": true,
+  "limitations": "Native importer tested with loopback URL and fresh local profile; identical payload fetched over private HTTPS via userspace Tailscale. Home client version and MagicDNS not remotely inspected."
+}

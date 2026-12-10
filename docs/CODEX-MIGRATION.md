@@ -8,6 +8,32 @@ by Inkling and correctly recalled its verification code.
 
 ## Import onto the computer where you work
 
+The importer is a **terminal command**, not an AI/MCP tool named
+`session-import`. There is no need to find an import tool in the agent catalog
+or convert exports into database rows. OpenCode 2.5.1 includes
+`opencode session import`; check with `opencode session import --help`.
+If the command is missing, install the same official version as this server:
+`npm install -g @opencode/cli@2.5.1`, then reopen the terminal and run
+`opencode --version`. A different OpenCode executable earlier in PATH must not
+be mistaken for this pinned CLI.
+
+With Tailscale connected, run this from a terminal in your local repository to
+import the main verified conversation snapshot directly from the private site:
+
+```bash
+opencode session import --directory "$PWD" https://oracle-prague.tail07fa76.ts.net/static/codex-main.json
+```
+
+Then continue it locally:
+
+```bash
+opencode --session ses_62c917a4aaba50ac952fe1fdb79631cb
+```
+
+An OpenCode agent can invoke that same command through its shell tool, subject
+to the client's normal approvals. Do not write directly to its session database.
+The published file is an existing native export; it is not raw Codex JSONL.
+
 Finish [client setup](ACCESS.md), then open a terminal in your **local repository**.
 The migrated histories can be copied over the private tailnet and imported using
 OpenCode's own local importer:
@@ -31,6 +57,15 @@ opencode --session ses_62c917a4aaba50ac952fe1fdb79631cb
 These commands keep OpenCode's tools and repository access on **your computer**.
 They do not attach to the OpenCode service running on Oracle. The private ZIP
 contains conversation data and is reachable only from the owner's tailnet.
+
+The direct URL import was tested in a fresh local OpenCode profile using the
+native CLI. Its re-export retained every one of the source snapshot's 150
+visible user/assistant messages and assigned the imported session to the test's
+local working directory. Private HTTPS download returned the identical native
+export. This server uses userspace Tailscale, so the URL importer itself was
+tested against the same file on loopback; a home client's MagicDNS depends on
+its normal Tailscale connection. No claim is made that your home installation
+has been remotely inspected. The snapshot is not a live synchronization feed.
 
 ## Server-side copy and source index
 
