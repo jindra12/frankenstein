@@ -72,34 +72,82 @@ The repository launcher reads the stored password automatically and runs the
 official pinned OpenCode 2.5.1 client. No separate login or service-start command
 is needed during normal operation.
 
-## OpenCode terminal on a new Linux or macOS device
+## Install the terminal client on a new Ubuntu or macOS device
 
-With Node.js/npm installed, use the normal official package-manager install:
+### 1. Install OpenCode
+
+On **Ubuntu**, run these commands in the new device's terminal:
 
 ```bash
-npm install -g @opencode/cli@2.5.1
+sudo apt update
+sudo apt install -y nodejs npm
+sudo npm install -g @opencode/cli@2.5.1
+opencode --version
 ```
 
-This is OpenCode's [official npm installation](https://opencode.ai/docs/), pinned
-to the same version as the server. No downloaded Bash installer or manual
-checksum procedure is needed. Connect Tailscale, then connect the terminal
-client to `https://oracle-prague.tail07fa76.ts.net:8443`.
-
-In Bash, enter the server's OpenCode password without displaying it or saving it
-in shell history, then connect:
+On **macOS with Homebrew already installed**, run:
 
 ```bash
+brew install node
+npm install -g @opencode/cli@2.5.1
+opencode --version
+```
+
+The version should be `2.5.1`. These commands use the
+[official OpenCode npm package](https://opencode.ai/docs/).
+If your Mac does not have Homebrew, install Node.js using the macOS `.pkg`
+installer from [nodejs.org](https://nodejs.org/en/download), then run
+`sudo npm install -g @opencode/cli@2.5.1` instead.
+
+### 2. Connect the private network
+
+Install [Tailscale](https://tailscale.com/download), open it, sign in with the
+same Google account used for the server, and turn the connection on. Leave it
+connected. Opening the Tailscale website alone does not connect your device.
+
+### 3. Get the server's OpenCode password
+
+In your **existing SSH terminal on the server**, run:
+
+```bash
+cat /home/jan/frankenstein/.oracle/secrets/opencode-password
+```
+
+Copy that password privately. It is not your Google, SSH or WebUI password.
+Do not paste it into chat or put it in a command line.
+
+### 4. Open the terminal interface on your new device
+
+Back in the **new device's terminal**, run these lines. `bash` makes the hidden
+password prompt work the same way on Ubuntu and macOS:
+
+```bash
+bash
 read -rsp 'OpenCode password: ' OPENCODE_PASSWORD
-printf '\n'
+echo
 export OPENCODE_PASSWORD
 opencode --server https://oracle-prague.tail07fa76.ts.net:8443
-unset OPENCODE_PASSWORD
 ```
 
-On Windows, the browser interface works without installing a terminal client.
-The Linux instructions also apply inside WSL with functioning Tailscale access.
-Server-side OpenCode already has the local inference provider configured; new
-clients do not need a separate model API key.
+Paste the password at the prompt and press Enter. It will not be displayed.
+OpenCode then opens in this terminal and connects to the server's models,
+sessions and files. The username is `opencode`, the client's default.
+No separate model-provider setup or API subscription is needed.
+
+For subsequent launches in that same shell, run:
+
+```bash
+opencode --server https://oracle-prague.tail07fa76.ts.net:8443
+```
+
+In a new shell, repeat the hidden password prompt and connection commands.
+After use, `unset OPENCODE_PASSWORD` removes it from that shell's environment.
+If you see a DNS error, check Tailscale; if authentication fails, check that you
+used the OpenCode password from step 3.
+
+Windows users can use the browser interface or the Ubuntu terminal instructions
+inside WSL with functioning access to the private server. Native Windows client
+installation is not covered by the Linux/macOS commands above.
 
 ## API and credentials
 
