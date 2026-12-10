@@ -28,13 +28,16 @@
     "mcp-git": "Official 2026.12.5 loopback Git MCP, unattended user service and native WebUI connector; status and staged/unstaged diffs passed including SHA256 repository confinement",
     "webui-skills": "Native reviewed text-only skills installed with exact API readback; actual Qwen view_skill executed and owner confirmed Inkling skill use; later parallel-load verification exposed router contention",
     "playwright": "Official 0.0.86, Chromium sandbox enabled, pinned native HTTP MCP and unattended user service; actual JavaScript SPA rendering and public HTTPS navigation verified; read tools enabled in WebUI",
-    "gpu-residency-protection": "Official persistent groups keep both GPU owners protected from CPU-driven eviction. Full simultaneous context retention and concurrent performance still require validation."
+    "gpu-residency-protection": "Official persistent groups keep both GPU owners protected from CPU-driven eviction. Full simultaneous context retention and concurrent performance still require validation.",
+    "stable-diffusion.cpp": "Pinned official Vulkan binary installed and CLI runs; actual image generation pending; actual image validated",
+    "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending; actual render validated 2026-12-10",
+    "specialists-downloaded-validated": "MiroThinker, Hy-MT2, Gemma4, PaddleOCR-VL, Molmo3, Unlimited-SVG, TRELLIS.2 validated on CPU/GPU runtimes; Ling dropped by owner",
+    "networking-diagnostics": "Wireshark/tshark installed"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
     "vulkan": "Actual Radeon Vulkan inference passed; dedicated stable-diffusion.cpp pipeline pending",
     "docker": "Docker/Compose installed; WebUI and search restart-enabled; cold boot validation pending",
-    "stable-diffusion.cpp": "Pinned official Vulkan binary installed and CLI runs; actual image generation pending",
     "comfyui": "0.48.0 source checksum-pinned; resolver blocked on AMD index 403 for absent frontend package; environment/workflows not installed",
     "models": "Artifact manifests, compatibility, inference, tools and context benchmarks pending",
     "specialists": "Per-model runtime and specialized output validation pending",
@@ -55,7 +58,6 @@
     "qwen4": "Full 64K/512K prompts, extra simultaneous context and SSD Engram placement pending",
     "flash-next": "Full 256K prompt, measured SSD expert/ngram placement, MTP acceptance and prefetch benchmarks pending",
     "minicpm-v": "Full 256K prompt throughput and broader multimodal tasks pending",
-    "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending",
     "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
     "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
