@@ -59,5 +59,10 @@
   "constraints": {
     "ram_headroom_bytes": 20000000000,
     "ssd_min_free_fraction": 0.2
+  },
+  "priority": {
+    "first": "Inkling and Qwen4 GPU residency, each with 64K conversation plus 1M deep context, actual allocation/inference and throughput validation",
+    "cpu_npu": "Bonus; yield resources to primary GPU models",
+    "current_gap": "Single GPU runtime; simultaneous two-model residency and 1M profiles remain unvalidated"
   }
 }

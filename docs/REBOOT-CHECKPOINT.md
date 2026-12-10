@@ -5,6 +5,18 @@ resuming. The full turnkey installation remains unfinished. The owner asked to
 commit or ignore every change, save state and shut down to reconnect peripherals.
 **Shutdown replaces the earlier reboot request. No git reset is authorized.**
 
+## Highest priority on resume
+
+The owner explicitly elevated **Inkling and Qwen4, each with a 64K normal
+conversation and 1M deep-context profile**, above CPU/NPU work and the rest of
+the installation. Both GPU models should remain resident at standard startup
+with their requested contexts if validated feasible. The current single-GPU
+runtime configuration does not achieve that. Investigate actual Magnitude
+multi-model/context residency and measure full memory use and inference before
+claiming support. CPU/NPU models are a bonus and must yield memory/scheduling
+priority; do not delete their weights based on an untested capacity estimate.
+Complete this GPU work before resuming the multimedia/learning backlog.
+
 ## Memory decision and shutdown
 
 No BIOS, TTM or initramfs memory change has been applied. The system still has
@@ -100,7 +112,9 @@ Work in progress saved without claiming complete functionality:
    then compare throughput and RAM reclamation before increasing budgets.
    The current service RAM slice/router budgets were sized for the old split.
    Keep 20GB actual RAM headroom and 20% SSD free space.
-3. Finish ComfyUI dependency isolation and actual FLUX renders through Vulkan
+3. Resolve the highest-priority GPU model/context residency requirement above.
+   Treat 1M context allocation/inference and measured performance as acceptance
+   criteria, not merely a client label. Then finish ComfyUI dependency isolation and actual FLUX renders through Vulkan
    and ROCm as appropriate, with centralized GPU scheduling.
 4. Test Hermes's configured four-family MoA council, debate/escalation and
    private WebUI agent integration. A listed preset is not a tested council.

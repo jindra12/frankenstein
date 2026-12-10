@@ -58,3 +58,10 @@ remains the scope; these record explicit subsequent owner instructions.
   comparison with physical recovery access. `safe-poweroff.sh` defaults to
   unchanged memory; staging the experimental 4GiB/96GiB profile requires an
   explicit flag and a settled owner decision.
+
+- Latest priority: Inkling and Qwen4 each need 64K conversation and 1M deep
+  profiles with validated residency/performance. The owner wants both GPU models
+  resident at ordinary startup. CPU/NPU models are explicitly secondary and
+  must yield resources; do not delete weights merely from untested estimates.
+  The existing one-GPU-runtime configuration and unvalidated 1M profiles do not
+  yet satisfy this requirement. Resume this work before multimedia/learning.
