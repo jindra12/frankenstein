@@ -17,6 +17,7 @@ from oracle.webui_admin import owner_token, request
 parser = argparse.ArgumentParser()
 parser.add_argument('--model', default='qwen4')
 parser.add_argument('--case', choices=['time', 'fetch', 'search', 'git', 'skill', 'all'], default='all')
+parser.add_argument('--timeout', type=int, default=600)
 args = parser.parse_args()
 cases = {
     'time': ('get_current_timestamp', 'Use get_current_timestamp to obtain the current time. Then report its current_iso value. Do not guess the time.'),
@@ -70,7 +71,7 @@ try:
             **({'tool_ids': ['server:mcp:oracle-git']} if label == 'git' else {}),
         })
         assert response.get('status') is True, response
-        assert finished.wait(300), 'Timed out waiting for native WebUI tool/chat completion'
+        assert finished.wait(args.timeout), 'Timed out waiting for native WebUI tool/chat completion'
         with lock:
             recorded = list(events)
         call_names = {}

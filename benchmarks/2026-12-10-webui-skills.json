@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "installed_skills": [
+    "oracle-complete-document",
+    "oracle-dates-and-time",
+    "oracle-git-review",
+    "oracle-notes-and-plans",
+    "oracle-web-research"
+  ],
+  "format": "Native WebUI text-only skills",
+  "scope": "API creation/readback; actual model skill loading checked separately",
+  "model_execution": {
+    "model": "qwen4",
+    "cases": [
+      {
+        "case": "skill",
+        "expected_tool": "view_skill",
+        "discovered_calls": [
+          "list_available_skills",
+          "view_skill"
+        ],
+        "executed_tools": [
+          "list_available_skills",
+          "view_skill"
+        ],
+        "errors": [],
+        "seconds": 125.73394932299561,
+        "tool_result_verified": true,
+        "passed": true
+      }
+    ],
+    "passed": true
+  }
+}
