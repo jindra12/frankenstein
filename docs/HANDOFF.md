@@ -1,0 +1,119 @@
+# Oracle handoff — 2026-12-10
+
+The owner ended the broader installation work after a hard reset. The final
+scope is local OpenCode on this server with Qwen and Inkling, plus this handoff.
+Do not resume other installation, runtime changes or power actions without a
+new instruction.
+
+## Start OpenCode on this server
+
+Log in as `jan`, open a terminal, and run:
+
+```bash
+cd /home/jan/frankenstein
+opencode
+```
+
+This is official OpenCode 2.5.1, running on this server and using its files and
+terminal. Default: `oracle/qwen4`. In `/model`, choose:
+
+| OpenCode ID | Checkpoint | Client context limit |
+|---|---|---|
+| `oracle/qwen4` | Private-AI-US Qwen4 ShortThink CodeAgent IQ3_XXS | 64K |
+| `oracle/inkling` | Inkling Unbound v3.1 Q4_K_M | 64K |
+| `oracle/qwen4-deep` | Same Qwen checkpoint | 512K |
+| `oracle/inkling-deep` | Same original Inkling checkpoint | 512K |
+
+Use a separate conversation for deep work. These are client limits over shared
+model weights, not proof of four independent fully occupied runtime contexts.
+
+Local CLI configuration: `/home/jan/.config/opencode/opencode.json`.
+Local inference: `http://127.0.0.1:10110/v1`. There is no Tailscale/password
+setup for this local workflow. Do not pass `--server`; that attaches to another
+OpenCode workspace. Existing local CLI sessions remain in its standard home
+storage. The earlier optional server service has separate persistent storage
+under `.oracle/opencode/`; its imported histories are not automatically merged
+into the ordinary CLI home store.
+
+Reusable setup: `./install.sh opencode-local`. It updates only OpenCode's
+local configuration, preserving unrelated settings. `opencode reload` reloads
+its configuration without restarting the inference router. The local Qwen file-read test passed; the Inkling test did not finish and is
+recorded as incomplete. Private logs are `.oracle/opencode-local-*-check.*`.
+
+## Correct model identities — preserve these
+
+- **Qwen:** `Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF`
+  at `aaf418bef87eac297c0b38159239fbe71e6be602`, IQ3_XXS. Native ID:
+  `local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183`.
+  Uses the owner-approved original ISTA Q8 n-gram fallback and native MTP.
+  Do not restore the retired SC117 long-think checkpoint.
+- **Inkling:** `nokeepai/Inkling-2-Mini-Unbound-GGUF` at
+  `6b0dba38f61bee699689542ec2a9a82750f04341`, v3.1 Q4_K_M, original
+  BF16 projector and Magnitude DFlash2 BF16 draft. Native ID:
+  `local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c`.
+  The owner explicitly restored this checkpoint and forbade further tuning or
+  migration. ShortThink V2.1 is retired. See `docs/INKLING.md`.
+- Both use **Magnitude 0.3.23 Vulkan** in separate profiles: Qwen on 10100,
+  Inkling on 10106. No llama.cpp migration was deployed for either.
+- Registry files: `.oracle/registry/{qwen4,inkling}-runtime.json`.
+  Live official router config: `.oracle/llama-swap.json`.
+
+## Current limitations and failed checks
+
+The owner canceled the outstanding debugging work. Its OpenCode session was
+interrupted through the native API and the shared request snapshot was empty.
+The retired inference path was removed from the current source, model routes,
+menus and services. Its dedicated packages, weights, partial downloads and
+unfinished build/source files were removed. Conversation histories and Git
+history were preserved.
+
+Qwen's observed long delay was a cold prompt: 237,122 uncached input tokens,
+about 511 seconds overall, followed by 51.7 tok/s decoding. Subsequent cached
+turns decoded at 55–59 tok/s. The restart cleared the live cache. Do not equate
+these decoding measurements with time to first answer on a large cold prompt.
+
+Inkling remained in native loading while the shared health endpoint reported
+ready. The archived OpenCode verification failed to finish and was interrupted;
+its retries were stopped. Full simultaneous 64K + 512K contexts for each GPU
+model and sustained real concurrent responsiveness remain unproved. No new
+checkpoint, context-size or decoding-setting change was deployed.
+
+
+## Existing infrastructure and unfinished original scope
+
+The remaining supported processors are GPU and CPU. Existing installed pieces
+include ROCm/HIP, Vulkan, Docker/Compose, swap, official llama-swap, Open WebUI,
+embeddings, SearXNG, Hermes, OpenCode, native WebUI tools/skills, Playwright and
+constrained Git MCP. Earlier evidence is in `benchmarks/`; a running process
+alone is not proof of correct end-to-end behavior.
+
+
+MiroThinker Heretic Q5_K_M, Hy-MT2 Heretic Q5_K_M and voidsip Gemma4 QAT Q4_0
+were downloaded and checksum-verified into `.oracle/specialists/`, outside live
+Magnitude folders. **They are not runtime-validated or registered.** Other
+specialists (Ling, PaddleOCR, Molmo3, Unlimited-SVG, TRELLIS.2) were researched
+but not installed. Their metadata is under `.oracle/research/specialists/`.
+
+Remaining broad scope includes specialist runtimes, generated multimedia
+outputs, ComfyUI dependency resolution, full local RAG/reranking/indexing,
+model-management MCP, council scheduling/debate/verification, full context and
+speculative-decoding benchmarks, learning/distillation, CAD integrations and
+recovery hardware checks. These remain incomplete; do not infer completion
+from a downloaded checkpoint or running service.
+
+## Memory, access and safeguards
+
+- Current BIOS still reserves 64GiB VRAM; Linux sees about 61GiB. No BIOS,
+  GTT/TTM or kernel memory change was applied. Do not apply historical 4GiB UMA
+  proposals: the owner later explicitly required preserving the current split.
+- Preserve 20GB operational host-RAM headroom and 20% SSD free space. Artificial
+  aggregate RAM/swap cgroup caps were removed; resource-admission checks remain.
+- Web chat: `https://oracle-prague.tail07fa76.ts.net/`.
+- Private model API: `https://oracle-prague.tail07fa76.ts.net:8444/v1`.
+- Optional separate server-side OpenCode workspace: Tailnet port 8443.
+- Secrets, model weights, caches and private histories remain ignored under
+  `.oracle/`. Never commit them. Do not expose inference publicly or change SSH
+  or the T-Mobile router.
+- Earlier work in progress is preserved in Git as an **unfinished snapshot**;
+  those scripts are not all validated installation milestones. Do not run
+  `install.sh all` as a recovery action. Inspect individual modules first.

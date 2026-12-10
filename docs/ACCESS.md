@@ -4,6 +4,25 @@ OpenCode runs on **the computer where you launch it**. Files, terminal commands,
 Git and tests stay on that computer. Oracle supplies model inference over your
 private Tailscale network.
 
+## On the Oracle server itself
+
+Open a terminal as `jan` and run:
+
+```bash
+cd /home/jan/frankenstein
+opencode
+```
+
+This runs OpenCode on this server with local file/terminal tools. The default
+model is **Qwen4 ShortThink**. Use `/model` to select **Inkling Unbound v3.1**,
+or the corresponding **512K** choice. The provider uses
+`http://127.0.0.1:10110/v1`; no Tailscale login or password setup is required
+on this server. Do not use `--server` for this local workflow.
+
+To restore this local CLI configuration later:
+`./install.sh opencode-local`. See [HANDOFF.md](HANDOFF.md) for the frozen
+checkpoint identities and remaining issues.
+
 ## If Tailscale and OpenCode are already installed
 
 Connect Tailscale to the same Google account as Oracle, then run this **once on

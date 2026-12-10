@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-10",
+  "opencode_version": "2.5.1",
+  "local_provider_base_url": "http://127.0.0.1:10110/v1",
+  "default_model": "oracle/qwen4",
+  "configured_models": [
+    "oracle/qwen4",
+    "oracle/inkling",
+    "oracle/qwen4-deep",
+    "oracle/inkling-deep"
+  ],
+  "qwen_local_file_read": {
+    "passed": true,
+    "native_tool_completed": true,
+    "returned_expected_content": true
+  },
+  "inkling_local_file_read": {
+    "passed": false,
+    "status": "Interrupted while native runtime was loading; no successful reply recorded"
+  },
+  "scope": "Local configuration and Qwen file-tool execution verified. Inkling and real concurrent responsiveness remain unresolved."
+}
