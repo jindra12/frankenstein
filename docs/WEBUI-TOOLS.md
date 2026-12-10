@@ -1,8 +1,9 @@
 # Web chat tools
 
 Open [private chat](https://oracle-prague.tail07fa76.ts.net/) while connected
-to Tailscale. Start a new chat to receive the updated defaults. Existing chats
-retain their own controls; enable **Web Search** there if it was previously off.
+to Tailscale. Refresh the browser once after installation to load updated account
+settings. The owner's **Web Search: Always** preference applies to existing and
+new chats, including chats whose local search button was previously off.
 
 The deployed Open WebUI 0.14.0 uses its supported Native function-calling mode.
 Its built-in `get_current_timestamp`, `search_web` and `fetch_url` tools have
@@ -43,6 +44,27 @@ Research sources:
 - [Official Playwright MCP](https://github.com/microsoft/playwright-mcp)
 
 Use the native capabilities above before adding overlapping community Python
-tools. Git inspection, isolated browser automation, document extraction and
-the requested specialist pipelines are the next integrations; a research link
-does not imply they have been installed or validated.
+tools. Git inspection uses the official `mcp-server-git==2026.12.5`, with an independent
+hash-locked Python environment and native Streamable HTTP on loopback port
+10130. `./install.sh mcp-git-webui` installs its owner systemd service (existing
+linger required), enables startup without login, verifies MCP execution and
+registers WebUI's native connector. Status and staged/unstaged diffs work in
+this SHA-256 repository. The server's GitPython-based history/object reader
+fails on SHA-256 refs; log/show and all write operations are excluded from the
+WebUI tool filter. The service also has a read-only filesystem view. This
+connector reads the Oracle server repository, not a browser device's files.
+
+Disable it with `systemctl --user disable --now oracle-mcp-git.service` and
+remove Oracle Git in WebUI Admin Settings / Integrations. Previous connector
+settings are backed up privately in `.oracle/backups/webui-connectors-before-git.json`.
+
+Isolated browser automation, document extraction and the requested specialist
+pipelines remain separate integrations; a research link does not imply they
+have been installed or validated.
+
+Reviewed text-only instruction skills live in `config/webui-skills/`.
+`./install.sh webui-skills` imports them through WebUI's native Skills API and
+verifies exact content readback. They cover web research and citations, complete
+document pagination, dates, Git review, and private notes/task lists. They add
+instructions for existing tools, not executable Python plugins. Models can
+discover them through `view_skill`; inspect or disable them in Workspace / Skills.

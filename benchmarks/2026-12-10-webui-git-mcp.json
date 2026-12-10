@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "server": "mcp-server-git 2026.12.5",
+  "actual_tools_executed": [
+    "git_status",
+    "git_diff_unstaged",
+    "git_diff_staged"
+  ],
+  "unsupported": [
+    {
+      "tool": "git_log",
+      "error": "Error executing tool git_log: Failed to parse reference information from 'refs/heads/main'"
+    },
+    {
+      "tool": "git_show",
+      "error": "Error executing tool git_show: Ref 'HEAD' did not resolve to an object"
+    }
+  ],
+  "repository_object_format": "sha256",
+  "out_of_scope_path_denied": true,
+  "webui_exposed_tools": [
+    "git_diff_staged",
+    "git_diff_unstaged",
+    "git_status"
+  ],
+  "scope": "Actual native MCP calls and WebUI discovery/filtering; model-driven WebUI chat checked separately",
+  "webui_chat": {
+    "model": "qwen4",
+    "cases": [
+      {
+        "case": "git",
+        "expected_tool": "git_status",
+        "discovered_calls": [
+          "oracle-git_git_status"
+        ],
+        "executed_tools": [
+          "oracle-git_git_status"
+        ],
+        "errors": [],
+        "seconds": 20.356101937999483,
+        "tool_result_verified": true,
+        "passed": true
+      }
+    ],
+    "passed": true
+  }
+}

@@ -16,12 +16,14 @@ from oracle.webui_admin import owner_token, request
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--model', default='qwen4')
-parser.add_argument('--case', choices=['time', 'fetch', 'search', 'all'], default='all')
+parser.add_argument('--case', choices=['time', 'fetch', 'search', 'git', 'skill', 'all'], default='all')
 args = parser.parse_args()
 cases = {
     'time': ('get_current_timestamp', 'Use get_current_timestamp to obtain the current time. Then report its current_iso value. Do not guess the time.'),
     'fetch': ('fetch_url', 'Use fetch_url to read https://example.com/ and tell me the page title. Fetch the page before answering.'),
     'search': ('search_web', 'Use search_web to find the official Open WebUI GitHub repository. Give its URL with a source citation.'),
+    'git': ('git_status', 'Use the Oracle Git integration to inspect git_status of /home/jan/frankenstein. Tell me whether this server repository has uncommitted changes. Do not modify files.'),
+    'skill': ('view_skill', 'Read the oracle-complete-document skill using view_skill and explain its rule for checking whether an uploaded chapter ends mid-sentence.'),
 }
 report = {'model': args.model, 'cases': [], 'passed': False}
 path = root / '.oracle/benchmarks' / ('webui-tools-' + args.model + '.json')
@@ -51,6 +53,8 @@ try:
                    auth={'token': owner_token(root)}, transports=['websocket'])
     sid = client.get_sid('/')
     for label, (expected, prompt) in cases.items():
+        if args.case == 'all' and label in ('git', 'skill'):
+            continue
         if args.case not in ('all', label):
             continue
         active_chat = 'temporary:' + sid + ':' + str(uuid.uuid4())
@@ -63,6 +67,7 @@ try:
             'stream': True, 'session_id': sid, 'chat_id': active_chat, 'id': str(uuid.uuid4()),
             'params': {'function_calling': 'native', 'temperature': 0, 'max_tokens': 512},
             'features': {'web_search': True}, 'background_tasks': {},
+            **({'tool_ids': ['server:mcp:oracle-git']} if label == 'git' else {}),
         })
         assert response.get('status') is True, response
         assert finished.wait(300), 'Timed out waiting for native WebUI tool/chat completion'
@@ -84,7 +89,11 @@ try:
                         completed.add(item.get('call_id'))
                         outputs[item.get('call_id')] = '\n'.join(part.get('text', '') for part in item.get('output') or [] if isinstance(part, dict))
         executed = sorted({call_names[c] for c in completed if call_names.get(c)})
-        result_text = '\n'.join(outputs.get(c, '') for c in completed if call_names.get(c) == expected)
+        if label == 'git':
+            matched = {name for name in call_names.values() if name.endswith('git_status')}
+        else:
+            matched = {expected}
+        result_text = '\n'.join(outputs.get(c, '') for c in completed if call_names.get(c) in matched)
         if label == 'time':
             try:
                 result_verified = abs(json.loads(result_text)['current_timestamp'] - time.time()) < 600
@@ -92,12 +101,16 @@ try:
                 result_verified = False
         elif label == 'fetch':
             result_verified = 'example domain' in result_text.lower()
-        else:
+        elif label == 'search':
             result_verified = 'github.com/open-webui/open-webui' in result_text.lower()
+        elif label == 'git':
+            result_verified = 'repository status:' in result_text.lower()
+        else:
+            result_verified = 'pagination' in result_text.lower() and 'ending' in result_text.lower()
         item = {'case': label, 'expected_tool': expected, 'discovered_calls': sorted(set(call_names.values())),
                 'executed_tools': executed, 'errors': errors, 'seconds': time.monotonic() - start,
                 'tool_result_verified': result_verified,
-                'passed': expected in executed and result_verified and not errors}
+                'passed': bool(set(executed) & matched) and result_verified and not errors}
         report['cases'].append(item)
         # Full synthetic test events stay private; they contain no owner's chat history.
         (root / '.oracle' / f'webui-{args.model}-{label}-events.json').write_text(json.dumps(recorded, indent=2) + '\n')
