@@ -1,0 +1,38 @@
+{
+  "id": "qwen4-gsq-rco-iq3-xxs",
+  "requested": "SC117 Qwen4-35B-A3B Abliterated GSQ-RCO IQ3_XXS, baked P3 rank-2, BF16 projector, native MTP, SSD Engram",
+  "license": "apache-2.0",
+  "processor": "gpu",
+  "runtime_target": "Magnitude-0.3.23-vulkan",
+  "p3_rank_2": "Baked into the 78 residual-writer tensors in the SC117 shard; no separate adapter applied",
+  "artifacts": [
+    {
+      "repository": "SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+      "revision": "4c39dde13d1b3a25f31e68e5464f377631d808e3",
+      "filename": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+      "source_filename": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+      "bytes": 15537914144,
+      "sha256": "8c10000e08a4c97def0fdddf0aeda3bb9c801c832eb256d56aee03c0b5e4b4f3"
+    },
+    {
+      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
+      "filename": "Qwen4-35B-A3B-ngram-Q8_0.gguf",
+      "source_filename": "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf",
+      "bytes": 21760487616,
+      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+    },
+    {
+      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
+      "filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "source_filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "bytes": 902822048,
+      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a"
+    }
+  ],
+  "conversation_context_target": 65536,
+  "deep_context_target": 524288,
+  "inference_validated": false,
+  "compatibility_status": "Magnitude catalog cannot inspect incomplete repository; local shard assembly requires validation"
+}

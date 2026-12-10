@@ -1,38 +1,82 @@
 {
-  "id": "qwen4-gsq-rco-iq3-xxs",
-  "requested": "SC117 Qwen4-35B-A3B Abliterated GSQ-RCO IQ3_XXS, baked P3 rank-2, BF16 projector, native MTP, SSD Engram",
+  "id": "qwen4-shortthink-codeagent-iq3-xxs",
+  "requested": "Private-AI-US Qwen4-35B-A3B Abliterated ShortThink CodeAgent GSQ-RCO IQ3_XXS, original n-gram, owner-approved Q8_0 fallback, BF16 vision projector, native MTP; DFlash2 where validated",
   "license": "apache-2.0",
   "processor": "gpu",
   "runtime_target": "Magnitude-0.3.23-vulkan",
-  "p3_rank_2": "Baked into the 78 residual-writer tensors in the SC117 shard; no separate adapter applied",
+  "source": {
+    "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
+    "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
+    "model_card_sha256": "91644f570494b9baf7610938e0a169660eb637f58669891a266004b66dcc43a4",
+    "patch_manifest_sha256": "0cd90b3c001b09b2ab261a384ad276201a1e95fee5313f049d0e762bbc1b241c"
+  },
   "artifacts": [
     {
-      "repository": "SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
-      "revision": "4c39dde13d1b3a25f31e68e5464f377631d808e3",
-      "filename": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
-      "source_filename": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
-      "bytes": 15537914144,
-      "sha256": "8c10000e08a4c97def0fdddf0aeda3bb9c801c832eb256d56aee03c0b5e4b4f3"
+      "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
+      "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
+      "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "source_filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "bytes": 16088351040,
+      "sha256": "c81f1d98594241f1dde3d3386b325bd27441469043821df1e9074dfd744d5456",
+      "role": "weights"
     },
     {
       "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
       "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
-      "filename": "Qwen4-35B-A3B-ngram-Q8_0.gguf",
+      "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
       "source_filename": "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf",
       "bytes": 21760487616,
-      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+      "role": "ngram_q8",
+      "provenance": {
+        "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
+        "original_bf16_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+        "owner_approved_fallback": true
+      }
     },
     {
-      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
+      "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
+      "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
       "filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
       "source_filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
       "bytes": 902822048,
-      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a"
+      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+      "role": "vision_projector"
+    },
+    {
+      "repository": "magnitudedev/Qwen4-35B-A3B-GGUF",
+      "revision": "8cc98e98b3d032819822cb24e6f1c3053e81af16",
+      "filename": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+      "source_filename": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+      "bytes": 790364160,
+      "sha256": "3e70eb0111259b934391ebe70ce2dbb4a9c59426ced9c1a03dd022c5e6f4729f",
+      "role": "dflash2_bf16",
+      "provenance": "Magnitude native catalog drafter; runtime-specific target-layer convention"
     }
   ],
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
+  "speculation_default": "native-mtp",
+  "dflash2_status": "Official Magnitude catalog BF16 drafter pinned; actual compatibility and acceptance pending",
   "inference_validated": false,
-  "compatibility_status": "Magnitude catalog cannot inspect incomplete repository; local shard assembly requires validation"
+  "compatibility_status": "Magnitude 0.3.23 and 0.3.25 Vulkan reject original BF16 table; owner approved original ISTA-DASLab Q8_0 table. Actual replacement inference pending.",
+  "original_ngram_bf16": {
+    "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
+    "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
+    "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+    "source_filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+    "bytes": 40960917696,
+    "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "role": "ngram_bf16",
+    "provenance": {
+      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
+      "filename": "ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+      "byte_identical": true
+    }
+  },
+  "ngram_precision_requested": "BF16",
+  "ngram_precision_selected": "Q8_0",
+  "ngram_fallback_approved": true
 }

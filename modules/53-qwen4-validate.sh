@@ -12,5 +12,9 @@ python3 - "$ROOT" "$model" <<'PY'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);report=root/'.oracle/benchmarks/qwen4-functional.json'
 assert json.loads(report.read_text())['passed']
+registry=root/'.oracle/registry/qwen4-runtime.json';data=json.loads(registry.read_text())
+assert data['runtime_model_id']==sys.argv[2]
+data['actual_inference_validated']=True
+registry.write_text(json.dumps(data,indent=2)+'\n')
 (root/'.oracle/registry/qwen4-validated.json').write_text(json.dumps({'model':sys.argv[2],'passed':True,'report':str(report)})+'\n')
 PY
