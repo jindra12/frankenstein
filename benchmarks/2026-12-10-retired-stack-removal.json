@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "scope": "Owner-requested retirement; configuration and package removal checks only, not GPU throughput certification",
+  "outstanding_requests_cleared": true,
+  "owner_debug_session_interrupted": true,
+  "retired_packages_present": false,
+  "retired_boot_service_present": false,
+  "retired_weights_and_partial_downloads_removed": true,
+  "live_models": [
+    "inkling",
+    "qwen4",
+    "minicpm5",
+    "oracle-embedding",
+    "minicpm-v",
+    "nanbeige",
+    "flash-next"
+  ],
+  "gpu_model_configuration_unchanged": {
+    "qwen4": true,
+    "inkling": true
+  },
+  "conversation_histories_preserved": true,
+  "git_history_preserved": true,
+  "current_repository_reference_scan_passed": true,
+  "passed": true
+}

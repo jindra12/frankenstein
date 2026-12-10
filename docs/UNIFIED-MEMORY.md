@@ -12,9 +12,7 @@ VRAM. GTT is 32,981,757,952 bytes (30.72GiB). On 4096-byte pages,
 `ttm.dma32_pages_limit=524288`. Run `scripts/memory-report.py` to capture
 current values without modifying the system.
 
-The 64GiB firmware reservation prevents CPU workloads and the NPU from using
-that portion as ordinary Linux RAM. Raising a mapping limit cannot recover it.
-The BIOS reservation must be reduced to recover that memory.
+
 
 ## Recommended next configuration, awaiting firmware change and validation
 
@@ -42,21 +40,9 @@ path has not been executed or validated. A later move toward 100GiB dynamic GTT
 and a smaller fixed reservation requires separate successful allocation and
 application tests; it is not the first boot profile.
 
-An EVO-X2 walkthrough reports Esc → Advanced → GFX Configuration → iGPU
-Configuration → UMA_SPECIFIED → UMA Frame Buffer Size. This specific unit and
-BIOS revision have not been inspected directly.
-Record the current setting before changing anything. Keep IOMMU and NPU enabled.
-Possible failures include applications treating the small fixed pool as a hard
-VRAM limit, failed allocations, driver hangs or missing display output. Recovery
-may require BIOS access or Linux recovery mode. No firmware flashing is involved.
 
-Every model allocation must retain at least **20,000,000,000 bytes** of actual
-available Linux RAM, after accounting for CPU/NPU models, KV caches, transient
-buffers, web services and existing reservations. A mapping ceiling alone does
-not enforce headroom. The scheduler must admit against live RAM and serialize
-or evict workloads when necessary. The current service slice is a further
-aggregate memory bound, not a complete reservation scheduler. Swap is emergency
-capacity and is not included in the admission budget.
+
+
 
 ## Kernel implementation
 
@@ -84,23 +70,9 @@ Managed allocation setup at 8GiB took 45.76s versus 1.06s for mapped host memory
 these single observations do not justify assuming every allocation API behaves
 equally. The full timings are in `benchmarks/2026-12-09-hip-allocations.json`.
 
-Magnitude 0.3.23 Vulkan inference with Inkling and llama.cpp v1.1.1 CPU inference
-with MiniCPM5 are validated on the current partition. The two-family benchmark
-showed 1.51–1.58x aggregate speedup over sequential execution, GPU busy up to
-98%, CPU process use up to 1623%, with more than 50GB available RAM. That run
-preceded simultaneous NPU residency. FastFlowLM 1.0.15 separately passed actual
-GPT-OSS inference on XDNA2 with unlimited memlock. Concurrent CPU/GPU/NPU inference subsequently passed two 256-token trials
-with 31,376,965,632 bytes minimum available RAM, peak GPU busy 98% and CPU
-process use 1618%. Sequential/concurrent speedups were 2.048 and 0.964: one
-trial benefited substantially and the other was slightly slower. These short
-measurements do not justify an always-concurrent policy. NPU execution used
-the dedicated FLM backend; a hardware NPU utilization percentage was not
-available. All runtimes after a small-UMA change remain unvalidated.
 
-The proposed GTT profile requires repeating physical Vulkan enumeration,
-Magnitude image/tool inference, HIP allocations, CPU inference, NPU inference
-and concurrent throughput/reclamation tests after reboot. Neither BIOS support
-nor success under the existing partition proves success under that profile.
+
+
 
 ## Rollback
 

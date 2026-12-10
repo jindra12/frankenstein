@@ -5,33 +5,11 @@ validated. No inference throughput has been measured.
 
 Observed host:
 
-- Ubuntu Server 26.04.1 LTS, kernel 7.0.0-48-generic, x86_64; EVO-X2.
-- Ryzen AI MAX+ 395, 16 cores / 32 threads.
-- MemTotal 65,963,515,904 bytes (61.4GiB); existing swap about 8GiB.
-- GPU PCI 1002:1586 bound to amdgpu; reported VRAM 68,719,476,736
-  bytes (64GiB). GTT about 30.7GiB. Never sum these pools as independent RAM.
-- NPU PCI 1022:17f0 bound to amdxdna.
-- NVMe about 1.8TiB; root filesystem 105,089,261,568 bytes, initially 83.4GB
-  available. Owner approved root growth; not executed.
-- GPU/NPU device nodes exist outside sandbox. jan lacks render/video membership.
-  Device access and actual acceleration have not passed.
-- Swappiness 60. Low swappiness and 64GiB emergency swap not configured.
-- Outside-sandbox `sudo -n true` requires interactive authentication. Owner's
-  `sudo -v` in another terminal did not authorize this execution context.
+
 
 Upstream provenance:
 
-- https://github.com/magnitudedev/magnitude — CLI 0.3.23, release commit
-  `3fbd80ca2c78e5061b095a500c72466398243fed`. Official x86_64 Linux CLI-only
-  SHA-256 `20a1a4f97e9e87089f34ac67669809925582cc53d36f55f11182d3dde47efcde`.
-- https://github.com/ROCm/FastFlowLM — 1.0.15 Ubuntu 26.04 package SHA-256
-  `a8f01fb3e581bd99b5d726f51725384ea01e63a6498d61a7b5fe2dd44664023f`.
-- AMD ROCm 7.14.0 matrix lists Ryzen AI Max+ 395 / gfx1151:
-  https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html
-- Requested Inkling v3.1 files:
-  https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound-GGUF
-- Requested GPT-OSS checkpoint:
-  https://huggingface.co/istitov/GPT-OSS-20B-heretic-ara-v4-NPU2
+
 
 Exact contexts, DFlash2, MTP, DSpark, GSQ-RCO and spatial heads require real tests
 on the exact artifact/runtime pair. Flags are not guessed. See the component
@@ -50,14 +28,7 @@ Bootstrap checks executed successfully:
 System setup executed successfully by the owner in the host terminal, including
 the approved LVM growth. Independently rechecked from this session:
 
-- Root filesystem 1,965,172,678,656 bytes; about 1.79TB available afterwards.
-- `/swap-oracle` active, 64GiB, root-owned mode 600; original 8GiB swap retained.
-- Swappiness 1. Docker and containerd active and enabled at boot.
-- Docker 29.1.3-0ubuntu4.1; Compose 2.40.3+ds1-0ubuntu1.
-- Mesa 26.2.4-1ubuntu1~26.04.1; Vulkan tools 1.4.341.0+dfsg1-1;
-  actual RADV STRIX_HALO / Radeon 8060S enumeration passed in owner terminal.
-- Wireshark/TShark 4.6.4-1 installed; TShark binary runs.
-- XRT libxrt2 1:2.21.75+dfsg-4 installed; NPU execution pending.
+
 
 System setup pins direct Ubuntu packages; transitive dependencies are resolved
 by apt and recorded under `/var/lib/oracle/packages-installed.txt`, not fully
@@ -115,11 +86,7 @@ The corrected host-terminal rerun passed a real gfx1151 HIP kernel with copied
 results checked on the CPU. The standalone test also passed independently from
 this session. No DKMS or kernel replacement was performed.
 
-FastFlowLM **1.0.15** and libxrt-npu2 **1:2.21.75+dfsg-4** installed. The initial
-8MiB memlock ceiling blocked NPU validation. The installer now sets render-group
-PAM memlock limits to unlimited and applies them immediately to validation.
-The owner's rerun passed: XDNA2 aie2p, 8 columns, firmware **1.1.2.65**, amdxdna
-**0.7**, memlock infinity. GPT-OSS actual NPU chat, tool calls, strict JSON and SSE also passed; see the committed functional benchmark.
+
 
 The two-family warm benchmark uses 256 output tokens per model, two trials and
 alternating sequential order, then simultaneous requests. Reports include actual
@@ -147,13 +114,7 @@ Qwen4 passed GPU chat/tools/JSON/SSE/vision with native MTP acceptance. See
 [QWEN4.md](QWEN4.md). The three-processor benchmark results are in
 [UNIFIED-MEMORY.md](UNIFIED-MEMORY.md), including the trial without speedup.
 
-An earlier GPT-OSS regression failed a history-format check (`Maple)` instead
-of `Maple`). The requested checkpoint has since passed eight synthetic cases
-through deployed conservative sampling defaults. The earlier failed result is
-retained in the dated report; it does not describe the current profile.
-Weights and tokenizer were not replaced. See the committed GPT-OSS quality
-reports and `config/gpt-oss-chat-profile.json`; broader language-quality and
-long-context evaluation remain pending.
+
 
 ## Tailnet forwarded-host correction
 

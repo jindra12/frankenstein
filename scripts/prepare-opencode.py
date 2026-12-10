@@ -11,8 +11,8 @@ state=root/'.oracle/opencode'
 for directory in ['data','config/opencode','cache']:(state/directory).mkdir(parents=True,exist_ok=True)
 secret=root/'.oracle/secrets/opencode-password'
 if not secret.exists():secret.write_text(secrets.token_urlsafe(32)+'\n')
-limits={'inkling':65536,'qwen4':65536,'inkling-deep':524288,'qwen4-deep':524288,'minicpm5':524288,'gpt-oss':32768}
-display_names={'inkling':'Inkling','qwen4':'Qwen4','inkling-deep':'Inkling 512K Deep','qwen4-deep':'Qwen4 512K Deep','minicpm5':'MiniCPM5','gpt-oss':'GPT-OSS'}
+limits={'inkling':65536,'qwen4':65536,'inkling-deep':524288,'qwen4-deep':524288,'minicpm5':524288}
+display_names={'inkling':'Inkling','qwen4':'Qwen4','inkling-deep':'Inkling 512K Deep','qwen4-deep':'Qwen4 512K Deep','minicpm5':'MiniCPM5'}
 config={'$schema':'https://opencode.ai/config.json','model':'oracle/qwen4','small_model':'oracle/qwen4','update':'disable','share':'disabled',
  'policies':[{'action':'provider.use','resource':'*','effect':'deny'},{'action':'provider.use','resource':'oracle','effect':'allow'}],
  'permissions':[{'action':'shell','resource':'*','effect':'ask'},{'action':'edit','resource':'*','effect':'ask'},{'action':'read','resource':str(root/'.oracle/secrets')+'/**','effect':'deny'}],

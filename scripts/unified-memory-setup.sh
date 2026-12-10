@@ -60,5 +60,5 @@ print('Original initramfs preserved at '+str(original))
 target.write_text(content);target.chmod(0o644)
 subprocess.run(['update-initramfs','-u','-k',os.uname().release],check=True)
 print('Staged only. At the NEXT approved reboot, enter BIOS and reduce fixed UMA to the reviewed 4GiB candidate before booting Linux. No reboot was performed.')
-print('After boot: run memory-report.py, reconfigure router/service memory budgets, and repeat HIP, Vulkan, GPU/CPU/NPU inference and concurrency tests.')
+print('After boot: run memory-report.py, reconfigure router/service memory budgets, and repeat HIP, Vulkan, GPU/CPU inference and concurrency tests.')
 PY

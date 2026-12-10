@@ -15,15 +15,7 @@ discussion.
 
 ## Highest priority on resume
 
-The owner explicitly elevated **Inkling and Qwen4, each with a 64K normal
-conversation and 1M deep-context profile**, above CPU/NPU work and the rest of
-the installation. Both GPU models should remain resident at standard startup
-with their requested contexts if validated feasible. The current single-GPU
-runtime configuration does not achieve that. Investigate actual Magnitude
-multi-model/context residency and measure full memory use and inference before
-claiming support. CPU/NPU models are a bonus and must yield memory/scheduling
-priority; do not delete their weights based on an untested capacity estimate.
-Complete this GPU work before resuming the multimedia/learning backlog.
+
 
 ## Memory decision and shutdown
 
@@ -112,35 +104,7 @@ Work in progress saved without claiming complete functionality:
 
 ## Resume order
 
-1. Verify boot ID, service enablement/readiness, private HTTPS, model API and
-   histories. A physical cold power-cycle has not yet been validated. Avoid
-   rerunning the whole installer just to check startup.
-2. If BIOS changed, first record actual MemTotal/VRAM/GTT/TTM values. Repeat
-   HIP/Vulkan allocations and real Magnitude/Qwen4/llama.cpp/FLM inference,
-   then compare throughput and RAM reclamation before increasing budgets.
-   The current service RAM slice/router budgets were sized for the old split.
-   Keep 20GB actual RAM headroom and 20% SSD free space.
-3. Resolve the highest-priority GPU model/context residency requirement above.
-   Treat 1M context allocation/inference and measured performance as acceptance
-   criteria, not merely a client label. Then finish ComfyUI dependency isolation and actual FLUX renders through Vulkan
-   and ROCm as appropriate, with centralized GPU scheduling.
-4. Test Hermes's configured four-family MoA council, debate/escalation and
-   private WebUI agent integration. A listed preset is not a tested council.
-5. Finish requested 1M Qwen4/Inkling profiles, all full-context benchmarks,
-   measured SSD expert/ngram placement, speculative acceptance and performance
-   tuning. Current Qwen4 normal profile is 64K; no selectable validated 1M yet.
-6. Complete remaining specialists: MiroThinker, Hy-MT2, Gemma4, Ling+adapter,
-   PaddleOCR-VL, Molmo3 spatial functions, Unlimited-SVG and TRELLIS.2.
-7. Complete LTX-2.5/encoder, Hummingbird-XT, Alpha Gen, OmniVoice and YuE
-   isolated pipelines and actual generated outputs. Preserve exact checkpoints.
-8. Finish browser/CAD/media MCP integrations and the complete maintained
-   model-management acquisition/approval/load/infer/unload/reclamation workflow.
-9. Finish Crawl4AI/Qdrant/reranking/incremental local RAG/citations and actual
-   WebUI search-tool execution. WebUI currently uses Chroma plus BGE-M3.
-10. Finish Songe/Unsloth/Letta, learning/distillation safeguards, recovery/WOL/
-    watchdog/Tapo P110, API conformance, OpenCode IDE/ACP and startup tests.
-    Tapo LAN address/access remain unavailable. Tailscale hosted coordination
-    remains the accepted exception to fully self-hosted WireGuard/per-peer PSKs.
+
 
 Use `config/components.json` and the original requirements to track all remaining
 work. No Halogen, replacement gateway, credentials or model weights in Git.

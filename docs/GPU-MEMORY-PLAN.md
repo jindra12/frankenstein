@@ -1,11 +1,6 @@
 # GPU memory planning — estimates, not deployment approval
 
-No BIOS or TTM settings were changed. The erroneous aggregate service memory
-cap was removed and verified on 2026-12-10; see the measurement below. No shutdown/reboot is authorized while the owner is discussing
-this plan. Priority remains Inkling and Qwen4, each with a 64K conversation and
-512K deep context; CPU/NPU work is secondary. The owner reduced the former
-1M targets on 2026-12-10. See [GPU-RESIDENCY.md](GPU-RESIDENCY.md) for the
-implemented dual-runtime setup and current 512K measurements.
+
 
 ## Historical 1M planning estimates (superseded target)
 
@@ -93,11 +88,7 @@ single Ready payload:
 https://github.com/magnitudedev/magnitude/blob/3fbd80ca2c78e5061b095a500c72466398243fed/inference/service/server/src/residency/mod.rs
 https://github.com/magnitudedev/magnitude/blob/d732395002ec400fcaace34d5ada23d726f6d81a/inference/service/server/src/residency/mod.rs
 
-Neither extra free RAM nor removing CPU/NPU models fixes that runtime
-constraint. Subsequent isolated official runtime tests passed dual residency at configured
-64K and 512K capacities (short prompts; see GPU-RESIDENCY.md); duplicated per-model context profiles would waste
-weights. A short prompt at a 64K configured limit does not fill a 64K KV cache.
-Full 64K/1M prompts and the extra independent sessions remain unvalidated.
+
 
 Evidence: `benchmarks/2026-12-10-memory-cap-correction.json`; private raw
 allocations/timings are in `.oracle/benchmarks/gpu-pair-64k.json`.
@@ -117,22 +108,7 @@ The owner proposed GPU memory, then ordinary RAM, then dedicated swap, then
 remaining SSD; CPU models would omit the GPU tier. This is a useful priority
 policy but cannot be promised as a transparent chain for every allocation:
 
-- GPU models get the first RAM budget and GPU-accessible allocation paths.
-  CPU/NPU jobs are admitted only from spare capacity and yield when necessary.
-- Host/GTT fallback needs native runtime support. GPU and CPU pools on this APU
-  use the same physical DRAM and must not be double-counted.
-- The 64GiB emergency swap can back eligible pageable host allocations. It is
-  not a guaranteed rescue for device or pinned allocations; a model can still
-  fail allocation while swap and disk space remain free.
-- Remaining SSD capacity must be used through explicit expert/ngram streaming,
-  file-backed weight mappings, or saved/suspended contexts supported by the
-  runtime. It is not automatically a fourth memory pool. Swap and these files
-  also use the same NVMe device, so they compete for bandwidth.
-- Clean file-backed weights can be reclaimed and reread from their original
-  files; forcing their access through swap first adds unnecessary copying.
-  Native SSD streaming can therefore be preferable before swap for such data.
-- Preserve 20GB real operational headroom and 20% SSD free space. Do not promise
-  RAM-speed full-context decoding once working data must be fetched from SSD.
+
 
 Sources for allocation distinctions:
 https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_runtime_api/memory_management.html

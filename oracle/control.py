@@ -44,7 +44,7 @@ def inventory(storage_path=ROOT):
             'mem_info_vram_total', 'mem_info_vram_used',
             'mem_info_gtt_total', 'mem_info_gtt_used', 'gpu_busy_percent')})
     nodes = {}
-    for name in ('/dev/kfd', '/dev/dri/renderD128', '/dev/accel/accel0'):
+    for name in ('/dev/kfd', '/dev/dri/renderD128'):
         nodes[name] = {'exists': Path(name).exists(),
                        'read_write': os.access(name, os.R_OK | os.W_OK)}
     return {'timestamp_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),

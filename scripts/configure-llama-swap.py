@@ -17,20 +17,18 @@ mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_
 # 20GB operational reserve plus 4GB for the OS and interfaces. Model costs
 # include observed peak host allocations and transient loading buffers.
 ram_gib=(mem_total-24_000_000_000)//(1024**3)
-assert ram_gib>=30,'Insufficient RAM for the validated NPU profile and headroom'
+assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
 models={}
-display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','gpt-oss':'GPT-OSS','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','gpt-oss-reference':'GPT-OSS Reference'}
+display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige'}
 def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False):
-    npu=name.startswith('gpt-oss')
     m={'name':display_names.get(name,name),'cmd':shlex.quote(str(ROOT/'scripts'/script)),
        'env':['ORACLE_MANAGED_PROXY=1'],
        'proxy':f'http://127.0.0.1:{port}'+('/inference' if gpu else ''),
-       'checkEndpoint':'/v1/models' if gpu or npu else '/health',
+       'checkEndpoint':'/v1/models' if gpu else '/health',
        'useModelName':native,'ttl':900 if not embedding else 0,
        'unloadTimeout':45,'capacities':{'ram_gib':ram},
        'capabilities':{'in':modalities or ['text'],'out':['text'],'tools':not embedding,'context':context,'disableAuto':True},
-       'metadata':{'processor':'gpu' if gpu else 'npu' if npu else 'cpu','context_length':context}}
-    if npu:m['capacities']['npu_slots']=1
+       'metadata':{'processor':'gpu' if gpu else 'cpu','context_length':context}}
     if gpu:
         m['capacities']['gpu_slots']=1
         if name!='inkling':m['capacities']['magnitude_primary_slots']=1
@@ -42,7 +40,6 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
             m['ttl']=0
             m['evict_cost']=1000
     if name in ['minicpm5','minicpm-v']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
-    if npu:m['filters']={'setParams':{'reasoning_effort?':'low'}}
     if embedding:m['evict_cost']=100
     models[name]=m
 inkling=json.loads((ROOT/'.oracle/registry/inkling-runtime.json').read_text())['runtime_model_id']
@@ -50,9 +47,6 @@ add('inkling','run-magnitude-inkling.sh',10106,inkling,10,65536,['text','image']
 qwen=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text())['runtime_model_id']
 add('qwen4','run-magnitude.sh',10100,qwen,22,65536,['text','image'],gpu=True)
 add('minicpm5','run-minicpm5.sh',10101,'MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf',23,524288)
-add('gpt-oss','run-gpt-oss.sh',10102,'gpt-oss-heretic-npu:local',27,32768)
-profile=json.loads((ROOT/'config/gpt-oss-chat-profile.json').read_text())
-models['gpt-oss']['filters']['setParams'].update({key+'?':value for key,value in profile['defaults'].items()})
 add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embedding=True)
 minicpmv_registry=ROOT/'.oracle/registry/minicpmv-runtime.json'
 if minicpmv_registry.exists() and json.loads(minicpmv_registry.read_text()).get('actual_inference_validated'):
@@ -66,9 +60,6 @@ if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())
     add('flash-next','run-magnitude.sh',10100,flash['runtime_model_id'],32,262144,['text','image'],gpu=True)
     models['flash-next']['unlisted']=not flash.get('actual_inference_validated',False)
-if (ROOT/'.oracle/registry/gpt-oss-reference.json').exists():
-    add('gpt-oss-reference','run-gpt-oss-reference.sh',10112,'gpt-oss-reference:local',27,32768)
-    models['gpt-oss-reference']['unlisted']=True
 origins=['http://127.0.0.1:3000']
 status=ROOT/'.oracle/tailscale-status.json'
 if status.exists():

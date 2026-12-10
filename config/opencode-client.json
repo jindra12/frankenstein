@@ -37,13 +37,6 @@
             "output": 8192
           }
         },
-        "gpt-oss": {
-          "name": "GPT-OSS NPU",
-          "limit": {
-            "context": 32768,
-            "output": 4096
-          }
-        },
         "flash-next": {
           "name": "Qwen Flash Next",
           "limit": {

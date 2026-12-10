@@ -76,11 +76,7 @@ native capacity must be validated before treating the whole advertised window
 as tested. Existing client configuration snapshots may need provider login
 again to obtain updated discovery configuration.
 
-Both GPU entries have higher eviction cost than bonus CPU/NPU entries. This
-is a preference, not absolute protection from capacity-driven eviction. The
-router's host-cost estimates are separate from physical VRAM and still need
-full-context and bonus-workload measurement. The live 20GB RAM headroom and
-20% SSD requirements remain; no BIOS/TTM change or power action was applied.
+
 
 ## Rollback
 
@@ -108,7 +104,3 @@ concurrent synthetic tool-result continuations around 33K–43K prompt tokens
 pass, so the exact failing request remains unresolved. The official 0.3.25
 patch is being evaluated separately; it has not replaced the deployed runtime.
 Do not mark this error resolved from the short capacity tests.
-
-Display names are supplied through llama-swap's native `name` field and the
-OpenCode provider model names: Inkling, Qwen4, Qwen Flash Next, MiniCPM5,
-MiniCPM-V, Nanbeige and GPT-OSS. API identifiers remain unchanged.

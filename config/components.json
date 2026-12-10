@@ -7,14 +7,12 @@
     "magnitude": "0.3.23 canonical layout; actual Inkling Vulkan inference validated",
     "system": "Host-tested root expansion, 64GiB extra swap, swappiness 1, pinned base dependencies",
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
-    "fastflowlm": "1.0.15, XRT 2.21.75, amdxdna 0.7; NPU model inference passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
     "inkling": "Restored original Unbound v3.1 Q4_K_M on Magnitude 0.3.23 Vulkan, BF16 projector and DFlash2; routed chat, automatic tool round-trip, JSON, streaming and vision passed. Owner requests no further changes.",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
-    "gpt-oss": "Requested NPU checkpoint retained; conservative seeded sampling passed eight conversation cases through deployed defaults",
     "startup": "Official router preloads both GPU profiles with 512K capacity; restart and real inference verified; physical cold boot untested",
     "api": "Official llama-swap loopback endpoint through private Tailnet HTTPS 8444; owner-selected Tailscale device/SSO authentication, no extra client API secret",
-    "qwen4": "Exact SC117 IQ3_XXS, table and BF16 projector; GPU chat/tools/JSON/SSE/vision and native MTP passed; WebUI alias available",
+    "qwen4": "Private-AI-US ShortThink CodeAgent IQ3_XXS with owner-approved original ISTA Q8 n-gram fallback, BF16 projector and native MTP; preserves active checkpoint; real concurrent performance unresolved.",
     "embeddings": "BGE-M3 Q8 dense CPU; Unicode indexing and owner WebUI upload confirmed",
     "opencode": "Official 2.5.1; local-client file tools verified against Oracle inference; five Codex histories migrated with native import/export verification",
     "search": "Pinned official SearXNG returned 27 public results in 0.583s; native WebUI connection enabled",
@@ -30,7 +28,7 @@
     "mcp-git": "Official 2026.12.5 loopback Git MCP, unattended user service and native WebUI connector; status and staged/unstaged diffs passed including SHA256 repository confinement",
     "webui-skills": "Native reviewed text-only skills installed with exact API readback; actual Qwen view_skill executed and owner confirmed Inkling skill use; later parallel-load verification exposed router contention",
     "playwright": "Official 0.0.86, Chromium sandbox enabled, pinned native HTTP MCP and unattended user service; actual JavaScript SPA rendering and public HTTPS navigation verified; read tools enabled in WebUI",
-    "gpu-residency-protection": "Official persistent groups prevent CPU/NPU-driven GPU eviction; actual NPU response with unchanged GPU instance IDs passed; CPU/NPU bonus workloads still alternate"
+    "gpu-residency-protection": "Official persistent groups keep both GPU owners protected from CPU-driven eviction. Full simultaneous context retention and concurrent performance still require validation."
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
@@ -41,7 +39,7 @@
     "models": "Artifact manifests, compatibility, inference, tools and context benchmarks pending",
     "specialists": "Per-model runtime and specialized output validation pending",
     "multimedia": "Dedicated pipelines, isolation and actual generated outputs pending",
-    "council": "CPU/GPU/NPU sequential/concurrent trials passed with variable speedup; four-family reasoning workflow pending",
+    "council": "GPU/CPU council orchestration and independent verification remain incomplete.",
     "scheduler": "Maintained capacity router with actual eviction/reclamation verified; larger-context concurrency and context restoration/MCP pending",
     "hermes": "Full council/debate, WebUI agent integration and learning validation pending",
     "opencode": "Fresh-device installation/IDE validation and reported native 513-row tool-continuation error remain; import uses verified native CLI URL command",
@@ -73,7 +71,8 @@
   },
   "priority": {
     "first": "Inkling and Qwen4 GPU residency, each with 64K conversation plus 512K deep context, actual allocation/inference and throughput validation",
-    "cpu_npu": "Bonus; yield resources to primary GPU models",
-    "current_gap": "Full 512K plus separate 64K contexts for each GPU model remain unvalidated; two-model Vulkan residency now works"
-  }
+    "current_gap": "Full 512K plus separate 64K contexts for each GPU model remain unvalidated; two-model Vulkan residency now works",
+    "cpu": "CPU models are secondary to the primary GPU models."
+  },
+  "owner_handoff": "Latest scope: clear outstanding requests, remove the retired inference path completely, and preserve Qwen ShortThink and original Inkling on Magnitude."
 }

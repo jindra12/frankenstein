@@ -6,10 +6,10 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 target_user=${SUDO_USER:-}
 [[ -n $target_user && $target_user != root ]] || { echo 'Run via sudo from the intended user account.' >&2; exit 3; }
 phase=${1:-all}
-[[ $phase == all || $phase == rocm || $phase == fastflowlm ]] || exit 2
+[[ $phase == all || $phase == rocm ]] || exit 2
 source /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 26.04 && $(uname -m) == x86_64 ]] || exit 3
-[[ -e /dev/kfd && -e /dev/accel/accel0 ]] || { echo 'Required GPU/NPU devices absent.' >&2; exit 3; }
+[[ -e /dev/kfd ]] || { echo 'Required GPU devices absent.' >&2; exit 3; }
 lspci -Dn | grep -q '1002:1586' || { echo 'No validated ROCm lock for detected GPU.' >&2; exit 3; }
 umask 022
 mkdir -p /var/cache/oracle/rocm /var/lib/oracle
@@ -66,26 +66,4 @@ PY
     runuser -u "$target_user" -- /var/cache/oracle/hip-smoke
     date -u +%FT%TZ > /var/lib/oracle/rocm-kernel-validated-at
 fi
-if [[ $phase == all || $phase == fastflowlm ]]; then
-    mkdir -p /etc/security/limits.d
-    limits_file=/etc/security/limits.d/90-oracle-ai.conf
-    if [[ -f $limits_file && ! -e /var/lib/oracle/original-ai-limits.conf ]]; then
-        cp -a "$limits_file" /var/lib/oracle/original-ai-limits.conf
-    fi
-    printf '# XDNA2 / XRT pinned buffers\n@render soft memlock unlimited\n@render hard memlock unlimited\n' > "$limits_file"
-    apt-get update
-    apt-get install -y --no-install-recommends 'libxrt-npu2=1:2.21.75+dfsg-4'
-    package=/var/cache/oracle/fastflowlm_1.0.15_ubuntu26.04_amd64.deb
-    if [[ ! -f $package ]]; then
-        curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 \
-            https://github.com/ROCm/FastFlowLM/releases/download/v1.0.15/fastflowlm_1.0.15_ubuntu26.04_amd64.deb -o "$package"
-    fi
-    printf 'a8f01fb3e581bd99b5d726f51725384ea01e63a6498d61a7b5fe2dd44664023f  %s\n' "$package" | sha256sum --check
-    apt-get install -y --no-install-recommends "$package"
-    [[ $(dpkg-query -W -f='${Version}' fastflowlm) == 1.0.15 ]]
-    runuser -u "$target_user" -- flm --version
-    # Apply to this validation immediately; PAM limits cover future login sessions.
-    prlimit --memlock=unlimited -- runuser -u "$target_user" -- flm validate
-    date -u +%FT%TZ > /var/lib/oracle/flm-device-validated-at
-fi
-echo 'Requested accelerator phase passed its checks. NPU model inference is still unvalidated.'
+echo 'Requested GPU accelerator phase passed its checks.'

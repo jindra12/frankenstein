@@ -27,9 +27,10 @@ Current hardware:
 - Ubuntu Server 26.04 LTS.
 - Ryzen AI Max+ 395.
 - Radeon 8060S.
-- XDNA2 NPU.
 - 128GB RAM.
 - 2TB NVMe.
+
+
 
 Install and configure ROCm, Vulkan, XDNA2 drivers, Docker, Docker Compose and required dependencies.
 
@@ -39,11 +40,7 @@ Detect hardware automatically to preserve installer portability.
 
 ## 3. Inference engines
 
-- Magnitude as the primary LLM runtime.
-- llama.cpp for models requiring it.
-- FastFlowLM for NPU inference.
-- Specialized inference pipelines for models requiring dedicated runtimes.
-- ComfyUI ROCm and stable-diffusion.cpp Vulkan.
+
 
 Configure SSD expert streaming, n-gram streaming, predictive caching, asynchronous prefetch, dynamic contexts and supported speculative decoding.
 
@@ -59,7 +56,6 @@ Do not install Halogen.
 | CPU | MiniCPM5-15B-A2.5B Abliterated | Q4, DSpark, expert prefetch |
 | CPU | Nanbeige 4.1 3B Heretic | Q6_K |
 | CPU | MiniCPM-V 4.6 Abliterated AND Disinhibited | Q8, Q8 projector |
-| NPU | istitov/GPT-OSS-20B-heretic-ara-v4-NPU2 | Q4NX + MXFP4 |
 
 Verify actual inference, acceleration, auxiliary files and tool-calling functionality.
 
@@ -67,14 +63,7 @@ Verify actual inference, acceleration, auxiliary files and tool-calling function
 
 Configure:
 
-- Inkling: 1×64K conversation and one 1M deep session.
-- Qwen4: 1×64K conversation and one 1M deep session.
-- Flash Next: 256K.
-- MiniCPM5: 512K.
-- Nanbeige: 256K.
-- MiniCPM-V: 256K.
-- GPT-OSS: 32K initially.
-- MiroThinker: 256K.
+
 
 Use Q8 KV caches, dynamic model residency, SSD context persistence, shared histories and automatic model eviction.
 
@@ -112,22 +101,21 @@ Use dedicated pipelines and isolated dependencies where required. Verify actual 
 
 ## 8. AI council
 
-Implement four independent reasoning families with explicit hardware assignments:
+Implement three independent reasoning families with explicit hardware assignments:
 
 | Model | Processor | Runtime | Role |
 |---|---|---|---|
 | Inkling | Radeon 8060S GPU | Magnitude | General reasoning, orchestration and synthesis |
 | Qwen4 | Radeon 8060S GPU | Magnitude | Advanced reasoning, coding and analysis |
 | MiniCPM5 | Ryzen AI Max+ 395 CPU | Magnitude | Independent reasoning and alternative solutions |
-| GPT-OSS | XDNA2 NPU | FastFlowLM | Independent mathematical reasoning and code verification |
 
 Use Qwen3.8 Flash Next on the GPU for heavyweight reasoning, arbitration and escalation.
 
 Support independent initial solutions, adversarial debate, mutual verification and final synthesis.
 
-Dynamically schedule workloads across CPU, GPU and NPU, accounting for shared memory bandwidth, available RAM and the 20GB operational headroom.
 
-Inkling and Qwen4 share the GPU. MiniCPM5 and GPT-OSS execute on their respective assigned processors.
+
+
 
 Verify actual processor utilization and benchmark concurrent execution against sequential execution. Validate MiniCPM5 compatibility with Magnitude before deployment.
 
@@ -163,16 +151,7 @@ Implement a dedicated model management MCP server accessible to Hermes, Qwen4, I
 
 Expose tools for:
 
-- Discovering and searching available models.
-- Checking architecture, quantization, licensing and runtime compatibility.
-- Downloading and installing new specialist models with owner approval.
-- Registering models with the appropriate inference engine and unified API.
-- Dynamically loading models into memory.
-- Unloading models and releasing their allocated memory.
-- Saving and restoring conversation contexts.
-- Querying available RAM, GPU memory, NPU resources and SSD capacity.
-- Selecting appropriate processors and inference engines.
-- Running inference through newly loaded specialist models.
+
 
 Allow agents to acquire additional capabilities on demand rather than requiring every specialist model to be installed in advance.
 

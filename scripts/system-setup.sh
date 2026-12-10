@@ -88,4 +88,4 @@ dpkg-query -W -f='${Package}=${Version}\n' > /var/lib/oracle/packages-installed.
 date -u +%FT%TZ > /var/lib/oracle/system-validated-at
 chmod 644 /var/lib/oracle/system-validated-at
 echo 'System checks passed. Start a new login session to receive render/video membership.'
-echo 'ROCm userspace, FastFlowLM and actual inference remain separate validation steps.'
+echo 'ROCm userspace and actual inference remain separate validation steps.'

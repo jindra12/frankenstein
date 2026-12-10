@@ -10,10 +10,10 @@ os.umask(0o077)
 root=Path(__file__).resolve().parents[1]
 home=root/'.oracle/hermes';home.mkdir(parents=True,exist_ok=True)
 path=home/'config.yaml'
-models={name:{'context_length':context,'supports_reasoning':name=='gpt-oss',
-              'reasoning_efforts':['low','medium','high'] if name=='gpt-oss' else [],
+models={name:{'context_length':context,'supports_reasoning':False,
+              'reasoning_efforts':[],
               'supports_vision':name in ['inkling','qwen4','flash-next']}
-        for name,context in [('inkling',65536),('qwen4',65536),('flash-next',262144),('minicpm5',524288),('gpt-oss',32768)]}
+        for name,context in [('inkling',65536),('qwen4',65536),('flash-next',262144),('minicpm5',524288)]}
 configuration={
     '_config_version':57,
     'model':{'default':'inkling','provider':'custom:oracle','base_url':'http://127.0.0.1:10110/v1','api_key':'tailscale','context_length':65536,'supports_vision':True},
@@ -37,7 +37,7 @@ configuration={
         'tools':{'include':['read_text_file','list_directory','search_files','get_file_info','list_allowed_directories']}
     }},
     'moa':{'default_preset':'oracle-council','active_preset':'','privacy_filter':'full','save_traces':False,'presets':{
-        'oracle-council':{'reference_models':[{'provider':'custom:oracle','model':name,**({'reasoning_effort':'low'} if name=='gpt-oss' else {})} for name in ['inkling','qwen4','minicpm5','gpt-oss']],
+        'oracle-council':{'reference_models':[{'provider':'custom:oracle','model':name} for name in ['inkling','qwen4','minicpm5']],
                           'aggregator':{'provider':'custom:oracle','model':'flash-next'},'enabled':True,'fanout':'user_turn','reference_timeout':900,'degraded_reference_policy':'loud'}
     }},
 }

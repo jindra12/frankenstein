@@ -34,24 +34,9 @@ Back up these private paths separately from Git.
 
 ## On-demand model startup
 
-The old standalone oracle-magnitude, oracle-minicpm5, oracle-gpt-oss and
-oracle-embeddings units are stopped and disabled. The maintained llama-swap
-process launches their native runtimes as unprivileged child processes when
-requested, propagating render/video membership and unlimited memlock. Startup hooks request Inkling and Qwen4; bonus models load on demand. This
-avoids loading every model at boot. Its capacity router permits two GPU runtimes: an isolated official Inkling
-profile and the original Qwen4/Flash Next profile, plus a conservative host-RAM budget; model TTLs allow idle
-process eviction. Context restoration and an agent-accessible model-management
-MCP remain unfinished.
 
-The current BIOS reservation leaves Linux about 61GiB. Router RAM capacity is
-39GiB, after reserving 20GB operational headroom and 4GB for the OS/interfaces.
-GPU host costs are 10GiB for Inkling and 22GiB for Qwen4, CPU MiniCPM5 23GiB, NPU GPT-OSS 27GiB and
-embeddings 3GiB. Inkling and GPT-OSS remained resident together through sequential and concurrent
-inference after correcting Inkling's excessive prior 22GiB host estimate. Minimum
-available RAM was 39.44GB, warm Inkling latency was 0.39–0.41s, and both
-runtime processes remained ready. This short test does not certify full-context
-peaks. Larger combinations still require admission/eviction, and budgets must be
-remeasured after any BIOS memory change.
+
+
 
 `oracle-ai.slice` is now accounting-only: MemoryHigh, MemoryMax and
 MemorySwapMax are infinity. The earlier approximately 39GiB aggregate hard cap
@@ -63,10 +48,7 @@ Admission still checks real 20GB RAM headroom and 20% SSD free space. The router
 Full 512K deep windows plus independent 64K conversations remain unvalidated.
 See `GPU-MEMORY-PLAN.md` for measured allocation and remaining constraints.
 
-Magnitude needs the user service manager even in foreground mode. The service
-and launchers set XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS and enable user
-lingering, preserving startup without an interactive login. FastFlowLM inherits
-LimitMEMLOCK=infinity. Runtimes bind loopback only.
+
 
 ## Interfaces and network
 

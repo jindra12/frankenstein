@@ -80,7 +80,7 @@ if 'gateway' in selected:
     import shutil
     backup=pathlib.Path('/var/lib/oracle/backups/pre-llama-swap')
     backup.mkdir(parents=True,exist_ok=True,mode=0o700)
-    for unit in ['oracle-gateway.service','oracle-magnitude.service','oracle-minicpm5.service','oracle-gpt-oss.service','oracle-embeddings.service']:
+    for unit in ['oracle-gateway.service','oracle-magnitude.service','oracle-minicpm5.service','oracle-embeddings.service']:
         source=pathlib.Path('/etc/systemd/system')/unit
         if source.exists() and not (backup/unit).exists():shutil.copy2(source,backup/unit)
 for path in unit_root.iterdir():
@@ -110,7 +110,7 @@ if 'gateway' in selected:
     subprocess.run(['loginctl','enable-linger',user],check=True)
 if 'gateway' in selected:
     subprocess.run(['systemctl','stop','oracle-gateway.service'],check=True)
-    for legacy in ['magnitude','minicpm5','gpt-oss','embeddings']:
+    for legacy in ['magnitude','minicpm5','embeddings']:
         unit='oracle-'+legacy+'.service'
         if pathlib.Path('/etc/systemd/system',unit).exists():
             subprocess.run(['systemctl','disable','--now',unit],check=True)

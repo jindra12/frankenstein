@@ -30,17 +30,3 @@ rollback. Group changes may affect other applications; review before removing.
 Magnitude's original config, if present, is preserved at
 `~/.magnitude/config.oracle-original.json` (may contain secrets; never commit).
 Restore it only while the runtime is stopped. No public API binding was enabled.
-
-ROCm configuration: `/etc/apt/sources.list.d/oracle-rocm.list`,
-`/etc/apt/keyrings/oracle-amdrocm.gpg`, and
-`/etc/apt/preferences.d/oracle-rocm`. Review installed packages against
-`config/rocm-7.14.lock.json` before removal; removing a metapackage alone does not
-remove its dependencies. Do not blanket-purge unrelated ROCm installations.
-FastFlowLM is a separate `fastflowlm` package. Model data are separate.
-
-NPU memlock configuration: `/etc/security/limits.d/90-oracle-ai.conf`.
-An existing file is backed up as `/var/lib/oracle/original-ai-limits.conf`.
-Restore the backup, or remove only the installer-created file, after stopping
-NPU workloads. PAM changes apply to new sessions; existing limits remain until
-the corresponding process/session exits. Systemd units need their own
-`LimitMEMLOCK=infinity` when serving NPU inference.
