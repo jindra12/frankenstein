@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "server": "@modelcontextprotocol/server-filesystem@2.4.2",
+  "node": "24.24.0",
+  "tools_discovered": [
+    "read_file",
+    "read_text_file",
+    "read_media_file",
+    "read_multiple_files",
+    "write_file",
+    "append_file",
+    "edit_file",
+    "create_directory",
+    "list_directory",
+    "list_directory_with_sizes",
+    "directory_tree",
+    "move_file",
+    "copy_file",
+    "search_files",
+    "get_file_info",
+    "list_allowed_directories"
+  ],
+  "actual_read_verified": true,
+  "out_of_scope_path_denied": true,
+  "scope": "Native MCP transport and server boundary; Hermes tool execution is a separate check"
+}
