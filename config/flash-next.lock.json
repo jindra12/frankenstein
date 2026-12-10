@@ -1,0 +1,44 @@
+{
+  "id": "flash-next-gsq-rco-iq3-s",
+  "requested": "SC117 Qwen3.8 Flash Next 125B-A6B Abliterated IQ3_S, Q8 MTP, BF16 projector, SSD ngram",
+  "license": "apache-2.0",
+  "context_target": 262144,
+  "processor": "gpu",
+  "runtime_target": "Magnitude-0.3.23-vulkan",
+  "auxiliary_compatibility": "Magnitude rejects SC117 standalone MTP files: prediction package must contain one head sharing target token tables. Its recommended shared Q8 MTP from Unsloth is Bound. The requested SC117 core and ngram shard remain unchanged.",
+  "validation_status": "architecture and estimated streamed placement accepted; actual inference pending",
+  "artifacts": [
+    {
+      "repository": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+      "filename": "Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
+      "source_filename": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
+      "bytes": 55063448064,
+      "sha256": "40f369eca301ec6ea318dbb671b3132c26a2f0b89aa5458a7051b33215ee296c"
+    },
+    {
+      "repository": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+      "filename": "Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00002-of-00002.gguf",
+      "source_filename": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00002-of-00002.gguf",
+      "bytes": 28800138432,
+      "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+    },
+    {
+      "repository": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+      "filename": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "source_filename": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "bytes": 907542944,
+      "sha256": "2e788f8c511d8093c7b43cb87b2fd7e14228340318057f8fb20c86df2efe2355"
+    },
+    {
+      "repository": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "084c631ac221016019d6e0a863afe92d90edd3b0",
+      "filename": "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+      "source_filename": "MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+      "bytes": 2786568256,
+      "sha256": "5ff54097406a905cf3a724c709124ceb0e3e10235ee862298969e91c96fa96e6"
+    }
+  ]
+}

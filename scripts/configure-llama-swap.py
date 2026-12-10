@@ -27,7 +27,7 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
     if gpu:
         m['capacities']['gpu_slots']=1
         m['env'].append('ORACLE_GPU_HOST_BUDGET_BYTES='+str(ram*1024**3))
-    if name in ['inkling','qwen4','minicpm5']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
+    if name in ['inkling','qwen4','minicpm5','flash-next']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
     if npu:m['filters']={'setParams':{'reasoning_effort?':'low'}}
     if embedding:m['evict_cost']=100
     models[name]=m
@@ -43,7 +43,7 @@ add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embed
 flash_registry=ROOT/'.oracle/registry/flash-next-runtime.json'
 if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())
-    add('flash-next','run-magnitude.sh',10100,flash['runtime_model_id'],36,262144,['text','image'],gpu=True)
+    add('flash-next','run-magnitude.sh',10100,flash['runtime_model_id'],32,262144,['text','image'],gpu=True)
     models['flash-next']['unlisted']=not flash.get('actual_inference_validated',False)
 if (ROOT/'.oracle/registry/gpt-oss-reference.json').exists():
     add('gpt-oss-reference','run-gpt-oss-reference.sh',10112,'gpt-oss-reference:local',27,32768)
