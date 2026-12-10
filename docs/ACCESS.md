@@ -56,28 +56,36 @@ terminal on the Oracle server**, not on the new client:
 cat /home/jan/frankenstein/.oracle/secrets/opencode-password
 ```
 
-Copy that password privately. Back in the **new Ubuntu device's terminal**:
+Copy that password privately. Back in the **new Ubuntu device's terminal**,
+set it once for the current terminal and permanently for future terminals:
 
 ```bash
-read -rsp 'OpenCode password: ' OPENCODE_PASSWORD
+read -rsp 'OpenCode password (one-time setup): ' OPENCODE_PASSWORD
 echo
 export OPENCODE_PASSWORD
-opencode --server https://oracle-prague.tail07fa76.ts.net:8443
+sudo sed -i '/^OPENCODE_PASSWORD=/d' /etc/environment
+printf 'OPENCODE_PASSWORD="%s"\n' "$OPENCODE_PASSWORD" | sudo tee -a /etc/environment >/dev/null
+sudo sed -i '/^export OPENCODE_PASSWORD=/d' /etc/bash.bashrc
+printf 'export OPENCODE_PASSWORD=%q\n' "$OPENCODE_PASSWORD" | sudo tee -a /etc/bash.bashrc >/dev/null
 ```
 
-Paste the password at the prompt and press Enter; it stays hidden. OpenCode
-opens in your terminal, connected to the server's local models, sessions and
-files. The username is `opencode`, the client's default. No model-provider
-account or separate API subscription is required.
+Paste the password at the prompt and press Enter; it stays hidden. This stores
+it system-wide in `/etc/environment` and loads it automatically for every new
+Ubuntu Bash terminal through `/etc/bash.bashrc`. Other applications inherit the
+system environment after your next sign-in. These files remain on your client;
+no actual password is stored in this repository.
 
-In that same terminal, subsequent launches need just:
+Now, and in every future terminal, connect with just:
 
 ```bash
 opencode --server https://oracle-prague.tail07fa76.ts.net:8443
 ```
 
-In a new terminal, repeat the hidden password prompt and connection commands.
-`unset OPENCODE_PASSWORD` removes it from the shell environment after use.
+OpenCode opens in your terminal, connected to the server's local models,
+sessions and files. The username is `opencode`, the client's default. You do not
+need to copy the password again, configure a model-provider account or buy a
+separate API subscription. If you rotate the server password, repeat only this
+one-time password setup with the new value.
 
 ## Chat and browser access
 
