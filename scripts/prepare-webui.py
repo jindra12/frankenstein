@@ -3,6 +3,9 @@
 import os
 from pathlib import Path
 import secrets
+import shutil
+import subprocess
+import sys
 
 os.umask(0o077)
 root=Path(__file__).resolve().parents[1]
@@ -18,5 +21,11 @@ environment={
 }
 assert all('\n' not in value and '\r' not in value for value in environment.values())
 (directory/'webui.env').write_text(''.join(f'{key}={value}\n' for key,value in environment.items()))
-(root/'.oracle/webui-data/cache').mkdir(parents=True,exist_ok=True)
+for name in ['cache','static']:(root/'.oracle/webui-data'/name).mkdir(parents=True,exist_ok=True)
+shutil.copyfile(root/'config/opencode-client.json',root/'.oracle/webui-data/static/opencode-client.json')
+shutil.copyfile(root/'config/opencode-well-known.json',root/'.oracle/webui-data/static/opencode-well-known.json')
 print('Persistent web-chat data and secret files prepared; no secrets printed.')
+
+subprocess.run([sys.executable,str(root/'scripts/configure-webui-embeddings.py')],check=True)
+
+subprocess.run([sys.executable,str(root/'scripts/configure-webui-defaults.py')],check=True)

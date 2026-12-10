@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "command": [
+      "tailscale",
+      "ip",
+      "-4"
+    ],
+    "env": "ORACLE_TAILNET_DEVICE"
+  },
+  "remote_config": {
+    "url": "https://oracle-prague.tail07fa76.ts.net/static/opencode-client.json"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "oracle/qwen4",
+  "small_model": "oracle/qwen4",
+  "share": "disabled",
+  "update": "disable",
+  "providers": {
+    "oracle": {
+      "name": "Oracle private inference",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://oracle-prague.tail07fa76.ts.net:8444/v1",
+        "apiKey": "tailscale",
+        "encoding": "none",
+        "headerTimeout": 900000,
+        "chunkTimeout": 900000
+      },
+      "models": {
+        "inkling": {
+          "name": "Inkling",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        },
+        "qwen4": {
+          "name": "Qwen4",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        },
+        "minicpm5": {
+          "name": "MiniCPM5 CPU",
+          "limit": {
+            "context": 524288,
+            "output": 8192
+          }
+        },
+        "gpt-oss": {
+          "name": "GPT-OSS NPU",
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          }
+        },
+        "flash-next": {
+          "name": "Qwen Flash Next",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "client_runtime": "official OpenCode-2.5.1",
+  "local_file_tool_verified": true,
+  "model_inference_on_oracle": true,
+  "password_environment_variables_removed_in_test": true,
+  "tailnet_https_models_without_api_password": true,
+  "authentication": "owner-only Tailscale device/SSO network access",
+  "api_base_url": "https://oracle-prague.tail07fa76.ts.net:8444/v1",
+  "source_repositories_not_remotely_executed": true,
+  "native_provider_discovery_https_verified": true,
+  "native_login_clean_profile_verified": true,
+  "native_tailscale_device_command_verified": true,
+  "downloaded_client_setup_script": false,
+  "fresh_device_package_install_pending": true
+}

@@ -118,8 +118,7 @@ same owner. No API key is required from tailnet clients. The optional server
 OpenCode web interface still uses its native application authentication; local
 OpenCode clients do not connect to that interface and need no such credential.
 
-Use the client installer and plain `opencode` as described in ACCESS.md. An
+Use native `opencode auth login` once, then plain `opencode`, as described in ACCESS.md. An
 isolated local-client test proved native file reads occur in the local working
 directory, with only model requests sent to Oracle. The private configuration
-and installer downloads were verified. A separate fresh-device installer run
-remains pending.
+and installer downloads were verified. A separate fresh-device package installation remains pending.
