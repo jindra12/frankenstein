@@ -9,7 +9,7 @@
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
     "fastflowlm": "1.0.15, XRT 2.21.75, amdxdna 0.7; NPU model inference passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
-    "inkling": "Exact v3.1 Q4/BF16/DFlash2; GPU chat, tools, structured outputs, streaming and vision passed",
+    "inkling": "Private-AI-US ShortThink V2.1 exact GSQ-RCO IQ3_S, BF16 projector and existing DFlash2 on Magnitude 0.3.23 Vulkan; chat, automatic tool round-trip, explicit JSON, streaming and vision passed; speculative tokens accepted",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "gpt-oss": "Requested NPU checkpoint retained; conservative seeded sampling passed eight conversation cases through deployed defaults",
     "startup": "Official router preloads both GPU profiles with 512K capacity; restart and real inference verified; physical cold boot untested",
@@ -29,7 +29,8 @@
     "webui-tools": "Native time, URL fetch and search executed with verified results on both GPU models; owner Always search and direct built-in tool visibility enabled",
     "mcp-git": "Official 2026.12.5 loopback Git MCP, unattended user service and native WebUI connector; status and staged/unstaged diffs passed including SHA256 repository confinement",
     "webui-skills": "Native reviewed text-only skills installed with exact API readback; actual Qwen view_skill executed and owner confirmed Inkling skill use; later parallel-load verification exposed router contention",
-    "playwright": "Official 0.0.86, Chromium sandbox enabled, pinned native HTTP MCP and unattended user service; actual JavaScript SPA rendering and public HTTPS navigation verified; read tools enabled in WebUI"
+    "playwright": "Official 0.0.86, Chromium sandbox enabled, pinned native HTTP MCP and unattended user service; actual JavaScript SPA rendering and public HTTPS navigation verified; read tools enabled in WebUI",
+    "gpu-residency-protection": "Official persistent groups prevent CPU/NPU-driven GPU eviction; actual NPU response with unchanged GPU instance IDs passed; CPU/NPU bonus workloads still alternate"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
@@ -60,7 +61,8 @@
     "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
     "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
-    "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps"
+    "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps",
+    "inkling": "Included DSpark Q8 file verified but rejected by Magnitude (7-row mask shape); compatible llama.cpp validation and full simultaneous 64K+512K occupancy pending"
   },
   "excluded": [
     "Halogen"

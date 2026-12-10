@@ -16,7 +16,10 @@ config = json.loads(target.read_text()) if target.exists() else {}
 config.update(pinnedVersion=pin['version'], autoDownloadUpdates=False,
               modelsDirectory=str(root / '.oracle/models'))
 config['network'] = {'enabled': False}
-config.setdefault('models', {})['paths'] = [str(root / '.oracle/models/inkling-v3-1')]
+manifest = root / 'config/inkling.lock.json'
+model_folder = json.loads(manifest.read_text())['id'] if manifest.exists() else 'inkling-v3-1'
+paths = config.setdefault('models', {}).get('paths', [])
+config['models']['paths'] = list(dict.fromkeys(paths + [str(root / '.oracle/models' / model_folder)]))
 content = json.dumps(config, indent=2) + '\n'
 if not target.exists() or target.read_text() != content:
     temporary = target.with_suffix('.json.tmp')

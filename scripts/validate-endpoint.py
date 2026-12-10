@@ -20,12 +20,15 @@ parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--vision', action='store_true')
 parser.add_argument('--automatic-tools', action='store_true', help='Verify model-selected tool calls without forcing a tool grammar')
 parser.add_argument('--max-tokens', type=int, default=256)
-parser.add_argument('--reasoning-effort', choices=['low','medium','high'])
+parser.add_argument('--reasoning-effort', choices=['none','minimal','low','medium','high','xhigh','max'])
 args = parser.parse_args()
 headers = {'Content-Type': 'application/json'}
 if args.key_file:
     headers['Authorization'] = 'Bearer ' + args.key_file.read_text().strip()
-results = {'model': args.model, 'base_url': args.base_url, 'tests': {}, 'passed': False}
+results = {'model': args.model, 'base_url': args.base_url, 'tests': {}, 'passed': False,
+           'controls': {'reasoning_effort': args.reasoning_effort,
+                        'automatic_tools': args.automatic_tools,
+                        'structured_output_instruction': 'explicit JSON object'}}
 stop = threading.Event()
 samples = []
 
@@ -73,6 +76,9 @@ def call(name, message, **extra):
         else:
             data = json.load(response)
     results['tests'][name] = {'seconds': time.monotonic()-start, 'response': data}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(results,indent=2)+'\n')
+    print(json.dumps({'test':name,'seconds':results['tests'][name]['seconds']}),flush=True)
     return data
 
 
@@ -95,9 +101,16 @@ try:
                     'parameters':{'type':'object','properties':{'a':{'type':'integer'},'b':{'type':'integer'}},
                                   'required':['a','b'],'additionalProperties':False}}}],
                     tool_choice='auto' if args.automatic_tools else {'type':'function','function':{'name':'add'}})
-    tool = response['choices'][0]['message']['tool_calls'][0]['function']
+    assistant_call = response['choices'][0]['message']
+    tool_call = assistant_call['tool_calls'][0]
+    tool = tool_call['function']
     assert tool['name'] == 'add' and json.loads(tool['arguments']) == {'a':17,'b':23}, tool
-    response = call('structured', 'Calculate 17 times 23 and return it in the answer field.',
+    response = call('tool_roundtrip', '', messages=[
+        {'role':'user','content':'Calculate 17 plus 23 using add. After the tool result, reply only with the integer sum.'},
+        assistant_call,
+        {'role':'tool','tool_call_id':tool_call['id'],'content':json.dumps({'result':sum(json.loads(tool['arguments']).values())})}])
+    assert re.search(r'\b40\b',response['choices'][0]['message'].get('content') or ''),response
+    response = call('structured', 'Calculate 17 times 23. Return ONLY a JSON object with the single key "answer" and the integer result. Do not write analysis or prose.',
                     response_format={'type':'json_schema','json_schema':{'name':'answer','strict':True,
                     'schema':{'type':'object','properties':{'answer':{'type':'integer'}},
                               'required':['answer'],'additionalProperties':False}}})

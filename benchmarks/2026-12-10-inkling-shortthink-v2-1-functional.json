@@ -1,0 +1,241 @@
+{
+  "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+  "base_url": "http://127.0.0.1:10106/inference/v1",
+  "tests": {
+    "chat": {
+      "seconds": 0.9909179930109531,
+      "response": {
+        "id": "chatcmpl-icn-14",
+        "object": "chat.completion",
+        "created": 1796925648,
+        "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 2,
+          "total_tokens": 30,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 28,
+          "prompt_ms": 383.357438,
+          "time_to_first_token_ms": 489.263089,
+          "prompt_per_token_ms": 13.691337071428572,
+          "prompt_per_second": 73.0388854487284,
+          "predicted_n": 2,
+          "predicted_ms": 409.726803,
+          "predicted_per_token_ms": 409.726803,
+          "predicted_per_second": 2.4406506791306986,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.142654
+        }
+      }
+    },
+    "tools": {
+      "seconds": 7.947092821006663,
+      "response": {
+        "id": "chatcmpl-icn-15",
+        "object": "chat.completion",
+        "created": 1796925649,
+        "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "reasoning_content": "The user wants me to call add with a=17 and b=23. I need to use the add tool. Let me do that.",
+              "tool_calls": [
+                {
+                  "id": "call_2d4fc1bb3ee59f99d73f264dd1950ee5",
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\":17,\"b\":23}"
+                  }
+                }
+              ]
+            },
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 128,
+          "completion_tokens": 64,
+          "total_tokens": 192,
+          "prompt_tokens_details": {
+            "cached_tokens": 127
+          }
+        },
+        "timings": {
+          "cache_n": 127,
+          "prompt_n": 1,
+          "prompt_ms": 181.24728,
+          "time_to_first_token_ms": 346.681883,
+          "prompt_per_token_ms": 181.24728,
+          "prompt_per_second": 5.517324177223515,
+          "predicted_n": 64,
+          "predicted_ms": 7108.058934,
+          "predicted_per_token_ms": 112.82633228571429,
+          "predicted_per_second": 8.863179186465649,
+          "sampler_ms": 0.0,
+          "parser_ms": 2.4936089999999997,
+          "draft_n": 42,
+          "draft_n_accepted": 36
+        }
+      }
+    },
+    "tool_roundtrip": {
+      "seconds": 2.2782980680058245,
+      "response": {
+        "id": "chatcmpl-icn-16",
+        "object": "chat.completion",
+        "created": 1796925656,
+        "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "40"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 112,
+          "completion_tokens": 2,
+          "total_tokens": 114,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 112,
+          "prompt_ms": 1858.853751,
+          "time_to_first_token_ms": 2045.8848139999998,
+          "prompt_per_token_ms": 16.596908491071428,
+          "prompt_per_second": 60.25218494986376,
+          "predicted_n": 2,
+          "predicted_ms": 108.437278,
+          "predicted_per_token_ms": 108.437278,
+          "predicted_per_second": 9.22192089698157,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.121486
+        }
+      }
+    },
+    "structured": {
+      "seconds": 5.339706081998884,
+      "response": {
+        "id": "chatcmpl-icn-17",
+        "object": "chat.completion",
+        "created": 1796925659,
+        "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"answer\":391}"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 45,
+          "completion_tokens": 19,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 45,
+          "prompt_ms": 434.705264,
+          "time_to_first_token_ms": 627.959784,
+          "prompt_per_token_ms": 9.660116977777777,
+          "prompt_per_second": 103.51841518072806,
+          "predicted_n": 19,
+          "predicted_ms": 4482.101903,
+          "predicted_per_token_ms": 249.00566127777776,
+          "predicted_per_second": 4.015972949644916,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.883086,
+          "draft_n": 17,
+          "draft_n_accepted": 1
+        }
+      }
+    },
+    "streaming": {
+      "seconds": 1.493389623996336,
+      "response": {
+        "content": "391",
+        "done": true
+      }
+    },
+    "vision": {
+      "seconds": 13.093015484992065,
+      "response": {
+        "id": "chatcmpl-icn-19",
+        "object": "chat.completion",
+        "created": 1796925666,
+        "model": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Red"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 287,
+          "completion_tokens": 2,
+          "total_tokens": 289,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 287,
+          "prompt_ms": 10878.384091,
+          "time_to_first_token_ms": 11068.428941,
+          "prompt_per_token_ms": 37.90377732055749,
+          "prompt_per_second": 26.382594841217582,
+          "predicted_n": 2,
+          "predicted_ms": 1512.960486,
+          "predicted_per_token_ms": 1512.960486,
+          "predicted_per_second": 0.6609557944529161,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.135595
+        }
+      }
+    }
+  },
+  "passed": true,
+  "controls": {
+    "reasoning_effort": "none",
+    "automatic_tools": true,
+    "structured_output_instruction": "explicit JSON object"
+  },
+  "minimum_available_memory_bytes": 49497743360,
+  "maximum_gpu_busy_percent": 100
+}
