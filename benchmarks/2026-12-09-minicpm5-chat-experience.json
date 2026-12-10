@@ -1,0 +1,92 @@
+{
+  "model": "minicpm5",
+  "tests": [
+    {
+      "name": "greeting",
+      "passed": true,
+      "seconds": 0.32753497199882986,
+      "first_content_seconds": 0.2117577370008803,
+      "content": "Hello, how can I help?",
+      "repeated_5gram_fraction": 0.0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 26,
+        "total_tokens": 34,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "negation",
+      "passed": true,
+      "seconds": 0.1845488809995004,
+      "first_content_seconds": 0.13937408100173343,
+      "content": "Ready",
+      "repeated_5gram_fraction": 0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 27,
+        "total_tokens": 29,
+        "prompt_tokens_details": {
+          "cached_tokens": 4
+        }
+      }
+    },
+    {
+      "name": "history",
+      "passed": true,
+      "seconds": 0.2890736219997052,
+      "first_content_seconds": 0.22911137499977485,
+      "content": "Maple",
+      "repeated_5gram_fraction": 0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 56,
+        "total_tokens": 59,
+        "prompt_tokens_details": {
+          "cached_tokens": 4
+        }
+      }
+    },
+    {
+      "name": "short_explanation",
+      "passed": true,
+      "seconds": 0.8886132769985124,
+      "first_content_seconds": 0.17974429699825123,
+      "content": "Save the file using the editor's save command.  \nConfirm the file name and location are correct.  \nThen close the editor.",
+      "repeated_5gram_fraction": 0.0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 28,
+        "prompt_tokens": 36,
+        "total_tokens": 64,
+        "prompt_tokens_details": {
+          "cached_tokens": 4
+        }
+      }
+    },
+    {
+      "name": "long_context",
+      "passed": true,
+      "seconds": 627.7080405939996,
+      "first_content_seconds": 623.3712714989997,
+      "content": "maple-73",
+      "repeated_5gram_fraction": 0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 16234,
+        "total_tokens": 16239,
+        "prompt_tokens_details": {
+          "cached_tokens": 4
+        }
+      }
+    }
+  ],
+  "passed": true,
+  "scope": "Synthetic chat regressions, not comprehensive language-quality certification"
+}
