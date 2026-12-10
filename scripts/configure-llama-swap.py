@@ -43,6 +43,10 @@ add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embed
 minicpmv_registry=ROOT/'.oracle/registry/minicpmv-runtime.json'
 if minicpmv_registry.exists() and json.loads(minicpmv_registry.read_text()).get('actual_inference_validated'):
     add('minicpm-v','run-minicpmv.sh',10105,'minicpm-v',7,262144,['text','image'])
+nanbeige_registry=ROOT/'.oracle/registry/nanbeige-runtime.json'
+if nanbeige_registry.exists() and json.loads(nanbeige_registry.read_text()).get('actual_inference_validated'):
+    add('nanbeige','run-nanbeige.sh',10104,'nanbeige',16,262144)
+    models['nanbeige']['metadata']['limitations']=json.loads(nanbeige_registry.read_text()).get('limitations',[])
 flash_registry=ROOT/'.oracle/registry/flash-next-runtime.json'
 if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())

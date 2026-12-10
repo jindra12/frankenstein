@@ -1,0 +1,17 @@
+{
+  "id": "nanbeige-heretic",
+  "requested": "Nanbeige 4.1 3B Heretic Q6_K",
+  "license": "apache-2.0",
+  "context_target": 262144,
+  "processor": "cpu",
+  "runtime_target": "llama.cpp-v1.1.1-cpu",
+  "artifacts": [
+    {
+      "repository": "mradermacher/Nanbeige4.1-3B-heretic-GGUF",
+      "revision": "84bc9bf1c3115c601be9ad722b09dc0caf8b91cc",
+      "filename": "Nanbeige4.1-3B-heretic.Q6_K.gguf",
+      "bytes": 3231311552,
+      "sha256": "ddbd72f259c302afd28f8ff00d9350a588c22f1d3307212411e0b23167455024"
+    }
+  ]
+}

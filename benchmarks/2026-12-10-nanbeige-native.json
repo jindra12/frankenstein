@@ -1,0 +1,35 @@
+{
+  "model": "nanbeige",
+  "processor": "cpu",
+  "context_slot": 262144,
+  "tests": {
+    "chat": {
+      "passed": true,
+      "native_timings": {
+        "cache_n": 0,
+        "prompt_n": 46,
+        "prompt_ms": 130.395,
+        "prompt_per_token_ms": 2.8346739130434786,
+        "prompt_per_second": 352.77426281682574,
+        "predicted_n": 199,
+        "predicted_ms": 5545.353,
+        "predicted_per_token_ms": 28.006833333333333,
+        "predicted_per_second": 35.70557185448789
+      }
+    },
+    "automatic_tool_roundtrip": {
+      "passed": true,
+      "tool": "add",
+      "verified_result": 40
+    },
+    "streaming": {
+      "passed": true
+    }
+  },
+  "limitations": [
+    "Pinned llama.cpp generic template grammar fails to initialize for strict JSON and forced function calls; automatic tool calls work. Zero reasoning budget has the same grammar failure."
+  ],
+  "passed": true,
+  "minimum_available_memory_bytes_at_requests": 45309931520,
+  "seconds": 28.60002785900724
+}
