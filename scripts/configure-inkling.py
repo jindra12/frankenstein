@@ -34,7 +34,7 @@ for attempt in range(60):
                 and m.get('servingState',{}).get('metadata',{}).get('architecture')=='inkling2_loop']
     if settled and len(candidates)==1:break
     time.sleep(2)
-assert len(candidates)==1,'Expected exactly one pinned Inkling V2.1 IQ3_S model'
+assert len(candidates)==1,'Expected exactly one pinned Inkling model'
 model_id=candidates[0]['modelId']
 subprocess.run([str(binary),'models','context',model_id,'512k'],env=environment,check=True)
 subprocess.run([str(binary),'models','drafter',model_id,str(roles['dflash2_bf16'])],env=environment,check=True)
@@ -43,6 +43,9 @@ assessment=assessment_result['model']
 assert assessment['drafter']['verdict']['_tag']=='Bound' and assessment['drafter']['verdict']['method']['_tag']=='DFlash2'
 registry=ROOT/'.oracle/registry/inkling-runtime.json'
 previous=json.loads(registry.read_text()) if registry.exists() else {}
+# Remove fields specific to the abandoned ShortThink checkpoint.
+for key in ('dspark_file','dspark_native_compatible','dspark_native_rejection','dflash2_inference_validated'):
+    previous.pop(key,None)
 if previous and previous.get('runtime_model_id')!=model_id:
     backup=ROOT/'.oracle/backups/inkling-switch'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     backup.mkdir(parents=True,mode=0o700)
@@ -55,9 +58,9 @@ atomic_json(registry,{**previous,
     'id':lock['id'],'runtime_model_id':model_id,'processor':'gpu',
     'runtime':'magnitude-0.3.23-vulkan','conversation_context':65536,
     'deep_context_target':524288,'deep_context_validated':False,
-    'checkpoint_source':lock['source'],'quantization':'GSQ-RCO IQ3_S',
+    'checkpoint_source':lock['source'],'quantization':'Q4_K_M',
     'runtime_quantization_label':candidates[0]['presentation']['variantLabel'],
-    'vision_projector':str(roles['vision_projector']),'dspark_file':str(roles['dspark_q8']),
+    'vision_projector':str(roles['vision_projector']),
     'dflash2_file':str(roles['dflash2_bf16']),'speculation_default':'DFlash2',
     'actual_inference_validated':False,
     'drafter_candidates':assessment_result.get('drafterCandidates',[])})

@@ -1,3 +1,7 @@
+> Archived configuration: retired at the owner’s request on 2026-12-10.
+> The active checkpoint is documented in [INKLING.md](INKLING.md).
+> Do not redeploy this ShortThink configuration.
+
 # Inkling ShortThink V2.1
 
 Active source: [Private-AI-US Inkling ShortThink V2 CodingAgent GGUF](https://huggingface.co/Private-AI-US/Inkling-2-Mini-Abliterated-ShortThink-V2-CodingAgent-GGUF),

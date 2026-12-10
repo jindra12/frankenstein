@@ -1,36 +1,24 @@
 {
-  "id": "inkling-shortthink-v2-1-iq3-s",
-  "requested": "Private-AI-US Inkling ShortThink V2.1 CodingAgent GSQ-RCO IQ3_S, included DSpark Q8 and BF16 projector; preserve native DFlash2 where compatible",
-  "source": {
-    "repository": "Private-AI-US/Inkling-2-Mini-Abliterated-ShortThink-V2-CodingAgent-GGUF",
-    "revision": "64baee0c37207bcf3ba4ce9b5eb870115f9dd9ae"
-  },
+  "id": "inkling-v3-1",
+  "requested": "Inkling-2-Mini-Unbound v3.1 Prime Q4_K_M, BF16 projector, DFlash2",
   "license": "apache-2.0",
   "processor": "gpu",
   "runtime": "magnitude-0.3.23-vulkan",
   "artifacts": [
     {
-      "repository": "Private-AI-US/Inkling-2-Mini-Abliterated-ShortThink-V2-CodingAgent-GGUF",
-      "revision": "64baee0c37207bcf3ba4ce9b5eb870115f9dd9ae",
-      "filename": "Inkling-2-Mini-Abliterated-ShortThink-V2.1-CodingAgent-GSQ-RCO-IQ3_S.gguf",
-      "bytes": 11425259648,
-      "sha256": "464c214730be10585e339705d5994d053dc6cef159a07656dff843857af2c6a9",
-      "role": "weights"
+      "repository": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
+      "revision": "6b0dba38f61bee699689542ec2a9a82750f04341",
+      "filename": "Inkling-2-Mini-Unbound-v3.1-Q4_K_M.gguf",
+      "bytes": 17782517280,
+      "sha256": "8234fa1ac69423f6370e4d32684b103b56286bb9ade33cdfd73fea1475ff99df",
+      "role": "model"
     },
     {
-      "repository": "Private-AI-US/Inkling-2-Mini-Abliterated-ShortThink-V2-CodingAgent-GGUF",
-      "revision": "64baee0c37207bcf3ba4ce9b5eb870115f9dd9ae",
-      "filename": "dspark-Inkling-2-Mini-Q8_0.gguf",
-      "bytes": 404128576,
-      "sha256": "7cca0010feae71c25c8530b202e05fd9d1eae09f635ae4f5f31b9f20470e8c48",
-      "role": "dspark_q8"
-    },
-    {
-      "repository": "Private-AI-US/Inkling-2-Mini-Abliterated-ShortThink-V2-CodingAgent-GGUF",
-      "revision": "64baee0c37207bcf3ba4ce9b5eb870115f9dd9ae",
+      "repository": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
+      "revision": "6b0dba38f61bee699689542ec2a9a82750f04341",
       "filename": "mmproj-Inkling-2-Mini-BF16.gguf",
-      "bytes": 641806176,
-      "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
+      "bytes": 641805984,
+      "sha256": "e914997fe07fb2066bfdce855ec7275c15bc2b624e5423149f1027839593d9cb",
       "role": "vision_projector"
     },
     {
@@ -44,15 +32,12 @@
   ],
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
-  "speculation_default": "dflash2",
   "inference_validated": true,
-  "compatibility_status": "Magnitude 0.3.23 Vulkan: chat, automatic tool/result round-trip, explicit JSON, SSE and BF16-projector vision passed; default DFlash2 accepted actual draft tokens.",
-  "dspark_status": {
-    "installed": true,
-    "native_runtime": "magnitude-0.3.23-vulkan",
-    "supported": false,
-    "reason": "mask_embd.weight expected [2304], received [7, 2304]",
-    "alternate_runtime_validation": "llama.cpp Vulkan pending"
+  "source": {
+    "repository": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
+    "revision": "6b0dba38f61bee699689542ec2a9a82750f04341"
   },
-  "runtime_quantization_label": "IQ4_NL (runtime label differs from publisher IQ3_S filename; exact artifact SHA256 verified)"
+  "speculation_default": "dflash2",
+  "compatibility_status": "Restored original v3.1 on Magnitude 0.3.23 Vulkan; routed chat, automatic tool/result round-trip, explicit JSON, SSE and BF16-projector vision passed; DFlash2 accepted tokens.",
+  "owner_configuration_frozen": true
 }

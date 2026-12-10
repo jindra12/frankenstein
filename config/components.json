@@ -9,7 +9,7 @@
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
     "fastflowlm": "1.0.15, XRT 2.21.75, amdxdna 0.7; NPU model inference passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
-    "inkling": "Private-AI-US ShortThink V2.1 exact GSQ-RCO IQ3_S, BF16 projector and existing DFlash2 on Magnitude 0.3.23 Vulkan; chat, automatic tool round-trip, explicit JSON, streaming and vision passed; speculative tokens accepted",
+    "inkling": "Restored original Unbound v3.1 Q4_K_M on Magnitude 0.3.23 Vulkan, BF16 projector and DFlash2; routed chat, automatic tool round-trip, JSON, streaming and vision passed. Owner requests no further changes.",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "gpt-oss": "Requested NPU checkpoint retained; conservative seeded sampling passed eight conversation cases through deployed defaults",
     "startup": "Official router preloads both GPU profiles with 512K capacity; restart and real inference verified; physical cold boot untested",
@@ -62,7 +62,7 @@
     "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
     "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps",
-    "inkling": "Included DSpark Q8 file verified but rejected by Magnitude (7-row mask shape); compatible llama.cpp validation and full simultaneous 64K+512K occupancy pending"
+    "inkling": "Separate simultaneous 64K+512K occupancy and retention remain unproved; do not experiment with the restored Inkling configuration without a new owner instruction."
   },
   "excluded": [
     "Halogen"

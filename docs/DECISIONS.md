@@ -75,3 +75,21 @@ remains the scope; these record explicit subsequent owner instructions.
 - The owner reduced both primary GPU deep-context targets from 1M to 512K
   (524,288 tokens) on 2026-12-10. Preserve the independent 64K conversation
   requirement. This supersedes earlier 1M planning figures in this history.
+
+- The owner approved the original ISTA Q8_0 n-gram table if BF16 cannot run
+  with the replacement Private-AI-US ShortThink CodeAgent checkpoint. Both
+  inspected Magnitude versions reject BF16; preserve the exact BF16 artifact
+  for rollback and record Q8 explicitly rather than calling it BF16.
+- The owner requested useful WebUI tools enabled by default, including existing
+  chats. Set the supported owner Web Search preference to Always, enable native
+  capabilities and keep search/fetch/time directly visible. Larger tools may use
+  native discovery to reduce prompt overhead. Do not install unreviewed
+  executable community functions merely to duplicate native WebUI capabilities.
+
+- On 2026-12-10 the owner explicitly reverted Inkling to the original
+  Inkling-2-Mini-Unbound v3.1 Q4_K_M on Magnitude 0.3.23 Vulkan, with its
+  BF16 projector and DFlash2. After functional verification, leave this
+  checkpoint, runtime and settings unchanged. Do not migrate it to llama.cpp,
+  reintroduce ShortThink, or run optimization experiments without a new owner
+  instruction. One shared-router restart was approved for this restoration;
+  Qwen's checkpoint and settings must remain unchanged.

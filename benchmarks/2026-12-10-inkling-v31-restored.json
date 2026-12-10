@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-10",
+  "checkpoint": "Inkling-2-Mini-Unbound-v3.1-Q4_K_M.gguf",
+  "runtime": "Magnitude 0.3.23 Vulkan",
+  "passed": true,
+  "routed_tests": {
+    "chat": {
+      "seconds": 19.38813137599209,
+      "response": {
+        "id": "chatcmpl-icn-1",
+        "object": "chat.completion",
+        "created": 1796929452,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "391"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 3,
+          "total_tokens": 31,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 28,
+          "prompt_ms": 188.775479,
+          "time_to_first_token_ms": 201.61515,
+          "prompt_per_token_ms": 6.741981392857142,
+          "prompt_per_second": 148.32434884193833,
+          "predicted_n": 3,
+          "predicted_ms": 90.617975,
+          "predicted_per_token_ms": 45.3089875,
+          "predicted_per_second": 22.070676375189358,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.136725,
+          "draft_n": 1,
+          "draft_n_accepted": 1
+        }
+      }
+    },
+    "tools": {
+      "seconds": 2.895898766000755,
+      "response": {
+        "id": "chatcmpl-icn-2",
+        "object": "chat.completion",
+        "created": 1796929471,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "reasoning_content": "The user wants me to call add with a=17 and b=23. I have the add tool. Let me call it.",
+              "tool_calls": [
+                {
+                  "id": "call_79d79d01aea3cf298e264326f553378a",
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\":17,\"b\":23}"
+                  }
+                }
+              ]
+            },
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 128,
+          "completion_tokens": 62,
+          "total_tokens": 190,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 128,
+          "prompt_ms": 531.417426,
+          "time_to_first_token_ms": 856.2359769999999,
+          "prompt_per_token_ms": 4.151698640625,
+          "prompt_per_second": 240.86526661999227,
+          "predicted_n": 62,
+          "predicted_ms": 1842.262761,
+          "predicted_per_token_ms": 30.201028868852458,
+          "predicted_per_second": 33.11145472369454,
+          "sampler_ms": 0.0,
+          "parser_ms": 1.694055,
+          "draft_n": 87,
+          "draft_n_accepted": 38
+        }
+      }
+    },
+    "tool_roundtrip": {
+      "seconds": 0.8723319080017973,
+      "response": {
+        "id": "chatcmpl-icn-3",
+        "object": "chat.completion",
+        "created": 1796929474,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "40"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 110,
+          "completion_tokens": 2,
+          "total_tokens": 112,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 110,
+          "prompt_ms": 494.801601,
+          "time_to_first_token_ms": 496.916652,
+          "prompt_per_token_ms": 4.498196372727273,
+          "prompt_per_second": 222.31132594900396,
+          "predicted_n": 2,
+          "predicted_ms": 32.74428,
+          "predicted_per_token_ms": 32.74428,
+          "predicted_per_second": 30.539685099199,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.137586
+        }
+      }
+    },
+    "structured": {
+      "seconds": 1.2523725630016997,
+      "response": {
+        "id": "chatcmpl-icn-4",
+        "object": "chat.completion",
+        "created": 1796929475,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"answer\": 391}"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 45,
+          "completion_tokens": 18,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 45,
+          "prompt_ms": 239.917654,
+          "time_to_first_token_ms": 244.549251,
+          "prompt_per_token_ms": 5.331503422222222,
+          "prompt_per_second": 187.56435489320015,
+          "predicted_n": 18,
+          "predicted_ms": 772.033514,
+          "predicted_per_token_ms": 45.413736117647055,
+          "predicted_per_second": 22.019769468194358,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.5856159999999999,
+          "draft_n": 26,
+          "draft_n_accepted": 4
+        }
+      }
+    },
+    "streaming": {
+      "seconds": 0.2618526970036328,
+      "response": {
+        "content": "391",
+        "done": true
+      }
+    },
+    "vision": {
+      "seconds": 4.182035720994463,
+      "response": {
+        "id": "chatcmpl-icn-6",
+        "object": "chat.completion",
+        "created": 1796929476,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Red"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 287,
+          "completion_tokens": 2,
+          "total_tokens": 289,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 287,
+          "prompt_ms": 3976.026524,
+          "time_to_first_token_ms": 4001.723667,
+          "prompt_per_token_ms": 13.853750954703832,
+          "prompt_per_second": 72.18261705942282,
+          "predicted_n": 2,
+          "predicted_ms": 64.218068,
+          "predicted_per_token_ms": 64.218068,
+          "predicted_per_second": 15.57194152897904,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.158014,
+          "draft_n": 1,
+          "draft_n_accepted": 0
+        }
+      }
+    }
+  },
+  "minimum_available_memory_bytes": 52149620736,
+  "maximum_gpu_busy_percent": 86,
+  "accepted_draft_tokens": 43,
+  "context_capacity": 524288,
+  "full_context_residency_proven": false,
+  "scope": "Original checkpoint restored; one owner-approved shared-router restart; Qwen configuration unchanged."
+}
