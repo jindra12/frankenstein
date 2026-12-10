@@ -1,0 +1,11 @@
+{
+  "version": "2.5.1",
+  "source": "https://github.com/anomalyco/opencode",
+  "tag": "v2.5.1",
+  "asset": {
+    "url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64.tar.gz",
+    "bytes": 134247627,
+    "sha256": "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
+  },
+  "source_commit": "d98c6c183c72d0f9aa66108721b2a27c04936df2"
+}

@@ -1,0 +1,16 @@
+{
+  "version": "2.5.1",
+  "official_client": true,
+  "private_https_authenticated": true,
+  "inference_marker": "ORACLE_READY",
+  "snapshot_inference_marker": "SNAPSHOT_READY",
+  "git_object_format": "sha256",
+  "snapshot_hex_length": 64,
+  "passed": true,
+  "pending": [
+    "Codex history migration",
+    "IDE/ACP integration",
+    "Git tool execution"
+  ],
+  "scope": "Actual local provider inference and official OpenCode session/snapshot; does not certify all integrations"
+}
