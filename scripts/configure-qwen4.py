@@ -29,11 +29,11 @@ candidates=[m for m in data['models'] if m.get('origin',{}).get('source',{}).get
             and m['presentation']['variantLabel']=='IQ3_XXS']
 assert len(candidates)==1,'Expected the exact pinned local Qwen4 IQ3_XXS variant'
 model_id=candidates[0]['modelId']
-subprocess.run([str(binary),'models','context',model_id,'64k'],check=True)
+subprocess.run([str(binary),'models','context',model_id,'512k'],check=True)
 subprocess.run([str(binary),'models','drafter',model_id,'built-in'],check=True)
 atomic_json(ROOT/'.oracle/registry/qwen4-runtime.json',{
     'id':lock['id'],'runtime_model_id':model_id,'processor':'gpu',
     'runtime':'magnitude-0.3.23-vulkan','conversation_context':65536,
-    'deep_context_target':1048576,'deep_context_validated':False,
+    'deep_context_target':524288,'deep_context_validated':False,
     'ssd_ngram_placement_validated':False})
 print(model_id)

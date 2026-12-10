@@ -57,6 +57,20 @@
             "context": 262144,
             "output": 8192
           }
+        },
+        "inkling-deep": {
+          "name": "Inkling 512K Deep",
+          "limit": {
+            "context": 524288,
+            "output": 8192
+          }
+        },
+        "qwen4-deep": {
+          "name": "Qwen4 512K Deep",
+          "limit": {
+            "context": 524288,
+            "output": 8192
+          }
         }
       }
     }

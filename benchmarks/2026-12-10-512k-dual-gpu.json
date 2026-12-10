@@ -1,0 +1,388 @@
+{
+  "context_setting": "512k",
+  "scope": "Configured capacity, model residency and short actual inference; not fully occupied 64K/512K/1M prompts or additional independently live 64K sessions",
+  "passed": true,
+  "inference_passed": true,
+  "gpu_execution_passed": true,
+  "simultaneous_residency_passed": true,
+  "minimum_available_memory_bytes": 38952067072,
+  "peak_vram_bytes": 39854649344,
+  "peak_gtt_bytes": 4938010624,
+  "maximum_gpu_busy_percent": 99,
+  "swap_used_before_bytes": 17379328,
+  "swap_used_after_bytes": 17362944,
+  "reserve_stop_triggered": false,
+  "magnitude_version": "0.3.23",
+  "requests": [
+    {
+      "phase": "first-inference",
+      "result": {
+        "model": "inkling",
+        "label": "first",
+        "seconds": 25.948109045013553,
+        "usage": {
+          "prompt_tokens": 47,
+          "completion_tokens": 128,
+          "total_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 47,
+          "prompt_ms": 246.666015,
+          "time_to_first_token_ms": 250.971718,
+          "prompt_per_token_ms": 5.248213085106383,
+          "prompt_per_second": 190.54104392937958,
+          "predicted_n": 128,
+          "predicted_ms": 4121.946139,
+          "predicted_per_token_ms": 32.45626881102362,
+          "predicted_per_second": 30.810688863297642,
+          "sampler_ms": 0.0,
+          "parser_ms": 9.32612
+        },
+        "wall_output_tokens_per_second": 4.932922078366159
+      }
+    },
+    {
+      "phase": "warm-inference",
+      "result": {
+        "model": "inkling",
+        "label": "warm",
+        "seconds": 4.3739786359947175,
+        "usage": {
+          "prompt_tokens": 47,
+          "completion_tokens": 128,
+          "total_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 47,
+          "prompt_ms": 241.894129,
+          "time_to_first_token_ms": 243.790856,
+          "prompt_per_token_ms": 5.146683595744681,
+          "prompt_per_second": 194.29987901856023,
+          "predicted_n": 128,
+          "predicted_ms": 4056.916101,
+          "predicted_per_token_ms": 31.944221267716532,
+          "predicted_per_second": 31.304566532370597,
+          "sampler_ms": 0.0,
+          "parser_ms": 8.046123
+        },
+        "wall_output_tokens_per_second": 29.26397466751472
+      }
+    },
+    {
+      "phase": "first-inference",
+      "result": {
+        "model": "qwen4",
+        "label": "first",
+        "seconds": 82.14706352300709,
+        "usage": {
+          "prompt_tokens": 57,
+          "completion_tokens": 128,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 57,
+          "prompt_ms": 202.515637,
+          "time_to_first_token_ms": 209.9149,
+          "prompt_per_token_ms": 3.5529059122807016,
+          "prompt_per_second": 281.4597472292967,
+          "predicted_n": 128,
+          "predicted_ms": 2543.667042,
+          "predicted_per_token_ms": 20.028874346456693,
+          "predicted_per_second": 49.92791819960216,
+          "sampler_ms": 0.0,
+          "parser_ms": 2.935577,
+          "draft_n": 24,
+          "draft_n_accepted": 7
+        },
+        "wall_output_tokens_per_second": 1.5581810780631347
+      }
+    },
+    {
+      "phase": "warm-inference",
+      "result": {
+        "model": "qwen4",
+        "label": "warm",
+        "seconds": 2.6350204800110077,
+        "usage": {
+          "prompt_tokens": 57,
+          "completion_tokens": 128,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 57,
+          "prompt_ms": 171.47739,
+          "time_to_first_token_ms": 176.066972,
+          "prompt_per_token_ms": 3.008375263157895,
+          "prompt_per_second": 332.4053392695095,
+          "predicted_n": 128,
+          "predicted_ms": 2414.78446,
+          "predicted_per_token_ms": 19.01405086614173,
+          "predicted_per_second": 52.592685642842014,
+          "sampler_ms": 0.0,
+          "parser_ms": 2.552299,
+          "draft_n": 31,
+          "draft_n_accepted": 11
+        },
+        "wall_output_tokens_per_second": 48.57647254394975
+      }
+    }
+  ],
+  "concurrent": {
+    "phase": "concurrent",
+    "seconds": 6.591523404000327,
+    "results": [
+      {
+        "model": "inkling",
+        "label": "concurrent",
+        "seconds": 6.557234503008658,
+        "usage": {
+          "prompt_tokens": 47,
+          "completion_tokens": 128,
+          "total_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 47,
+          "prompt_ms": 414.564804,
+          "time_to_first_token_ms": 417.854087,
+          "prompt_per_token_ms": 8.82052774468085,
+          "prompt_per_second": 113.3719011997941,
+          "predicted_n": 128,
+          "predicted_ms": 6034.765454,
+          "predicted_per_token_ms": 47.51783822047244,
+          "predicted_per_second": 21.044728410417523,
+          "sampler_ms": 0.0,
+          "parser_ms": 10.514856
+        },
+        "wall_output_tokens_per_second": 19.520424340668267
+      },
+      {
+        "model": "qwen4",
+        "label": "concurrent",
+        "seconds": 6.5893842069926905,
+        "usage": {
+          "prompt_tokens": 57,
+          "completion_tokens": 128,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 57,
+          "prompt_ms": 170.610994,
+          "time_to_first_token_ms": 173.332378,
+          "prompt_per_token_ms": 2.9931753333333333,
+          "prompt_per_second": 334.0933586026701,
+          "predicted_n": 128,
+          "predicted_ms": 6344.906648,
+          "predicted_per_token_ms": 49.95989486614173,
+          "predicted_per_second": 20.016054931246643,
+          "sampler_ms": 0.0,
+          "parser_ms": 4.991263,
+          "draft_n": 11,
+          "draft_n_accepted": 9
+        },
+        "wall_output_tokens_per_second": 19.425183898696588
+      }
+    ],
+    "states": {
+      "inkling": {
+        "_tag": "Ready",
+        "allocation": {
+          "contextWindowTokens": 524288,
+          "memoryDomains": [
+            {
+              "modelBytes": 19656763380,
+              "contextBytes": 1427660672,
+              "computeBytes": 1368057996,
+              "auxiliaryBytes": 0
+            }
+          ],
+          "promptGroupPlaces": {
+            "held": 1,
+            "capacity": 1024
+          },
+          "streaming": {
+            "experts": 128,
+            "slots": 128,
+            "floorSlots": 10,
+            "ceilingSlots": 128,
+            "tiers": [
+              {
+                "bytes": 16518252368
+              }
+            ],
+            "diskBytes": 0,
+            "tables": []
+          }
+        },
+        "device": {
+          "backend": "vulkan"
+        },
+        "devices": [
+          {
+            "backend": "vulkan"
+          }
+        ]
+      },
+      "qwen4": {
+        "_tag": "Ready",
+        "allocation": {
+          "contextWindowTokens": 524288,
+          "memoryDomains": [
+            {
+              "modelBytes": 18672436928,
+              "contextBytes": 1227796088,
+              "computeBytes": 2060347219,
+              "auxiliaryBytes": 176149365
+            }
+          ],
+          "promptGroupPlaces": {
+            "held": 1,
+            "capacity": 1024
+          },
+          "streaming": {
+            "experts": 256,
+            "slots": 256,
+            "floorSlots": 25,
+            "ceilingSlots": 256,
+            "tiers": [
+              {
+                "bytes": 13186134944
+              }
+            ],
+            "diskBytes": 0,
+            "tables": [
+              {
+                "records": 223,
+                "floorRecords": 6,
+                "ceilingRecords": 223,
+                "bytes": 401899520
+              }
+            ]
+          }
+        },
+        "device": {
+          "backend": "vulkan"
+        },
+        "devices": [
+          {
+            "backend": "vulkan"
+          }
+        ]
+      }
+    },
+    "sample": {
+      "time": 75956.562262937,
+      "available": 50253660160,
+      "swap_used": 17362944,
+      "vram_total": 68719476736,
+      "vram_used": 39829819392,
+      "gtt_total": 32981757952,
+      "gtt_used": 4937928704,
+      "gpu_busy": 53,
+      "cgroup_current": 21961928704
+    }
+  },
+  "assessments": {
+    "inkling": {
+      "native_limit": 1048576,
+      "512k": {
+        "tokens": 524288,
+        "isNative": false,
+        "fits": true,
+        "memoryBytes": 39961226838,
+        "placement": {
+          "deviceBytes": 18410495668,
+          "hostBytes": 0,
+          "diskBytes": 0,
+          "lookupDiskBytes": 0
+        },
+        "residency": {
+          "_tag": "Resident",
+          "performance": {
+            "_tag": "Estimated",
+            "samples": [
+              {
+                "contextTokens": 25000,
+                "estimatedTokensPerSecond": 27.265584830419062
+              },
+              {
+                "contextTokens": 50000,
+                "estimatedTokensPerSecond": 23.399979415975235
+              },
+              {
+                "contextTokens": 75000,
+                "estimatedTokensPerSecond": 20.243605421133797
+              },
+              {
+                "contextTokens": 524288,
+                "estimatedTokensPerSecond": 5.897771349870369
+              }
+            ]
+          }
+        }
+      }
+    },
+    "qwen4": {
+      "native_limit": 1048576,
+      "512k": {
+        "tokens": 524288,
+        "isNative": false,
+        "fits": true,
+        "memoryBytes": 30781342664,
+        "placement": {
+          "deviceBytes": 38190197184,
+          "hostBytes": 0,
+          "diskBytes": 0,
+          "lookupDiskBytes": 0
+        },
+        "residency": {
+          "_tag": "Resident",
+          "performance": {
+            "_tag": "Estimated",
+            "samples": [
+              {
+                "contextTokens": 25000,
+                "estimatedTokensPerSecond": 34.345489546726455
+              },
+              {
+                "contextTokens": 50000,
+                "estimatedTokensPerSecond": 33.01013329955246
+              },
+              {
+                "contextTokens": 75000,
+                "estimatedTokensPerSecond": 31.774728511890753
+              },
+              {
+                "contextTokens": 524288,
+                "estimatedTokensPerSecond": 18.997383838960573
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

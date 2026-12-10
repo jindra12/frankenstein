@@ -28,6 +28,6 @@
     }
   ],
   "conversation_context_target": 65536,
-  "deep_context_target": 1048576,
+  "deep_context_target": 524288,
   "inference_validated": false
 }

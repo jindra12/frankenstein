@@ -37,9 +37,9 @@ Back up these private paths separately from Git.
 The old standalone oracle-magnitude, oracle-minicpm5, oracle-gpt-oss and
 oracle-embeddings units are stopped and disabled. The maintained llama-swap
 process launches their native runtimes as unprivileged child processes when
-requested, propagating render/video membership and unlimited memlock. This
-avoids loading every model at boot. Its capacity router enforces one GPU
-runtime allocation and a conservative host-RAM budget; model TTLs allow idle
+requested, propagating render/video membership and unlimited memlock. Startup hooks request Inkling and Qwen4; bonus models load on demand. This
+avoids loading every model at boot. Its capacity router permits two GPU runtimes: an isolated official Inkling
+profile and the original Qwen4/Flash Next profile, plus a conservative host-RAM budget; model TTLs allow idle
 process eviction. Context restoration and an agent-accessible model-management
 MCP remain unfinished.
 
@@ -59,8 +59,8 @@ and swap prohibition were errors and were removed using
 `scripts/memory-accounting-setup.sh`. Fresh service deployment uses
 `config/systemd/oracle-ai.slice` so it cannot silently restore that cap.
 Admission still checks real 20GB RAM headroom and 20% SSD free space. The router's
-39GiB host-cost pool is separate from total GPU memory. Dual GPU residency is
-not validated: Magnitude's native singleton replaces one model with the other.
+39GiB host-cost pool is separate from total GPU memory. Two isolated native GPU profiles passed actual simultaneous Vulkan inference.
+Full 512K deep windows plus independent 64K conversations remain unvalidated.
 See `GPU-MEMORY-PLAN.md` for measured allocation and remaining constraints.
 
 Magnitude needs the user service manager even in foreground mode. The service

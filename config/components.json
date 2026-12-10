@@ -12,7 +12,7 @@
     "inkling": "Exact v3.1 Q4/BF16/DFlash2; GPU chat, tools, structured outputs, streaming and vision passed",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "gpt-oss": "Requested NPU checkpoint retained; conservative seeded sampling passed eight conversation cases through deployed defaults",
-    "startup": "Maintained router, OpenCode, WebUI, private network, search and Docker boot-enabled; cold boot untested",
+    "startup": "Official router preloads both GPU profiles with 512K capacity; restart and real inference verified; physical cold boot untested",
     "api": "Official llama-swap loopback endpoint through private Tailnet HTTPS 8444; owner-selected Tailscale device/SSO authentication, no extra client API secret",
     "qwen4": "Exact SC117 IQ3_XXS, table and BF16 projector; GPU chat/tools/JSON/SSE/vision and native MTP passed; WebUI alias available",
     "embeddings": "BGE-M3 Q8 dense CPU; Unicode indexing and owner WebUI upload confirmed",
@@ -24,10 +24,11 @@
     "mcp-filesystem": "Maintained server 2.4.2 on isolated Node 24.24.0; real discovery/read/path denial and Hermes execution passed",
     "nanbeige": "Exact Heretic Q6_K on CPU, 256K slot; chat, automatic tool/result round-trip and SSE passed; strict/forced grammar unsupported and documented",
     "torch-rocm": "Isolated AMD 2.12.0+rocm7.14.0/gfx1151; actual float32/float16/BF16 HIP GEMM passed",
-    "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference and 20GB reserve passed"
+    "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference and 20GB reserve passed",
+    "gpu-dual-residency": "Two official isolated Magnitude 0.3.23 profiles; direct 512K-configured short inference/concurrency passed on Vulkan; 64K routed test passed; native deep aliases and reasoning controls validated"
   },
   "pending": {
-    "memory": "BIOS/TTM unchanged. Direct native API proves Magnitude singleton replaces GPU models; dual residency and full 64K+1M contexts remain unvalidated. Investigate isolated native instances and correct separate VRAM/host accounting before changing boot memory.",
+    "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
     "vulkan": "Actual Radeon Vulkan inference passed; dedicated stable-diffusion.cpp pipeline pending",
     "docker": "Docker/Compose installed; WebUI and search restart-enabled; cold boot validation pending",
     "stable-diffusion.cpp": "Pinned official Vulkan binary installed and CLI runs; actual image generation pending",
@@ -38,7 +39,7 @@
     "council": "CPU/GPU/NPU sequential/concurrent trials passed with variable speedup; four-family reasoning workflow pending",
     "scheduler": "Maintained capacity router with actual eviction/reclamation verified; larger-context concurrency and context restoration/MCP pending",
     "hermes": "Full council/debate, WebUI agent integration and learning validation pending",
-    "opencode": "Fresh-device package installation, broader Git tool and IDE/ACP validation pending; use native provider login and local execution",
+    "opencode": "Fresh-device installation/IDE validation and reported native 513-row tool-continuation error remain; import uses verified native CLI URL command",
     "webui": "Actual native search tool discovery/execution and full document read workflow need verification",
     "api": "Responses API conformance and complete specialist registration pending",
     "mcp": "Browser, CAD, multimedia and resource integrations plus tool-call validation pending",
@@ -48,11 +49,12 @@
     "recovery": "WOL, watchdog, restart and Tapo P110 access/recovery tests pending",
     "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending",
     "startup": "Cold-boot validation and startup for remaining uninstalled interfaces pending",
-    "qwen4": "Full 64K/1M prompts and SSD Engram placement pending",
+    "qwen4": "Full 64K/512K prompts, extra simultaneous context and SSD Engram placement pending",
     "flash-next": "Full 256K prompt, measured SSD expert/ngram placement, MTP acceptance and prefetch benchmarks pending",
     "minicpm-v": "Full 256K prompt throughput and broader multimodal tasks pending",
     "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending",
-    "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending"
+    "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
+    "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation"
   },
   "excluded": [
     "Halogen"
@@ -62,8 +64,8 @@
     "ssd_min_free_fraction": 0.2
   },
   "priority": {
-    "first": "Inkling and Qwen4 GPU residency, each with 64K conversation plus 1M deep context, actual allocation/inference and throughput validation",
+    "first": "Inkling and Qwen4 GPU residency, each with 64K conversation plus 512K deep context, actual allocation/inference and throughput validation",
     "cpu_npu": "Bonus; yield resources to primary GPU models",
-    "current_gap": "Single GPU runtime; simultaneous two-model residency and 1M profiles remain unvalidated"
+    "current_gap": "Full 512K plus separate 64K contexts for each GPU model remain unvalidated; two-model Vulkan residency now works"
   }
 }

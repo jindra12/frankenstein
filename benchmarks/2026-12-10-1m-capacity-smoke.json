@@ -1,0 +1,136 @@
+{
+  "context_setting": "1m",
+  "scope": "Configured capacity, model residency and short actual inference; not fully occupied 64K/1M prompts or additional independently live 64K sessions",
+  "passed": false,
+  "inference_passed": true,
+  "simultaneous_residency_passed": false,
+  "restore_errors": [
+    "{\n  \"error\": {\n    \"message\": \"RpcOutcomeUnknown\",\n    \"code\": \"rpc_client_error\"\n  }\n}\n"
+  ],
+  "minimum_available_memory_bytes": 43311415296,
+  "peak_vram_bytes": 22979559424,
+  "peak_gtt_bytes": 3914514432,
+  "maximum_gpu_busy_percent": 95,
+  "swap_used_before_bytes": 30285824,
+  "swap_used_after_bytes": 30289920,
+  "reserve_stop_triggered": false,
+  "context_restore_followup": "Router idle TTL interrupted one restore RPC after measurements; both native contexts explicitly restored to 64K and config checked. Benchmark helper now renews router TTL.",
+  "measurements": [
+    {
+      "model": "inkling",
+      "phase": "first-inference",
+      "seconds": 24.73112958499405,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 128,
+        "total_tokens": 175,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 261.690124,
+        "time_to_first_token_ms": 266.743594,
+        "prompt_per_token_ms": 5.567874978723405,
+        "prompt_per_second": 179.60173384303948,
+        "predicted_n": 128,
+        "predicted_ms": 4306.762223,
+        "predicted_per_token_ms": 33.91151356692913,
+        "predicted_per_second": 29.48850979554067,
+        "sampler_ms": 0.0,
+        "parser_ms": 6.604414,
+        "draft_n": 105,
+        "draft_n_accepted": 42
+      }
+    },
+    {
+      "model": "inkling",
+      "phase": "warm-inference",
+      "seconds": 4.358069629990496,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 128,
+        "total_tokens": 175,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 262.54983,
+        "time_to_first_token_ms": 264.24451300000004,
+        "prompt_per_token_ms": 5.586166595744681,
+        "prompt_per_second": 179.01363714461365,
+        "predicted_n": 128,
+        "predicted_ms": 4021.21963,
+        "predicted_per_token_ms": 31.663146692913386,
+        "predicted_per_second": 31.582457981784,
+        "sampler_ms": 0.0,
+        "parser_ms": 5.7350650000000005,
+        "draft_n": 84,
+        "draft_n_accepted": 42
+      }
+    },
+    {
+      "model": "qwen4",
+      "phase": "first-inference",
+      "seconds": 125.86988287398708,
+      "usage": {
+        "prompt_tokens": 57,
+        "completion_tokens": 128,
+        "total_tokens": 185,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 254.93242,
+        "time_to_first_token_ms": 263.735823,
+        "prompt_per_token_ms": 4.472498596491228,
+        "prompt_per_second": 223.58866714559096,
+        "predicted_n": 128,
+        "predicted_ms": 2650.551826,
+        "predicted_per_token_ms": 20.870486818897636,
+        "predicted_per_second": 47.914550756646854,
+        "sampler_ms": 0.0,
+        "parser_ms": 1.933454,
+        "draft_n": 54,
+        "draft_n_accepted": 26
+      }
+    },
+    {
+      "model": "qwen4",
+      "phase": "warm-inference",
+      "seconds": 2.6049309850059217,
+      "usage": {
+        "prompt_tokens": 57,
+        "completion_tokens": 128,
+        "total_tokens": 185,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 57,
+        "prompt_ms": 188.46437,
+        "time_to_first_token_ms": 190.41544299999998,
+        "prompt_per_token_ms": 3.306392456140351,
+        "prompt_per_second": 302.44443551850145,
+        "predicted_n": 128,
+        "predicted_ms": 2382.922267,
+        "predicted_per_token_ms": 18.763167456692912,
+        "predicted_per_second": 53.29590551851602,
+        "sampler_ms": 0.0,
+        "parser_ms": 2.162656,
+        "draft_n": 69,
+        "draft_n_accepted": 52
+      }
+    }
+  ]
+}

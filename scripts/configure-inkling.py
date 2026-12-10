@@ -18,10 +18,10 @@ candidates=[m for m in models['models'] if m.get('origin',{}).get('source',{}).g
             and 'v3.1' in m['presentation']['displayName']]
 assert len(candidates)==1,'Expected exactly one verified Inkling v3.1 Q4 model'
 model_id=candidates[0]['modelId']
-subprocess.run([str(binary),'models','context',model_id,'64k'],check=True)
+subprocess.run([str(binary),'models','context',model_id,'512k'],check=True)
 subprocess.run([str(binary),'models','drafter',model_id,str(folder/'Inkling-2-Mini-DFlash2-BF16.gguf')],check=True)
 atomic_json(ROOT/'.oracle/registry/inkling-runtime.json',{
     'id':'inkling-v3-1','runtime_model_id':model_id,'processor':'gpu',
     'runtime':'magnitude-0.3.23-vulkan','conversation_context':65536,
-    'deep_context_target':1048576,'deep_context_validated':False})
+    'deep_context_target':524288,'deep_context_validated':False})
 print(model_id)

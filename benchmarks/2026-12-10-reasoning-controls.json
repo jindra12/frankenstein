@@ -1,0 +1,68 @@
+{
+  "before": {
+    "status": 400,
+    "body": "{\"error\":{\"message\":\"reasoning_effort conflicts with reasoning controls in chat_template_kwargs\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\"}}"
+  },
+  "after": {
+    "passed": true,
+    "cases": [
+      {
+        "model": "qwen4",
+        "control": "effort-none",
+        "status": 200,
+        "expected": 200,
+        "seconds": 58.37938481400488
+      },
+      {
+        "model": "qwen4",
+        "control": "effort-low",
+        "status": 200,
+        "expected": 200,
+        "seconds": 2.9089560260035796
+      },
+      {
+        "model": "qwen4",
+        "control": "template-disabled",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.89650811800675
+      },
+      {
+        "model": "qwen4",
+        "control": "invalid-double-control",
+        "status": 400,
+        "expected": 400,
+        "seconds": 0.008222317002946511
+      },
+      {
+        "model": "inkling-deep",
+        "control": "effort-none",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.4056743090040982
+      },
+      {
+        "model": "inkling-deep",
+        "control": "effort-low",
+        "status": 200,
+        "expected": 200,
+        "seconds": 3.2693539949978003
+      },
+      {
+        "model": "inkling-deep",
+        "control": "template-disabled",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.28043477299797814
+      },
+      {
+        "model": "inkling-deep",
+        "control": "invalid-double-control",
+        "status": 400,
+        "expected": 400,
+        "seconds": 0.005398148001404479
+      }
+    ]
+  },
+  "fix": "GPU routes no longer inject chat_template_kwargs.enable_thinking; preserve each client reasoning control."
+}

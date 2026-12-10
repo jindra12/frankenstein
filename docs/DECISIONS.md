@@ -71,3 +71,7 @@ remains the scope; these record explicit subsequent owner instructions.
   the plan is settled and power action is explicitly approved. The latest
   discussion requests GPU-first memory tiering; native estimates and caveats
   are recorded in GPU-MEMORY-PLAN.md. These estimates are not allocation tests.
+
+- The owner reduced both primary GPU deep-context targets from 1M to 512K
+  (524,288 tokens) on 2026-12-10. Preserve the independent 64K conversation
+  requirement. This supersedes earlier 1M planning figures in this history.

@@ -61,6 +61,17 @@ API password is required. If another client requires a nonempty API-key field,
 use `tailscale` as a placeholder. The underlying listener stays on loopback;
 Tailscale Funnel is disabled, so inference is not public.
 
+## GPU context choices
+
+In OpenCode's `/model` menu, use `oracle/qwen4` or `oracle/inkling` for the
+ordinary 64K client limits. The deep choices are `oracle/qwen4-deep` and
+`oracle/inkling-deep`, each configured for 512K (524,288 tokens). The owner
+reduced the previous 1M targets. Use a separate conversation for deep work;
+these aliases share the existing GPU model weights. Full filled-window
+throughput and the additional simultaneous 64K caches remain unvalidated.
+If the deep choices are missing from an older client snapshot, repeat the
+native provider login command above to obtain the updated model configuration.
+
 ## Codex histories
 
 Five local Codex histories have been migrated and verified on Oracle. To copy
@@ -70,7 +81,8 @@ those official exports into your local OpenCode store, see
 ## Startup and verification
 
 Tailscale and Oracle services are configured for automatic startup; models load
-on demand. A physical cold-boot test remains unperformed.
+on demand, with Inkling and Qwen4 now requested at router startup. A physical
+cold-boot test remains unperformed.
 
 Native provider discovery was verified over private HTTPS. The native login was
 tested in a clean local OpenCode profile using the real Tailscale device lookup.

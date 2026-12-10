@@ -3,12 +3,16 @@
 No BIOS or TTM settings were changed. The erroneous aggregate service memory
 cap was removed and verified on 2026-12-10; see the measurement below. No shutdown/reboot is authorized while the owner is discussing
 this plan. Priority remains Inkling and Qwen4, each with a 64K conversation and
-1M deep context; CPU/NPU work is secondary.
+512K deep context; CPU/NPU work is secondary. The owner reduced the former
+1M targets on 2026-12-10. See [GPU-RESIDENCY.md](GPU-RESIDENCY.md) for the
+implemented dual-runtime setup and current 512K measurements.
+
+## Historical 1M planning estimates (superseded target)
 
 Read-only Magnitude 0.3.23 `models show --json` and `models context --json`
-provided the current native assessments. The exact-checkpoint historical
-Inkling assessment supplies a full-resident 1M figure; the current restricted
-planner streams Inkling and rejects 1M at its minimum estimated footprint.
+provided the current native assessments. The earlier restricted planner rejected Inkling 1M at its minimum estimated
+footprint. The exact-checkpoint historical assessment supplies the full-resident
+1M figure below; the erroneous service cap has since been removed.
 Raw results remain private under `.oracle/*-memory-{show,context}.json`.
 The extracted numbers and assumptions are in
 `benchmarks/2026-12-10-gpu-memory-estimates.json`.
@@ -81,7 +85,7 @@ those requests must not be labelled warm inference. Native speculative draft
 and acceptance counters were present for both models. This does not establish
 an optimization speedup versus disabled speculation.
 
-**Simultaneous residency failed.** The native server reports the previous
+**The original single-runtime simultaneous residency test failed.** The native server reports the previous
 model as `Stopped`, reason `replacement`, whenever the other loads. This also
 happens with direct native API requests, bypassing llama-swap. Both pinned
 0.3.23 and inspected 0.3.25 source define a singleton residency actor with a
@@ -90,8 +94,8 @@ https://github.com/magnitudedev/magnitude/blob/3fbd80ca2c78e5061b095a500c7246639
 https://github.com/magnitudedev/magnitude/blob/d732395002ec400fcaace34d5ada23d726f6d81a/inference/service/server/src/residency/mod.rs
 
 Neither extra free RAM nor removing CPU/NPU models fixes that runtime
-constraint. Isolated official runtime instances need investigation before
-promising dual residency; duplicated per-model context profiles would waste
+constraint. Subsequent isolated official runtime tests passed dual residency at configured
+64K and 512K capacities (short prompts; see GPU-RESIDENCY.md); duplicated per-model context profiles would waste
 weights. A short prompt at a 64K configured limit does not fill a 64K KV cache.
 Full 64K/1M prompts and the extra independent sessions remain unvalidated.
 
