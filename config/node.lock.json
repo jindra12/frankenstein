@@ -1,0 +1,12 @@
+{
+  "version": "24.24.0",
+  "source": "https://nodejs.org/dist/v24.24.0/",
+  "asset": {
+    "filename": "node-v24.24.0-linux-x64.tar.xz",
+    "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+    "bytes": 32331820,
+    "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+  },
+  "platform": "linux-x64",
+  "scope": "Isolated MCP runtime; system Node is unchanged"
+}
