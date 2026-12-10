@@ -1,0 +1,67 @@
+{
+  "scope": "Planner estimates and shared-weight arithmetic; not simultaneous allocation, full-context inference or throughput validation",
+  "runtime": "Magnitude 0.3.23",
+  "settings_changed": false,
+  "units": "bytes",
+  "inkling_64k": {
+    "totalRequiredBytes": 24075553113,
+    "requiredSystemMemoryBytes": 24075553113,
+    "breakdown": {
+      "weightsBytes": 19412510870,
+      "contextBytes": 2864355792,
+      "overheadBytes": 1798686451
+    }
+  },
+  "inkling_1m_resident_cached_assessment": {
+    "totalRequiredBytes": 60285596725,
+    "requiredSystemMemoryBytes": 60285596725,
+    "breakdown": {
+      "weightsBytes": 21290756238,
+      "contextBytes": 37095273056,
+      "overheadBytes": 1899567431
+    }
+  },
+  "qwen4_64k": {
+    "totalRequiredBytes": 23218096483,
+    "requiredSystemMemoryBytes": 23218096483,
+    "breakdown": {
+      "weightsBytes": 18202546467,
+      "contextBytes": 1508494099,
+      "overheadBytes": 3507055917
+    }
+  },
+  "qwen4_1m_resident": 39688764088,
+  "flash_next_256k_streamed": {
+    "totalRequiredBytes": 41898964478,
+    "requiredSystemMemoryBytes": 41898964478,
+    "breakdown": {
+      "weightsBytes": 33282665105,
+      "contextBytes": 4982447536,
+      "overheadBytes": 3633851837
+    }
+  },
+  "flash_placement": {
+    "deviceBytes": 31676034496,
+    "hostBytes": 0,
+    "diskBytes": 27307161600,
+    "lookupDiskBytes": 28549232640
+  },
+  "qwen4_placement": {
+    "deviceBytes": 16809264680,
+    "hostBytes": 0,
+    "diskBytes": 0,
+    "lookupDiskBytes": 21380932504
+  },
+  "scenarios": {
+    "both_gpu_models_64k_each": 47293649596,
+    "both_gpu_models_1m_and_64k_each_shared_weights": 104347210704,
+    "inkling_1m_and_64k_plus_flash_next_256k": 105048916995
+  },
+  "caveats": [
+    "Inkling full-resident 1M figure comes from earlier exact-checkpoint native assessment; current restricted planner streams and rejects 1M at its minimum footprint",
+    "Additional 64K contexts add only contextBytes: assumes shared weights and drafter, which runtime deployment has not validated",
+    "Qwen ngram table stays on SSD; Flash expert and ngram offloading assumed",
+    "Context cache precision and full physical allocation must be verified before acceptance",
+    "Current 41963515904-byte cgroup limit is reflected in Magnitude planning; it is not the whole machine capacity"
+  ]
+}

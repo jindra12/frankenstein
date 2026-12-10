@@ -5,6 +5,14 @@ resuming. The full turnkey installation remains unfinished. The owner asked to
 commit or ignore every change, save state and shut down to reconnect peripherals.
 **Shutdown replaces the earlier reboot request. No git reset is authorized.**
 
+## Power actions on hold
+
+The owner interrupted the shutdown attempt and explicitly stated that the
+memory plan had not been agreed. Do not reboot, shut down or stage memory
+changes without a newly settled plan and explicit power-action approval. See
+`docs/GPU-MEMORY-PLAN.md` for the latest read-only estimates and tier-policy
+discussion.
+
 ## Highest priority on resume
 
 The owner explicitly elevated **Inkling and Qwen4, each with a 64K normal

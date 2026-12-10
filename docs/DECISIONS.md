@@ -65,3 +65,9 @@ remains the scope; these record explicit subsequent owner instructions.
   must yield resources; do not delete weights merely from untested estimates.
   The existing one-GPU-runtime configuration and unvalidated 1M profiles do not
   yet satisfy this requirement. Resume this work before multimedia/learning.
+
+- The owner interrupted the attempted shutdown because the memory plan was
+  unresolved. All power actions and boot-memory changes are now on hold until
+  the plan is settled and power action is explicitly approved. The latest
+  discussion requests GPU-first memory tiering; native estimates and caveats
+  are recorded in GPU-MEMORY-PLAN.md. These estimates are not allocation tests.
