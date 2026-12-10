@@ -1,0 +1,15 @@
+{
+  "version": "280",
+  "source": "https://github.com/mostlygeek/llama-swap",
+  "tag": "v280",
+  "source_reference": {
+    "sha": "acb9e0b6f174293c83b6739e89b0c2a8e9e1af6d",
+    "type": "commit",
+    "url": "https://api.github.com/repos/mostlygeek/llama-swap/git/commits/acb9e0b6f174293c83b6739e89b0c2a8e9e1af6d"
+  },
+  "asset": {
+    "url": "https://github.com/mostlygeek/llama-swap/releases/download/v280/llama-swap_280_linux_amd64.tar.gz",
+    "bytes": 24582863,
+    "sha256": "6aa9d1b4bd0d650bf766aaf80ec8c1b8a96f334b7463ab71828ddd5207b7c9b8"
+  }
+}

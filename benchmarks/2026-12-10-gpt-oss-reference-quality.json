@@ -1,0 +1,360 @@
+{
+  "model": "gpt-oss-reference",
+  "context": 32768,
+  "tests": [
+    {
+      "profile": "runtime",
+      "case": "greeting",
+      "sampling": {},
+      "content": "I’m good—thanks for asking! How about you?",
+      "passed": true,
+      "repeated_5gram_fraction": 0.0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 78,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 60,
+        "total_tokens": 138,
+        "kv_token_occupancy_rate_percentage": 0.4180908203125,
+        "load_duration": 1.6129e-05,
+        "prefill_duration_ttft": 2.470323712,
+        "decoding_duration": 3.1121,
+        "prefill_speed_tps": 31.574809253176934,
+        "decoding_speed_tps": 19.279586131551046,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 78,
+          "miss_reason": "no snapshots saved yet",
+          "saved": [
+            {
+              "slot": 1,
+              "slot_type": "end",
+              "tokens": 78,
+              "kv_from": 0,
+              "bytes": 5062656
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 1,
+          "slots_max": 8,
+          "bytes_used": 5062656,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 16.47915293499682
+    },
+    {
+      "profile": "runtime",
+      "case": "meaning",
+      "sampling": {},
+      "content": "No, you didn’t mean for your friend to actually get hurt. “Break a leg” is an idiomatic expression used to wish performers good luck and success on stage.",
+      "passed": true,
+      "repeated_5gram_fraction": 0.0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 95,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 269,
+        "total_tokens": 364,
+        "kv_token_occupancy_rate_percentage": 1.1077880859375,
+        "load_duration": 1.6869e-05,
+        "prefill_duration_ttft": 2.349779456,
+        "decoding_duration": 14.138261,
+        "prefill_speed_tps": 40.42932614693862,
+        "decoding_speed_tps": 19.026385211024184,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 95,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 2,
+              "slot_type": "end",
+              "tokens": 95,
+              "kv_from": 0,
+              "bytes": 5480448
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 2,
+          "slots_max": 8,
+          "bytes_used": 10543104,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 16.639191341000696
+    },
+    {
+      "profile": "runtime",
+      "case": "history",
+      "sampling": {},
+      "content": "Maple",
+      "passed": true,
+      "repeated_5gram_fraction": 0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 111,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 63,
+        "total_tokens": 174,
+        "kv_token_occupancy_rate_percentage": 0.5279541015625,
+        "load_duration": 1.7569e-05,
+        "prefill_duration_ttft": 2.372678144,
+        "decoding_duration": 3.277111,
+        "prefill_speed_tps": 46.782577856459575,
+        "decoding_speed_tps": 19.22424965159862,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 111,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 3,
+              "slot_type": "end",
+              "tokens": 111,
+              "kv_from": 0,
+              "bytes": 5873664
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 3,
+          "slots_max": 8,
+          "bytes_used": 16416768,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 5.761164069997903
+    },
+    {
+      "profile": "runtime",
+      "case": "correction",
+      "sampling": {},
+      "content": "Thursday.",
+      "passed": true,
+      "repeated_5gram_fraction": 0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 105,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 52,
+        "total_tokens": 157,
+        "kv_token_occupancy_rate_percentage": 0.47607421875,
+        "load_duration": 1.737e-05,
+        "prefill_duration_ttft": 2.346410496,
+        "decoding_duration": 2.6884,
+        "prefill_speed_tps": 44.74920316756033,
+        "decoding_speed_tps": 19.342359767891683,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 105,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 4,
+              "slot_type": "end",
+              "tokens": 105,
+              "kv_from": 0,
+              "bytes": 5726208
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 4,
+          "slots_max": 8,
+          "bytes_used": 22142976,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 5.143089408000378
+    },
+    {
+      "profile": "runtime",
+      "case": "arithmetic",
+      "sampling": {},
+      "content": "10",
+      "passed": true,
+      "repeated_5gram_fraction": 0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 79,
+        "total_tokens": 176,
+        "kv_token_occupancy_rate_percentage": 0.5340576171875,
+        "load_duration": 5.2458e-05,
+        "prefill_duration_ttft": 2.373851136,
+        "decoding_duration": 4.110302,
+        "prefill_speed_tps": 40.86187146656866,
+        "decoding_speed_tps": 19.2199989197874,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 97,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 65 tokens)",
+          "saved": [
+            {
+              "slot": 5,
+              "slot_type": "end",
+              "tokens": 97,
+              "kv_from": 0,
+              "bytes": 5529600
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 5,
+          "slots_max": 8,
+          "bytes_used": 27672576,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 6.598880051999004
+    },
+    {
+      "profile": "runtime",
+      "case": "comprehension",
+      "sampling": {},
+      "content": "Tomas",
+      "passed": true,
+      "repeated_5gram_fraction": 0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 94,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 91,
+        "total_tokens": 185,
+        "kv_token_occupancy_rate_percentage": 0.5615234375,
+        "load_duration": 1.7169e-05,
+        "prefill_duration_ttft": 2.3704768,
+        "decoding_duration": 4.749397,
+        "prefill_speed_tps": 39.65446951431881,
+        "decoding_speed_tps": 19.16032708994426,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 94,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 6,
+              "slot_type": "end",
+              "tokens": 94,
+              "kv_from": 0,
+              "bytes": 5455872
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 6,
+          "slots_max": 8,
+          "bytes_used": 33128448,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 7.235794496999006
+    },
+    {
+      "profile": "runtime",
+      "case": "czech",
+      "sampling": {},
+      "content": "RAM je dočasná paměť, která se vymaže při vypnutí počítače. Disk SSD je trvalé úložiště, které si uchovává data i po restartu.",
+      "passed": true,
+      "repeated_5gram_fraction": 0.0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 96,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 174,
+        "total_tokens": 270,
+        "kv_token_occupancy_rate_percentage": 0.8209228515625,
+        "load_duration": 1.1929e-05,
+        "prefill_duration_ttft": 2.338440192,
+        "decoding_duration": 9.128671,
+        "prefill_speed_tps": 41.05300632807461,
+        "decoding_speed_tps": 19.06082495469494,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 96,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 7,
+              "slot_type": "end",
+              "tokens": 96,
+              "kv_from": 0,
+              "bytes": 5505024
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 7,
+          "slots_max": 8,
+          "bytes_used": 38633472,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 11.598454178998509
+    },
+    {
+      "profile": "runtime",
+      "case": "coherence",
+      "sampling": {},
+      "content": "Unsaved files are typically stored only in memory; when you close or restart the editor, that volatile data is lost because the program does not automatically write it to disk. Even if the editor offers an autosave feature, it may not trigger until certain actions occur, and the temporary files can be purged on exit. To avoid this risk, keep a habit of saving your work frequently—use keyboard shortcuts like Ctrl‑S or set the editor to autosave every few minutes so that changes are written to disk before the program terminates.",
+      "passed": true,
+      "repeated_5gram_fraction": 0.0,
+      "leaked_control_tokens": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 793,
+        "total_tokens": 899,
+        "kv_token_occupancy_rate_percentage": 2.740478515625,
+        "load_duration": 1.7089e-05,
+        "prefill_duration_ttft": 2.378179328,
+        "decoding_duration": 41.95454,
+        "prefill_speed_tps": 44.57191211444253,
+        "decoding_speed_tps": 18.901410908092426,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 106,
+          "miss_reason": "no snapshot is a prefix of the prompt (longest common prefix 64 tokens)",
+          "saved": [
+            {
+              "slot": 8,
+              "slot_type": "end",
+              "tokens": 106,
+              "kv_from": 0,
+              "bytes": 5750784
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 8,
+          "slots_max": 8,
+          "bytes_used": 44384256,
+          "bytes_budget": 4294967296
+        }
+      },
+      "seconds": 44.57898733500042
+    }
+  ],
+  "scope": "Synthetic NPU conversation and sampling regression; semantic review remains necessary",
+  "passed": true
+}

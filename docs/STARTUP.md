@@ -1,78 +1,125 @@
 # Unattended startup and private access
 
-The owner executed `sudo ./scripts/core-startup-setup.sh` successfully on
-2026-12-09. It installs and enables the inference services, authenticated API,
-private network and persistent web chat. All six units independently reported
-`enabled`; web health and HTTPS through the server's private network passed.
-A physical power-cycle/cold-boot test has not been performed. Do not reboot
-without approval.
+The owner successfully deployed the maintained runtime migration and private
+interfaces on 2026-12-10. Normal use requires no physical login or startup
+commands. See [ACCESS.md](ACCESS.md) for client installation, addresses,
+credentials and terminal commands.
 
-| Unit | Function | Local endpoint |
+| Enabled unit | Function | Private endpoint |
 |---|---|---|
-| oracle-magnitude | GPU inference, on-demand model residency | 127.0.0.1:10100 |
-| oracle-minicpm5 | CPU llama.cpp + DSpark | 127.0.0.1:10101 |
-| oracle-gpt-oss | XDNA2 FastFlowLM, unlimited memlock | 127.0.0.1:10102 |
-| oracle-gateway | Authenticated installed-model API | 127.0.0.1:10110/v1 |
-| oracle-private-network | Persistent userspace Tailscale | Private network |
-| oracle-webui | Persistent Open WebUI v0.14.0 | 127.0.0.1:3000 |
+| oracle-gateway | Official llama-swap v280, private tailnet API and on-demand runtimes | 127.0.0.1:10110/v1 |
+| oracle-private-network | Persistent userspace Tailscale | Private tailnet |
+| oracle-opencode | Official OpenCode 2.5.1 | 127.0.0.1:4096; private HTTPS 8443 |
+| oracle-webui | Official Open WebUI v0.14.0, persistent accounts/history | 127.0.0.1:3000; private HTTPS 443 |
+| oracle-search | Official SearXNG, pinned container digest | 127.0.0.1:8888 |
+| docker / containerd | Container lifecycle | Local sockets |
 
-Use `sudo ./scripts/core-startup-setup.sh` to reproduce deployment. Individual
-modules `services` and `open-webui` are registered with `install.sh`; Tailscale
-binaries are installed before dependent services. Initial Tailscale login and
-account-level HTTPS approval are interactive account operations, already done
-for this server. They are not repeated on each boot. State, account database,
-JWT secret, API keys, model artifacts and caches persist under ignored
-`.oracle/`; no credentials or model weights belong in Git.
+A cold boot or physical power-cycle test has **not** been performed. Do not
+reboot without owner approval. Process health alone is not model readiness.
 
-Inference services use unprivileged owner processes, render/video groups,
-restart policies and an aggregate memory slice. Docker/containerd are enabled;
-web chat uses a digest-pinned image with persistent data and restart policy.
-A narrow polkit policy lets the owner start/stop/restart only these dedicated
-units. The gateway can request managed backend startup when an endpoint is
-unavailable. Full resource arbitration, context restoration and automatic model
-eviction remain separate unfinished work. OpenCode and Hermes are not yet
-installed; this document does not claim their startup is complete. Every newly
-installed interface must receive equivalent persistent startup configuration.
+## Reproduce the configuration
 
-## Connect from desktop or phone
+Run `sudo ./scripts/core-startup-setup.sh` from the repository after installing
+its pinned dependencies and model artifacts. It generates the upstream router
+and OpenCode configurations, installs/verifies systemd units, enables user
+lingering for Magnitude, deploys SearXNG and WebUI, and configures private HTTPS.
+Each component also has an individual module in `install.sh`.
 
-Install the [Tailscale client](https://tailscale.com/download) on each client,
-sign in to the same account, and connect it. Signing into the website alone
-does not connect the client device. Then open the private HTTPS address shown
-by `tailscale serve status` (the server uses `.oracle/tailscale.sock`).
-The current address is https://oracle-prague.tail07fa76.ts.net/.
-Create the initial owner account in the web interface once. Keep its password
-out of chat and Git. The local database retains the account and chat history.
+The first Tailscale sign-in and account-level HTTPS approval were completed by
+the owner. These operations are not repeated on every boot. Credentials, JWT
+secrets, model registrations, histories, caches and weights persist under the
+ignored `.oracle` directory. Search configuration/cache lives under
+`/var/lib/oracle/searxng`; deployed root-owned configuration lives in `/etc/oracle`.
+Back up these private paths separately from Git.
 
-NXDOMAIN usually means the client is not using the connected tailnet's
-MagicDNS. Check the client connection, account and DNS acceptance. At initial
-owner testing, server MagicDNS was enabled but there were no client peers.
-Server-side HTTPS success does not prove a separate client is connected.
+## On-demand model startup
 
-Only private Serve is configured; Funnel is disabled. Router and SSH settings
-were preserved. Tailscale is WireGuard-based but uses hosted coordination; it
-is an explicitly selected alternative after the owner requested a free HTTPS
-service without an existing reachable endpoint. It does not complete the
-original fully self-hosted WireGuard/per-device independent PSK requirement.
+The old standalone oracle-magnitude, oracle-minicpm5, oracle-gpt-oss and
+oracle-embeddings units are stopped and disabled. The maintained llama-swap
+process launches their native runtimes as unprivileged child processes when
+requested, propagating render/video membership and unlimited memlock. This
+avoids loading every model at boot. Its capacity router enforces one GPU
+runtime allocation and a conservative host-RAM budget; model TTLs allow idle
+process eviction. Context restoration and an agent-accessible model-management
+MCP remain unfinished.
+
+The current BIOS reservation leaves Linux about 61GiB. Router RAM capacity is
+39GiB, after reserving 20GB operational headroom and 4GB for the OS/interfaces.
+GPU host costs are 10GiB for Inkling and 22GiB for Qwen4, CPU MiniCPM5 23GiB, NPU GPT-OSS 27GiB and
+embeddings 3GiB. Inkling and GPT-OSS remained resident together through sequential and concurrent
+inference after correcting Inkling's excessive prior 22GiB host estimate. Minimum
+available RAM was 39.44GB, warm Inkling latency was 0.39–0.41s, and both
+runtime processes remained ready. This short test does not certify full-context
+peaks. Larger combinations still require admission/eviction, and budgets must be
+remeasured after any BIOS memory change.
+
+`oracle-ai.slice` retains a hard memory budget and disables swap for inference
+services. MemoryHigh equals MemoryMax: the previous lower soft threshold caused
+heavy reclaim stalls. Admission scripts also check live RAM and 20% SSD free
+space. Capacity accounting is not a guarantee against every native allocation;
+keep measured safety margins and do not inflate budgets to force concurrency.
+
+Magnitude needs the user service manager even in foreground mode. The service
+and launchers set XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS and enable user
+lingering, preserving startup without an interactive login. FastFlowLM inherits
+LimitMEMLOCK=infinity. Runtimes bind loopback only.
+
+## Interfaces and network
+
+WebUI runs as a nonroot user with persistent data, writable static assets,
+explicit private CORS origins, dropped capabilities and a digest-pinned image.
+Its BGE-M3 dense embedding route and Unicode Markdown upload indexing passed.
+The native file tool defaults to 50,000 characters per page; larger documents
+require pagination. Assistant model/tool authoring is disabled by default after
+removing the unwanted Prague Weather model. Owner Workspace administration is
+retained.
+
+OpenCode uses its official local provider configuration and persistent sessions,
+with the API key read from a private file. The SHA-256 Git snapshot cache was
+repaired using standard Git commands; both real inference and a snapshot-bearing
+session passed. Five Codex histories were migrated with maintained session-migrate and the native importer, with visible-text preservation and synthetic continuation verified. IDE/ACP validation remains pending.
+
+SearXNG returned real public search results before its standard WebUI connection
+was enabled. WebUI search discovery/execution must also be tested; a healthy
+search API alone does not prove a model will invoke it.
+
+Tailscale Serve exposes WebUI on private HTTPS 443 and OpenCode on 8443; Funnel
+is disabled. Existing SSH and router settings are preserved. Tailscale uses
+hosted coordination: this is the owner-approved alternative to the original
+fully self-hosted WireGuard requirement. Independent per-peer preshared keys
+have not been implemented.
 
 ## Diagnosis and rollback
 
-`systemctl status oracle-gateway oracle-magnitude oracle-minicpm5 oracle-gpt-oss
-oracle-private-network oracle-webui` shows service state. A running process is
-not proof of model readiness: run the installed endpoint validation modules.
-The gateway requires the key in `.oracle/secrets/oracle-api-key`; never print
-it in logs. Embeddings and complete Responses API conformance remain pending.
+Check `systemctl status oracle-gateway oracle-opencode oracle-webui
+oracle-private-network oracle-search --no-pager`, then run the corresponding
+functional validation modules. Never print API keys into logs. A narrow polkit
+policy permits the owner to start/stop/restart only the dedicated Oracle units.
 
-To stop deployment, stop/disable only the corresponding Oracle units; preserve
-`.oracle/webui-data`, model artifacts and secret files for recovery. Removing
-containers must not delete the data directory. Removing Tailscale Serve does
-not change SSH or router rules. Unrelated xfs_scrub CPUAccounting warnings from
-systemd verification originate in Ubuntu units and did not reject Oracle units.
+Before the router migration, old unit files were backed up under
+`/var/lib/oracle/backups/pre-llama-swap`. To roll back, first stop the maintained
+router so it releases native runtime ports, then restore the required unit
+files and daemon-reload. Do not enable all old model units simultaneously: their
+combined allocations can violate the operational headroom. The removed custom
+Python gateway is not required for current operation and should not be restored.
 
-The first managed Magnitude launch failed because its CLI consults a user
-service manager even in foreground mode. The corrected unit sets XDG_RUNTIME_DIR
-and DBUS_SESSION_BUS_ADDRESS, depends on user@UID.service, and the installer
-enables user lingering. The installer also clears stale failure counters before
-starting corrected units. After correction, real Inkling chat, tools, structured output, SSE and vision
-passed through the managed gateway; minimum available RAM was 31.95GB.
-The owner also confirmed access from a connected Tailscale client.
+Stop/disable only the corresponding Oracle units when removing a component.
+Preserve webui-data, opencode, model artifacts and secrets. Do not delete data
+volumes when removing containers. Removing private Serve rules does not alter
+SSH or router rules. Ubuntu xfs_scrub CPUAccounting warnings seen during unit
+verification did not reject Oracle units.
+
+## Local clients and API authentication
+
+The owner requested Tailscale device/SSO authentication instead of another API
+password. The router binds only loopback; private Serve forwards HTTPS 8444 to
+it. Funnel remains disabled. Connected peers were verified to belong to the
+same owner. No API key is required from tailnet clients. The optional server
+OpenCode web interface still uses its native application authentication; local
+OpenCode clients do not connect to that interface and need no such credential.
+
+Use the client installer and plain `opencode` as described in ACCESS.md. An
+isolated local-client test proved native file reads occur in the local working
+directory, with only model requests sent to Oracle. The private configuration
+and installer downloads were verified. A separate fresh-device installer run
+remains pending.

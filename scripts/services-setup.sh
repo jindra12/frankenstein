@@ -11,7 +11,7 @@ else
     target_user=$SUDO_USER
 fi
 phase=${1:-all}
-[[ $phase == all || $phase == gpt-oss || $phase == magnitude || $phase == minicpm5 || $phase == gateway || $phase == private-network ]] || exit 2
+[[ $phase == all || $phase == gateway || $phase == private-network || $phase == opencode ]] || exit 2
 python3 - "$ROOT" "$target_user" "$phase" "$check_only" <<'PY'
 import os,pathlib,pwd,subprocess,sys,tempfile
 root=pathlib.Path(sys.argv[1]);user=sys.argv[2];phase=sys.argv[3];check_only=sys.argv[4]=='1'
@@ -19,11 +19,9 @@ assert '\n' not in str(root) and '\r' not in str(root)
 account=pwd.getpwnam(user)
 home=pathlib.Path(account.pw_dir)
 uid=account.pw_uid
-services={'gpt-oss':(root/'scripts/run-gpt-oss.sh',10102),
-          'minicpm5':(root/'scripts/run-minicpm5.sh',10101),
-          'magnitude':(home/'.magnitude/bin/magnitude',10100),
-          'gateway':(root/'scripts/run-gateway.sh',10110),
-          'private-network':(root/'scripts/run-private-network.sh',1055)}
+services={'gateway':(root/'scripts/run-llama-swap.sh',10110),
+          'private-network':(root/'scripts/run-private-network.sh',1055),
+          'opencode':(root/'scripts/run-opencode.sh',4096)}
 selected=list(services) if phase=='all' else [phase]
 for name in selected:
     unit=f'oracle-{name}.service'
@@ -38,14 +36,14 @@ if budget<8_000_000_000:raise SystemExit('Not enough RAM for a protected AI serv
 staging=tempfile.TemporaryDirectory(prefix='oracle-units-')
 unit_root=pathlib.Path(staging.name)
 slice_path=unit_root/'oracle-ai.slice'
-slice_path.write_text('[Unit]\nDescription=Oracle AI memory accounting\n\n[Slice]\nMemoryAccounting=yes\nMemoryHigh='+str(int(budget*0.9))+'\nMemoryMax='+str(budget)+'\nMemorySwapMax=0\n')
+slice_path.write_text('[Unit]\nDescription=Oracle AI memory accounting\n\n[Slice]\nMemoryAccounting=yes\nMemoryHigh='+str(budget)+'\nMemoryMax='+str(budget)+'\nMemorySwapMax=0\n')
 def quote(value):return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('%','%%')+'"'
 for name in selected:
     executable=services[name][0]
     assert executable.is_file(),executable
-    command=quote(executable)+(' serve' if name=='magnitude' else '')
-    user_manager=(f'Requires=user@{uid}.service\nAfter=user@{uid}.service\n' if name=='magnitude' else '')
-    user_environment=(f'Environment=XDG_RUNTIME_DIR=/run/user/{uid}\nEnvironment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus\n' if name=='magnitude' else '')
+    command=quote(executable)
+    user_manager=(f'Requires=user@{uid}.service\nAfter=user@{uid}.service\n' if name=='gateway' else '')
+    user_environment=(f'Environment=XDG_RUNTIME_DIR=/run/user/{uid}\nEnvironment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus\n' if name=='gateway' else '')
     content=f'''[Unit]
 Description=Oracle {name} inference
 {user_manager}After=network-online.target
@@ -81,10 +79,19 @@ subprocess.run(['systemd-analyze','verify',*[str(p) for p in unit_root.iterdir()
 if check_only:
     print('Generated units passed systemd-analyze verify; system configuration unchanged.')
     raise SystemExit(0)
+if 'gateway' in selected:
+    subprocess.run(['runuser','-u',user,'--',str(root/'scripts/run-llama-swap.sh'),'-validate'],check=True)
+    import shutil
+    backup=pathlib.Path('/var/lib/oracle/backups/pre-llama-swap')
+    backup.mkdir(parents=True,exist_ok=True,mode=0o700)
+    for unit in ['oracle-gateway.service','oracle-magnitude.service','oracle-minicpm5.service','oracle-gpt-oss.service','oracle-embeddings.service']:
+        source=pathlib.Path('/etc/systemd/system')/unit
+        if source.exists() and not (backup/unit).exists():shutil.copy2(source,backup/unit)
 for path in unit_root.iterdir():
     destination=pathlib.Path('/etc/systemd/system')/path.name
     temporary=destination.with_suffix(destination.suffix+'.oracle-tmp')
     temporary.write_text(path.read_text())
+    temporary.chmod(0o644)
     temporary.replace(destination)
 # Let the owner/scheduler manage only these dedicated services, never arbitrary
 # system units or unit-file installation. Protected units still run as the owner.
@@ -101,13 +108,20 @@ policy='''polkit.addRule(function(action, subject) {
 ''' % (json.dumps(allowed),json.dumps(user))
 policy_path=pathlib.Path('/etc/polkit-1/rules.d/49-oracle-services.rules')
 policy_path.write_text(policy);policy_path.chmod(0o644)
-if 'magnitude' in selected:
+if 'gateway' in selected:
     # Magnitude consults its user service manager even in foreground mode.
     # Linger makes that manager available on boot without an interactive login.
     subprocess.run(['loginctl','enable-linger',user],check=True)
+if 'gateway' in selected:
+    subprocess.run(['systemctl','stop','oracle-gateway.service'],check=True)
+    for legacy in ['magnitude','minicpm5','gpt-oss','embeddings']:
+        unit='oracle-'+legacy+'.service'
+        if pathlib.Path('/etc/systemd/system',unit).exists():
+            subprocess.run(['systemctl','disable','--now',unit],check=True)
 subprocess.run(['systemctl','daemon-reload'],check=True)
 for name in selected:
-    subprocess.run(['systemctl','reset-failed',f'oracle-{name}.service'],check=True)
+    if subprocess.run(['systemctl','is-failed','--quiet',f'oracle-{name}.service']).returncode==0:
+        subprocess.run(['systemctl','reset-failed',f'oracle-{name}.service'],check=True)
     subprocess.run(['systemctl','enable','--now',f'oracle-{name}.service'],check=True)
     subprocess.run(['systemctl','is-active','--quiet',f'oracle-{name}.service'],check=True)
 print('Systemd units installed and enabled. A running process is not proof of model readiness.')

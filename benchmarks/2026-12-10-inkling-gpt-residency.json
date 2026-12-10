@@ -1,0 +1,260 @@
+{
+  "models": [
+    "inkling",
+    "gpt-oss"
+  ],
+  "operational_headroom_bytes": 20000000000,
+  "scope": "Actual maintained-router GPU/NPU residency and concurrent short inference; not maximum-context certification",
+  "warmup": [
+    {
+      "model": "inkling",
+      "seconds": 22.15927051300241,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 3,
+        "total_tokens": 50,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 255.551086,
+        "time_to_first_token_ms": 257.486299,
+        "prompt_per_token_ms": 5.43725714893617,
+        "prompt_per_second": 183.9162600936863,
+        "predicted_n": 3,
+        "predicted_ms": 82.027003,
+        "predicted_per_token_ms": 41.0135015,
+        "predicted_per_second": 24.382214720194035,
+        "sampler_ms": 0.0,
+        "parser_ms": 0.140065,
+        "draft_n": 1,
+        "draft_n_accepted": 1
+      }
+    },
+    {
+      "model": "gpt-oss",
+      "seconds": 16.085429194001335,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 104,
+        "total_tokens": 201,
+        "kv_token_occupancy_rate_percentage": 0.6103515625,
+        "load_duration": 8.99e-06,
+        "prefill_duration_ttft": 2.493586432,
+        "decoding_duration": 5.426136,
+        "prefill_speed_tps": 38.89979459111847,
+        "decoding_speed_tps": 19.166493431052963,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 97,
+          "miss_reason": "no snapshots saved yet",
+          "saved": [
+            {
+              "slot": 1,
+              "slot_type": "end",
+              "tokens": 97,
+              "kv_from": 0,
+              "bytes": 5529600
+            }
+          ],
+          "dropped": 0,
+          "slots_used": 1,
+          "slots_max": 8,
+          "bytes_used": 5529600,
+          "bytes_budget": 4294967296
+        }
+      },
+      "timings": null
+    }
+  ],
+  "running_after_warmup": {
+    "running": [
+      {
+        "model": "gpt-oss",
+        "state": "ready",
+        "cmd": "/home/jan/frankenstein/scripts/run-gpt-oss.sh",
+        "proxy": "http://127.0.0.1:10102",
+        "ttl": 900,
+        "name": "",
+        "description": ""
+      },
+      {
+        "model": "inkling",
+        "state": "ready",
+        "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+        "proxy": "http://127.0.0.1:10100/inference",
+        "ttl": 900,
+        "name": "",
+        "description": ""
+      }
+    ]
+  },
+  "sequential": [
+    {
+      "model": "inkling",
+      "seconds": 0.3859346049976011,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 3,
+        "total_tokens": 50,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 252.360005,
+        "time_to_first_token_ms": 254.19051100000001,
+        "prompt_per_token_ms": 5.3693618085106385,
+        "prompt_per_second": 186.24187299409826,
+        "predicted_n": 3,
+        "predicted_ms": 60.360013,
+        "predicted_per_token_ms": 30.1800065,
+        "predicted_per_second": 33.134519039947854,
+        "sampler_ms": 0.0,
+        "parser_ms": 0.12343400000000002,
+        "draft_n": 1,
+        "draft_n_accepted": 1
+      }
+    },
+    {
+      "model": "gpt-oss",
+      "seconds": 7.923901842998021,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 104,
+        "total_tokens": 201,
+        "kv_token_occupancy_rate_percentage": 0.6103515625,
+        "load_duration": 1.1399e-05,
+        "prefill_duration_ttft": 2.37874944,
+        "decoding_duration": 5.433789,
+        "prefill_speed_tps": 40.777728990237826,
+        "decoding_speed_tps": 19.13949915979439,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 97,
+          "miss_reason": "the prompt is not longer than a saved one",
+          "saved": [],
+          "dropped": 0,
+          "slots_used": 1,
+          "slots_max": 8,
+          "bytes_used": 5529600,
+          "bytes_budget": 4294967296
+        }
+      },
+      "timings": null
+    }
+  ],
+  "sequential_seconds": 8.309856037001737,
+  "concurrent": [
+    {
+      "model": "inkling",
+      "seconds": 0.4097242780007946,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 3,
+        "total_tokens": 50,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47,
+        "prompt_ms": 267.486576,
+        "time_to_first_token_ms": 269.348692,
+        "prompt_per_token_ms": 5.691203744680851,
+        "prompt_per_second": 175.70975225313737,
+        "predicted_n": 3,
+        "predicted_ms": 65.616192,
+        "predicted_per_token_ms": 32.808096,
+        "predicted_per_second": 30.48028145248051,
+        "sampler_ms": 0.0,
+        "parser_ms": 0.12342399999999999,
+        "draft_n": 1,
+        "draft_n_accepted": 1
+      }
+    },
+    {
+      "model": "gpt-oss",
+      "seconds": 7.7758596549974754,
+      "content": "10",
+      "passed": true,
+      "usage": {
+        "prompt_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens": 102,
+        "total_tokens": 199,
+        "kv_token_occupancy_rate_percentage": 0.604248046875,
+        "load_duration": 1.1309e-05,
+        "prefill_duration_ttft": 2.411246848,
+        "decoding_duration": 5.261469,
+        "prefill_speed_tps": 40.22815004629505,
+        "decoding_speed_tps": 19.38622084440676,
+        "flm_prefix_cache": {
+          "lookup": "miss",
+          "prompt_tokens": 97,
+          "miss_reason": "the prompt is not longer than a saved one",
+          "saved": [],
+          "dropped": 0,
+          "slots_used": 1,
+          "slots_max": 8,
+          "bytes_used": 5529600,
+          "bytes_budget": 4294967296
+        }
+      },
+      "timings": null
+    }
+  ],
+  "concurrent_seconds": 7.779743638002401,
+  "running_after_concurrent": {
+    "running": [
+      {
+        "model": "gpt-oss",
+        "state": "ready",
+        "cmd": "/home/jan/frankenstein/scripts/run-gpt-oss.sh",
+        "proxy": "http://127.0.0.1:10102",
+        "ttl": 900,
+        "name": "",
+        "description": ""
+      },
+      {
+        "model": "inkling",
+        "state": "ready",
+        "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+        "proxy": "http://127.0.0.1:10100/inference",
+        "ttl": 900,
+        "name": "",
+        "description": ""
+      }
+    ]
+  },
+  "both_resident": true,
+  "speedup": 1.0681400858004946,
+  "passed": true,
+  "minimum_available_ram_bytes": 39439769600,
+  "peak_gpu_busy_percent": 31,
+  "headroom_preserved": true
+}

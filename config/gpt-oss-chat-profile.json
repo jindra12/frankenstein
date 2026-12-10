@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "runtime": "FastFlowLM-1.0.15",
+  "checkpoint": "istitov/GPT-OSS-20B-heretic-ara-v4-NPU2@f4bd2b775e137c0f8f9725369bab27f69be736fb",
+  "defaults": {
+    "reasoning_effort": "low",
+    "temperature": 0.2,
+    "top_k": 40,
+    "top_p": 0.9,
+    "min_p": 0.05,
+    "repetition_penalty": 1.1,
+    "seed": 42,
+    "max_tokens": 4096
+  },
+  "scope": "Eight synthetic comprehension/conversation cases passed; client overrides remain possible; not comprehensive quality certification"
+}

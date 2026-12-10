@@ -1,0 +1,65 @@
+{
+  "version": "280",
+  "authentication_passed": true,
+  "steps": [
+    {
+      "requested": "embedding-test-a",
+      "seconds": 1.288871503998962,
+      "running": {
+        "running": [
+          {
+            "model": "embedding-test-a",
+            "state": "ready",
+            "cmd": "/home/jan/frankenstein/scripts/run-embeddings.sh",
+            "proxy": "http://127.0.0.1:10123",
+            "ttl": 120,
+            "name": "",
+            "description": ""
+          }
+        ]
+      }
+    },
+    {
+      "requested": "embedding-test-b",
+      "seconds": 1.4039447569994081,
+      "running": {
+        "running": [
+          {
+            "model": "embedding-test-b",
+            "state": "ready",
+            "cmd": "/home/jan/frankenstein/scripts/run-embeddings.sh",
+            "proxy": "http://127.0.0.1:10124",
+            "ttl": 120,
+            "name": "",
+            "description": ""
+          }
+        ]
+      }
+    },
+    {
+      "requested": "embedding-test-a",
+      "seconds": 1.3940973120006674,
+      "running": {
+        "running": [
+          {
+            "model": "embedding-test-a",
+            "state": "ready",
+            "cmd": "/home/jan/frankenstein/scripts/run-embeddings.sh",
+            "proxy": "http://127.0.0.1:10123",
+            "ttl": 120,
+            "name": "",
+            "description": ""
+          }
+        ]
+      }
+    }
+  ],
+  "passed": true,
+  "overlapping_requests_passed": true,
+  "oversize_input_rejection_verified": {
+    "tokens": 2102,
+    "configured_embedding_batch": 2048
+  },
+  "unloaded_process_rss_bytes": 791789568,
+  "unloaded_processes_exited": true
+}
