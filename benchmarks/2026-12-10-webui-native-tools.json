@@ -1,0 +1,102 @@
+{
+  "interface": "Open WebUI 0.14.0 native chat and Socket.IO",
+  "reports": [
+    {
+      "model": "qwen4",
+      "cases": [
+        {
+          "case": "time",
+          "expected_tool": "get_current_timestamp",
+          "discovered_calls": [
+            "get_current_timestamp"
+          ],
+          "executed_tools": [
+            "get_current_timestamp"
+          ],
+          "errors": [],
+          "seconds": 90.37971765598923,
+          "tool_result_verified": true,
+          "passed": true
+        },
+        {
+          "case": "fetch",
+          "expected_tool": "fetch_url",
+          "discovered_calls": [
+            "fetch_url"
+          ],
+          "executed_tools": [
+            "fetch_url"
+          ],
+          "errors": [],
+          "seconds": 6.39062786399154,
+          "tool_result_verified": true,
+          "passed": true
+        },
+        {
+          "case": "search",
+          "expected_tool": "search_web",
+          "discovered_calls": [
+            "search_web"
+          ],
+          "executed_tools": [
+            "search_web"
+          ],
+          "errors": [],
+          "seconds": 5.503039095987333,
+          "tool_result_verified": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "model": "inkling",
+      "cases": [
+        {
+          "case": "time",
+          "expected_tool": "get_current_timestamp",
+          "discovered_calls": [
+            "get_current_timestamp"
+          ],
+          "executed_tools": [
+            "get_current_timestamp"
+          ],
+          "errors": [],
+          "seconds": 105.99818636600685,
+          "tool_result_verified": true,
+          "passed": true
+        },
+        {
+          "case": "fetch",
+          "expected_tool": "fetch_url",
+          "discovered_calls": [
+            "fetch_url"
+          ],
+          "executed_tools": [
+            "fetch_url"
+          ],
+          "errors": [],
+          "seconds": 17.211937444008072,
+          "tool_result_verified": true,
+          "passed": true
+        },
+        {
+          "case": "search",
+          "expected_tool": "search_web",
+          "discovered_calls": [
+            "search_web"
+          ],
+          "executed_tools": [
+            "search_web"
+          ],
+          "errors": [],
+          "seconds": 24.428605552006047,
+          "tool_result_verified": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "scope": "Actual tool output verified; timings include model cold/prompt warmup and are not steady-state benchmarks"
+}
