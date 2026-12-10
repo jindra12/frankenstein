@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "query": "SearXNG official GitHub repository",
+  "result_count": 27,
+  "seconds": 0.5829963299984229,
+  "top_urls": [
+    "https://github.com/searxng/searxng",
+    "https://github.com/orgs/searxng/repositories",
+    "https://github.com/searxng",
+    "https://github.com/-/searxng/packages/container/package/searxng",
+    "https://searxng.org/"
+  ],
+  "unresponsive_engines": [],
+  "scope": "Actual search API; WebUI tool discovery/execution must also be verified"
+}

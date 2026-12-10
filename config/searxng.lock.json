@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/searxng/searxng@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581",
+  "amd64_manifest": "sha256:a7060bfb0846b7105a21b1fb4ad0bf33751a3c11ede88a3764e207adebe1c079",
+  "source": "https://github.com/searxng/searxng",
+  "source_commit": "41017942909eb759cf3f0ed820d7b8001582ef0a",
+  "version": "2026.12.6-410179429",
+  "user": null,
+  "entrypoint": [
+    "/usr/local/searxng/entrypoint.sh"
+  ],
+  "command": null
+}
