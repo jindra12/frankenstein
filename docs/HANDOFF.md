@@ -96,7 +96,7 @@ alone is not proof of correct end-to-end behavior.
 MiroThinker Heretic Q5_K_M, Hy-MT2 Heretic Q5_K_M and voidsip Gemma4 QAT Q4_0
 were downloaded and checksum-verified into `.oracle/specialists/`, outside live
 Magnitude folders. **They are not runtime-validated or registered.** Other
-specialists (Ling, PaddleOCR, Molmo3, Unlimited-SVG, TRELLIS.2) were researched
+specialists (PaddleOCR, Molmo3, Unlimited-SVG, TRELLIS.2) were researched
 but not installed. Their metadata is under `.oracle/research/specialists/`.
 
 Remaining broad scope includes specialist runtimes, generated multimedia

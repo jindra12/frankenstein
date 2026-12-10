@@ -78,7 +78,6 @@ Install through their appropriate compatible runtimes:
 - MiroThinker 1.7 Mini Heretic, mradermacher i1-GGUF Q5_K_M — deep research.
 - Hy-MT2-30B-A3B Uncensored Heretic Q5_K_M — translation.
 - voidsip Gemma-4-26B-A4B abliterated QAT Q4_0.
-- mrfakename Ling-3.2-Air Abliterated Q4_K_XL with adapter.
 - PaddleOCR-VL — document extraction and OCR.
 - Molmo 3 4B Q8 with BF16 spatial heads — geometry, depth, segmentation and tracking.
 - Unlimited-SVG Q8_0 with BF16 encoder — editable SVG.
