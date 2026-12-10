@@ -16,8 +16,9 @@ From the Oracle repository, start the official terminal interface with:
 This works on the Oracle host. Local client OpenCode setup is a separate workflow
 in [ACCESS.md](ACCESS.md). Hermes's native API is loopback-only at port 10120,
 with a generated private key in `.oracle/secrets/hermes-api-key`. No key is
-committed or printed. WebUI integration and boot enablement must be separately
-verified before being described as available.
+committed or printed. The dedicated `oracle-hermes.service` is enabled at boot and passed a real API
+inference request after installation. WebUI integration remains separate; a
+physical cold power-cycle has not been performed.
 
 The configured provider uses the existing local model router, with no configured
 cloud inference fallback. The default model is Inkling. Supported native file

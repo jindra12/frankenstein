@@ -122,3 +122,8 @@ Use native `opencode auth login` once, then plain `opencode`, as described in AC
 isolated local-client test proved native file reads occur in the local working
 directory, with only model requests sent to Oracle. The private configuration
 and installer downloads were verified. A separate fresh-device package installation remains pending.
+
+Hermes now has its own enabled `oracle-hermes.service`, running as the owner in
+the protected AI slice with automatic restart. Its native health check and an
+actual model response passed after unit installation. This adds service-level
+readiness evidence; it does not replace the pending physical cold-boot test.

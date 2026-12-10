@@ -11,7 +11,7 @@ else
     target_user=$SUDO_USER
 fi
 phase=${1:-all}
-[[ $phase == all || $phase == gateway || $phase == private-network || $phase == opencode ]] || exit 2
+[[ $phase == all || $phase == gateway || $phase == private-network || $phase == opencode || $phase == hermes ]] || exit 2
 python3 - "$ROOT" "$target_user" "$phase" "$check_only" <<'PY'
 import os,pathlib,pwd,subprocess,sys,tempfile
 root=pathlib.Path(sys.argv[1]);user=sys.argv[2];phase=sys.argv[3];check_only=sys.argv[4]=='1'
@@ -21,8 +21,9 @@ home=pathlib.Path(account.pw_dir)
 uid=account.pw_uid
 services={'gateway':(root/'scripts/run-llama-swap.sh',10110),
           'private-network':(root/'scripts/run-private-network.sh',1055),
-          'opencode':(root/'scripts/run-opencode.sh',4096)}
-selected=list(services) if phase=='all' else [phase]
+          'opencode':(root/'scripts/run-opencode.sh',4096),
+          'hermes':(root/'scripts/run-hermes-gateway.sh',10120)}
+selected=[name for name in services if name!='hermes' or (root/'.oracle/runtimes/hermes-1.0.0/bin/hermes').exists()] if phase=='all' else [phase]
 for name in selected:
     unit=f'oracle-{name}.service'
     active=subprocess.run(['systemctl','is-active','--quiet',unit]).returncode==0

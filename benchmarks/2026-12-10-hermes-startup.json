@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "unit": "oracle-hermes.service",
+  "boot_enabled": true,
+  "native_api_inference_after_unit_install": true,
+  "seconds": 194.08450118299515
+}
