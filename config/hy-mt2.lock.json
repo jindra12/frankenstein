@@ -1,0 +1,22 @@
+{
+  "id": "hy-mt2-heretic-q5",
+  "storage_class": "specialists",
+  "source": {
+    "repository": "mradermacher/Hy-MT2-30B-A3B-uncensored-heretic-i1-GGUF",
+    "revision": "862b7d66847b339c0594b8de39d38b035ee75f25"
+  },
+  "license": "apache-2.0",
+  "selection_note": "Translation-specific Heretic model; importance-matrix Q5_K_M.",
+  "artifacts": [
+    {
+      "repository": "mradermacher/Hy-MT2-30B-A3B-uncensored-heretic-i1-GGUF",
+      "revision": "862b7d66847b339c0594b8de39d38b035ee75f25",
+      "filename": "Hy-MT2-30B-A3B-uncensored-heretic.i1-Q5_K_M.gguf",
+      "bytes": 21374042880,
+      "sha256": "981ca55c1c31f53ef49bff926463de81f78fabc9ff81683484bd41ca0f7aa611",
+      "role": "weights"
+    }
+  ],
+  "inference_validated": false,
+  "activation": "Download only; never register or load into a live GPU runtime during acquisition."
+}

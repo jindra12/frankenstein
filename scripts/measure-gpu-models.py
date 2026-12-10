@@ -16,7 +16,7 @@ candidates={p.resolve() for p in Path('/sys/class/drm').glob('card[0-9]*/device'
 assert args.gpu_sysfs or len(candidates)==1,'Specify --gpu-sysfs when there is not exactly one AMD GPU'
 gpu=args.gpu_sysfs or candidates.pop()
 cli=str(Path.home()/'.magnitude/bin/magnitude')
-models={'inkling':'local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c','qwen4':'local:qwen4-35b-a3b-gsq-rco-iq3_xxs:54d7665bd856'}
+models={name:json.loads((root/'.oracle/registry'/f'{name}-runtime.json').read_text())['runtime_model_id'] for name in ('inkling','qwen4')}
 def environment(name):
     if args.isolated_inkling and name=='inkling':
         return {**os.environ,'MAGNITUDE_DEV_DATA_DIR':str(root/'.oracle/magnitude-isolation/inkling'),'MAGNITUDE_DEV_PORT':'10106'}

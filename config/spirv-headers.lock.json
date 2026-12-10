@@ -1,0 +1,11 @@
+{
+  "package": "spirv-headers",
+  "version": "1.6.1+1.4.341.0-1",
+  "architecture": "all",
+  "source": "Ubuntu 26.04 signed APT package metadata",
+  "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/spirv-headers/spirv-headers_1.6.1+1.4.341.0-1_all.deb",
+  "filename": "spirv-headers_1.6.1+1.4.341.0-1_all.deb",
+  "bytes": 178366,
+  "sha256": "80b93d4d792fe9195b38db8992370ea025302edc8d220e763a50e294c0d49f73",
+  "installation": "Build-only extraction into the private runtime prefix; no maintainer scripts or system package changes"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "gemma4-voidsip-qat-q4",
+  "storage_class": "specialists",
+  "source": {
+    "repository": "voidsip/gemma-4-26B-A4B-it-abliterated-Q4_0-GGUF",
+    "revision": "e4257bd640f20029609c509448ee740b154e39f6"
+  },
+  "license": "gemma",
+  "selection_note": "Requested voidsip release derived from Google QAT and Huihui abliteration; retain native Q4_0 format.",
+  "artifacts": [
+    {
+      "repository": "voidsip/gemma-4-26B-A4B-it-abliterated-Q4_0-GGUF",
+      "revision": "e4257bd640f20029609c509448ee740b154e39f6",
+      "filename": "Huihui-gemma-4-26B-A4B-abliterated-Q4_0.gguf",
+      "bytes": 14439361568,
+      "sha256": "5033bb7fd7f947771d760fb074d97d741b340e2494af5772aaae5f231826547c",
+      "role": "weights"
+    }
+  ],
+  "inference_validated": false,
+  "activation": "Download only; never register or load into a live GPU runtime during acquisition."
+}

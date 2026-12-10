@@ -1,0 +1,22 @@
+{
+  "id": "mirothinker-heretic-q5",
+  "storage_class": "specialists",
+  "source": {
+    "repository": "mradermacher/MiroThinker-1.7-mini-heretic-i1-GGUF",
+    "revision": "7e869cc6f4edf18c6f2826c28aa094e3935ed9a2"
+  },
+  "license": "apache-2.0",
+  "selection_note": "Research model; original requested importance-matrix Q5_K_M; no verified ShortThink derivative found.",
+  "artifacts": [
+    {
+      "repository": "mradermacher/MiroThinker-1.7-mini-heretic-i1-GGUF",
+      "revision": "7e869cc6f4edf18c6f2826c28aa094e3935ed9a2",
+      "filename": "MiroThinker-1.7-mini-heretic.i1-Q5_K_M.gguf",
+      "bytes": 21725582752,
+      "sha256": "62a85876e45e8753342cd915d094db5edcee5b9edc56041e8dfe01316e416524",
+      "role": "weights"
+    }
+  ],
+  "inference_validated": false,
+  "activation": "Download only; never register or load into a live GPU runtime during acquisition."
+}

@@ -27,7 +27,11 @@ def main():
     manifest = json.loads(manifest_path.read_text())
     if not re.fullmatch(r'[a-z0-9-]+', manifest['id']):
         raise ValueError('invalid model identifier')
-    directory = STATE / 'models' / manifest['id']
+    # Specialist acquisition must not trigger the live runtimes' folder watchers.
+    storage_class = manifest.get('storage_class', 'models')
+    if storage_class not in ('models', 'specialists'):
+        raise ValueError('unsupported artifact storage class')
+    directory = STATE / storage_class / manifest['id']
     directory.mkdir(parents=True, exist_ok=True)
     total = sum(item['bytes'] for item in manifest['artifacts'])
     if not admission(inventory(directory), disk_bytes=total)['allowed']:
@@ -64,7 +68,9 @@ def main():
     atomic_json(STATE / 'registry' / (manifest['id'] + '.json'), {
         'id': manifest['id'], 'status': 'artifacts-verified',
         'manifest_sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
-        'inference_validated': False, 'directory': str(directory)})
+        'inference_validated': False, 'directory': str(directory),
+        'storage_class': storage_class,
+        'runtime_registered': False if storage_class == 'specialists' else None})
 
 
 if __name__ == '__main__':
