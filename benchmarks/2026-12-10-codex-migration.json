@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "histories": 5,
+  "visible_message_instances_including_inherited_parent": 211,
+  "missing_visible_messages": 0,
+  "converter": "session-migrate-0.13.0",
+  "importer": "OpenCode-2.5.1 session import",
+  "synthetic_continuation_verified": "maple-73",
+  "originals_preserved": true,
+  "private_index": ".oracle/migrations/session-migrate/INDEX.md",
+  "scope": "Snapshot migration; no ongoing sync or provider-internal state transfer"
+}

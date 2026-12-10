@@ -1,0 +1,15 @@
+{
+  "name": "session-migrate",
+  "version": "0.13.0",
+  "source": "https://github.com/xhluca/session-migrate",
+  "license": "MIT",
+  "python_requires": ">=3.11",
+  "wheel": {
+    "url": "https://files.pythonhosted.org/packages/95/e6/b73058163b0b923aa8d2a0aa3d60027bf02be7da58c7ea735fdd220fcb9a/session_migrate-0.13.0-py3-none-any.whl",
+    "filename": "session_migrate-0.13.0-py3-none-any.whl",
+    "sha256": "b3d6ec7cd16522dc6d8314e76bd0ab990cf3ab4442eb98e6bcffe9d9628b1f44",
+    "bytes": 238598
+  },
+  "dependencies": [],
+  "integration": "convert-only OpenCode 2.0.22 flat transfer schema, followed by official OpenCode 2.5.1 session import and export validation"
+}
