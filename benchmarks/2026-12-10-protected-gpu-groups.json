@@ -1,0 +1,53 @@
+{
+  "policy": "Official llama-swap v280 persistent GPU groups; CPU/NPU bonus group swaps internally",
+  "gpu_ready_instance_ids_during_npu_test": {
+    "inkling": [
+      "instance-58ccacd372bf240c962eae3d064590b7-1"
+    ],
+    "qwen4": [
+      "instance-b4863e181afb9ea252c4a01e42ff7aaf-1"
+    ]
+  },
+  "no_gpu_instance_change_during_test": true,
+  "gpt_oss": {
+    "http_status": 200,
+    "seconds": 20.601692152995383,
+    "answer": "Hello.",
+    "usage": {
+      "prompt_tokens": 74,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 30,
+      "total_tokens": 104,
+      "kv_token_occupancy_rate_percentage": 0.3143310546875,
+      "load_duration": 1.7949e-05,
+      "prefill_duration_ttft": 2.640135168,
+      "decoding_duration": 1.580623,
+      "prefill_speed_tps": 28.028867952263873,
+      "decoding_speed_tps": 18.97985794208992,
+      "flm_prefix_cache": {
+        "lookup": "miss",
+        "prompt_tokens": 74,
+        "miss_reason": "no snapshots saved yet",
+        "saved": [
+          {
+            "slot": 1,
+            "slot_type": "end",
+            "tokens": 74,
+            "kv_from": 0,
+            "bytes": 4964352
+          }
+        ],
+        "dropped": 0,
+        "slots_used": 1,
+        "slots_max": 8,
+        "bytes_used": 4964352,
+        "bytes_budget": 4294967296
+      }
+    }
+  },
+  "private_https_qwen_http_status": 200,
+  "scope": "Live NPU inference and unchanged ready GPU instance IDs after controlled idle migration; not all four council models simultaneously resident, and not full filled GPU contexts",
+  "passed": true
+}

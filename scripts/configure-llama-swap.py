@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Generate configuration for upstream llama-swap; no proxy or scheduler code."""
 import json
+import argparse
 import os
 from pathlib import Path
 import shlex
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser()
+parser.add_argument('--output', type=Path, default=ROOT/'.oracle/llama-swap.json')
+args=parser.parse_args()
 os.umask(0o077)
 subprocess.run(['python3',str(ROOT/'scripts/configure-magnitude-profiles.py')],check=True)
 mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:'))
@@ -72,17 +76,26 @@ if status.exists():
     if host:origins.append('https://'+host)
 # Owner-selected authentication: loopback listener behind private Tailscale
 # Serve. Tailscale device/SSO access is the boundary; no second client secret.
+groups={
+    'gpu-inkling':{'persistent':True,'swap':False,'exclusive':False,'members':['inkling']},
+    'gpu-primary':{'persistent':True,'swap':True,'exclusive':False,'members':[n for n in ('qwen4','flash-next') if n in models]},
+    'bonus':{'persistent':False,'swap':True,'exclusive':False,'members':[n for n in models if n not in ('inkling','qwen4','flash-next','oracle-embedding')]},
+    'support':{'persistent':True,'swap':False,'exclusive':False,'members':['oracle-embedding']},
+}
 configuration={'apiKeys':[],'healthCheckTimeout':180,
     'hooks':{'on_startup':{'preload':['inkling','qwen4']}},
     'logToStdout':'proxy','captureBuffer':0,'maxRequestBodyMB':32,
     'store':{'path':str(ROOT/'.oracle/state/llama-swap.sqlite'),'persistCaptures':False},
     'security':{'cors':{'allowedOrigins':origins}},
-    'routing':{'router':{'use':'capacity','settings':{'capacity':{'pools':{'ram_gib':ram_gib,'gpu_slots':2,'magnitude_primary_slots':1,'npu_slots':1}}}}},'models':models}
+    # Native persistent groups prevent bonus work from evicting either GPU
+    # owner. Existing real-RAM launcher guards enforce the operational reserve;
+    # evict_cost in the former capacity router was only a preference, not a pin.
+    'routing':{'router':{'use':'group','settings':{'groups':groups}}},'models':models}
 (ROOT/'.oracle/state').mkdir(parents=True,exist_ok=True)
-target=ROOT/'.oracle/llama-swap.json'
+target=args.output
 content=json.dumps(configuration,indent=2)+'\n'
 if not target.exists() or target.read_text()!=content:
     temporary=target.with_suffix('.json.tmp')
     temporary.write_text(content)
     temporary.replace(target)
-print(json.dumps({'ram_pool_gib':ram_gib,'operational_headroom_bytes':20_000_000_000,'interface_os_reserve_bytes':4_000_000_000,'models':list(models)},indent=2))
+print(json.dumps({'routing_mode':'protected-native-groups','ram_capacity_estimate_gib':ram_gib,'operational_headroom_bytes':20_000_000_000,'interface_os_reserve_bytes':4_000_000_000,'bonus_models_run_one_at_a_time':True,'models':list(models)},indent=2))
