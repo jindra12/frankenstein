@@ -3,6 +3,7 @@
 Turnkey installation in progress. **The requested AI platform is not installed.**
 Measured results and blockers: [validation](docs/VALIDATION.md).
 Current state and local terminal instructions: [handoff](docs/HANDOFF.md).
+Stock Magnitude updates: [upgrade instructions](docs/MAGNITUDE-UPGRADES.md).
 
 Power-cycle requirement: every installed interface, API, model registry, cache,
 agent and supporting service must start unattended and recover automatically.

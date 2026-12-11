@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTER = 'http://127.0.0.1:10110'
-MAGNITUDE = ROOT / '.oracle/runtimes/magnitude-inference/0.3.25-oracle-launch1024/bin/magnitude-inference'
 
 
 def get(path):

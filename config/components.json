@@ -4,7 +4,7 @@
   "implemented": {
     "preflight": "Host inventory only; hardware functionality requires runtime tests",
     "resources": "Admission calculator only; not a process scheduler",
-    "magnitude": "0.3.25 + preserved planner patch + composed-work row-budget fix; 513-row scheduler regression fails before/passes after; live concurrent boundary checks and native MTP passed. benchmarks/2026-12-11-magnitude-row-budget.json",
+    "magnitude": "Stock upstream 0.3.26; local patches removed. Qwen chat/tools/vision/MTP passed. Single Inkling reply and shared Qwen/Inkling residency passed without mutual unload. Literal vision-marker text still returns 400; full Inkling suite and concurrent row-boundary tests not completed. docs/MAGNITUDE-UPGRADES.md",
     "system": "Host-tested root expansion, 64GiB extra swap, swappiness 1, pinned base dependencies",
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",

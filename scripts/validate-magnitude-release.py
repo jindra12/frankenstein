@@ -3,6 +3,7 @@
 import datetime
 import base64
 import json
+import os
 from pathlib import Path
 import time
 import urllib.request
@@ -10,9 +11,10 @@ import struct
 import zlib
 
 root = Path(__file__).resolve().parents[1]
-report = {'date': str(datetime.date.today()), 'runtime': 'Magnitude 0.3.25 + owner launch-row patch',
-          'passed': False, 'models': {}, 'scope': 'Short routed inference and tool round-trip; not full-context residency proof'}
-output = root / f'benchmarks/{datetime.date.today()}-magnitude-0.3.25.json'
+version = json.loads((root / 'config/magnitude.lock.json').read_text())['version']
+report = {'date': str(datetime.date.today()), 'runtime': f'Magnitude {version} stock upstream',
+          'passed': False, 'known_failures': [], 'models': {}, 'scope': 'Short routed inference and tool round-trip; not full-context residency proof'}
+output = root / f'benchmarks/{datetime.date.today()}-magnitude-{version}.json'
 
 def request(model, messages, tools=None):
     body = dict(model=model, messages=messages, temperature=0, max_tokens=192, reasoning_effort='none')
@@ -21,7 +23,7 @@ def request(model, messages, tools=None):
     req = urllib.request.Request('http://127.0.0.1:10110/v1/chat/completions',
                                  data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     start = time.monotonic()
-    with urllib.request.urlopen(req, timeout=90) as response:
+    with urllib.request.urlopen(req, timeout=int(os.environ.get("ORACLE_VALIDATION_TIMEOUT", "90"))) as response:
         data = json.load(response)
     return {'seconds': time.monotonic() - start, 'response': data}
 
@@ -31,6 +33,13 @@ try:
         tests = report['models'][model] = {}
         tests['chat'] = request(model, [{'role': 'user', 'content': 'Return only the integer result of 17 * 23.'}])
         assert '391' in (tests['chat']['response']['choices'][0]['message'].get('content') or ''), tests['chat']
+        try:
+            tests['literal_media_tokens'] = request(model, [{'role': 'user', 'content': 'Explain this literal text briefly: <|vision_start|><|image_pad|><|vision_end|>.'}])
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode()
+            tests['literal_media_tokens'] = {'http_status': error.code, 'error': detail}
+            report['known_failures'].append({'model': model, 'test': 'literal_media_tokens', 'http_status': error.code, 'error': detail})
+            print(f'{model}: literal media-token regression failed ({error.code}); continuing other checks.', flush=True)
         tools = [{'type': 'function', 'function': {'name': 'add', 'description': 'Add two integers.',
                  'parameters': {'type': 'object', 'properties': {'a': {'type': 'integer'}, 'b': {'type': 'integer'}},
                                 'required': ['a', 'b'], 'additionalProperties': False}}}]
@@ -59,9 +68,15 @@ try:
         assert tests['draft_tokens_accepted'] > 0, 'No accepted speculative tokens recorded for ' + model
         output.write_text(json.dumps(report, indent=2) + '\n')
         print(f'{model}: chat, tool round-trip, vision and speculative decoding passed.', flush=True)
-    report['passed'] = True
+    report['functional_passed'] = True
+    report['passed'] = not report['known_failures']
+    if report['known_failures']:
+        print('WARNING: ordinary inference checks passed, but literal media-token input still fails; see report.', flush=True)
 except Exception as error:
     report['error'] = str(error)
     raise
 finally:
     output.write_text(json.dumps(report, indent=2) + '\n')
+
+if report.get("functional_passed") and not report["passed"]:
+    raise SystemExit(1)

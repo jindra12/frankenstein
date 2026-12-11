@@ -1,0 +1,60 @@
+{
+  "version": "0.3.26",
+  "stock_engine": true,
+  "passed": true,
+  "scope": "One Inkling prompt followed by one Qwen prompt; both native instances remain ready. Not populated 64K/512K context residency proof.",
+  "models": {
+    "qwen4": {
+      "instance": "instance-7f9fa6746af8fcfc5a925dd2ccb3e19b-1",
+      "last_ready_at": "2026-12-11T16:53:01.352923Z",
+      "reply": "OK",
+      "timings_exclude_cold_loading": {
+        "cache_n": 0,
+        "prompt_n": 27,
+        "prompt_ms": 115.893783,
+        "time_to_first_token_ms": 119.471183,
+        "prompt_per_token_ms": 4.292362333333333,
+        "prompt_per_second": 232.97194466419307,
+        "predicted_n": 2,
+        "predicted_ms": 23.3865,
+        "predicted_per_token_ms": 23.3865,
+        "predicted_per_second": 42.759711799542465,
+        "sampler_ms": 0.0,
+        "parser_ms": 0.092836
+      },
+      "native_build": "0.1.0+src.c5c0eb08d1660be97cd7f224"
+    },
+    "inkling": {
+      "instance": "instance-529c964a25d6f6f4f905f3c695395afa-3",
+      "last_ready_at": "2026-12-11T16:52:51.906873Z",
+      "reply": "OK",
+      "timings_exclude_cold_loading": {
+        "cache_n": 0,
+        "prompt_n": 19,
+        "prompt_ms": 175.164312,
+        "time_to_first_token_ms": 195.44196499999998,
+        "prompt_per_token_ms": 9.219174315789473,
+        "prompt_per_second": 108.4695836900841,
+        "predicted_n": 3,
+        "predicted_ms": 75.972813,
+        "predicted_per_token_ms": 37.9864065,
+        "predicted_per_second": 26.325206623585203,
+        "sampler_ms": 0.0,
+        "parser_ms": 0.106126,
+        "draft_n": 1,
+        "draft_n_accepted": 1
+      },
+      "native_build": "0.1.0+src.c5c0eb08d1660be97cd7f224"
+    }
+  },
+  "memory": {
+    "MemTotal": 65963503616,
+    "MemAvailable": 49722265600
+  },
+  "gpu_memory": {
+    "mem_info_vram_used": 52164788224,
+    "mem_info_gtt_used": 5121318912,
+    "mem_info_vram_total": 68719476736,
+    "mem_info_gtt_total": 32981749760
+  }
+}

@@ -8,7 +8,8 @@ import time
 import urllib.request
 
 root = Path(__file__).resolve().parents[1]
-output = root / 'benchmarks' / f'{datetime.date.today()}-magnitude-row-budget.json'
+version = json.loads((root / 'config/magnitude.lock.json').read_text())['version']
+output = root / 'benchmarks' / f'{datetime.date.today()}-magnitude-{version}-row-budget.json'
 report = {'passed': False, 'model': 'qwen4', 'cases': [],
           'scope': 'Synthetic prefill boundaries, concurrent requests and prefix reuse; not a full-context residency test'}
 

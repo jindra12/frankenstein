@@ -2,8 +2,7 @@
 # Upstream isolated-profile mode, not a separate inference implementation.
 set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-export MAGNITUDE_ICN_PATH="$ROOT/.oracle/runtimes/magnitude-inference/0.3.25-oracle-rowbudget1/installation.json"
-[[ -f $MAGNITUDE_ICN_PATH ]] || { echo 'Install magnitude-inference-patch first; refusing unpatched fallback.' >&2; exit 3; }
+unset MAGNITUDE_ICN_PATH # Always use the official matching release engine.
 python3 "$ROOT/oracle/control.py" guard --ram-bytes "${ORACLE_GPU_HOST_BUDGET_BYTES:-10737418240}"
 shopt -s nullglob
 nodes=(/dev/dri/renderD*)
