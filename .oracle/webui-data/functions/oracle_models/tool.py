@@ -30,12 +30,19 @@ import asyncio
 
 class Tools:
     async def list_models(self) -> str:
-        """List every model with its role."""
+        """List every model with what it is, does and where it runs."""
         resp = await asyncio.to_thread(urllib.request.urlopen, "http://127.0.0.1:10110/v1/models", timeout=30)
         names = ", ".join(m["id"] for m in json.load(resp)["data"])
-        return ("Models and roles: qwen4/inkling reasoning+chat; hy-mt2 translation; "
-                "mirothinker deep research; generate_image FLUX3 images; run_specialist music/video/tts; "
-                "unlimited-svg SVG; molmo3 geometry; paddleocr OCR; minicpm5/nanbeige/gemma4 general CPU. " + names)
+        return (
+            "qwen4: 35B MoE coding/reasoning LLM on GPU — main chat assistant. "
+            "inkling: Mini-Unbound reasoning/vision LLM on GPU — reviews, image understanding. "
+            "flash-next: Qwen Flash Next heavyweight reasoning on GPU. "
+            "hy-mt2: 30B translation model on CPU. "
+            "mirothinker: deep-research reasoning model on CPU. "
+            "minicpm5/nanbeige/gemma4: smaller general LLMs on CPU. "
+            "paddleocr: document OCR/extract on CPU. molmo3: geometry, depth, grounding on CPU. "
+            "unlimited-svg: draws editable SVG images on CPU. "
+            "FLUX3 (generate_image tool): text-to-image on GPU. Wan2.2 (video specialist), YuE2 (music), OmniVoice (TTS).\n" + names)
 
     async def chat_model(self, model: str, prompt: str) -> str:
         """Send a prompt to any registered model. Roles: qwen4/inkling reasoning; hy-mt2 translation; mirothinker deep research; minicpm5/nanbeige/gemma4 general CPU; unlimited-svg SVG drawing; molmo3 geometry; paddleocr OCR."""
