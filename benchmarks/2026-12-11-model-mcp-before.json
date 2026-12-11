@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "server": "oracle-models",
+  "transport": "stdio",
+  "checked_at": "2026-12-11T18:48:29.101794+00:00",
+  "steps": [],
+  "scope": "Actual MCP initialization, tool discovery and read-only resource/model-list calls. No inference, unload or training.",
+  "errors": [
+    "McpError: Invalid request parameters"
+  ]
+}

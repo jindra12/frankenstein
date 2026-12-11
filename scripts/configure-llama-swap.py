@@ -66,7 +66,7 @@ gemma_registry=ROOT/'.oracle/registry/gemma4-voidsip-qat-q4.json'
 if gemma_registry.exists() and json.loads(gemma_registry.read_text()).get('inference_validated'):
     add('gemma4','run-gemma4.sh',10123,'Huihui-gemma-4-26B-A4B-abliterated-Q4_0.gguf',15,262144)
 add('flux3','run-flux3-server.sh',10129,'FLUX-3-Image-Klein-Q8_0.gguf',8,2048,['text'],embedding=False)
-models['flux3']['capabilities']['out']=['image']
+models['flux3']['checkEndpoint']='/'
 add('paddleocr','run-paddleocr.sh',10124,'PaddleOCR-VL-1.8-GGUF.gguf',3,262144,['text','image'])
 add('molmo3','run-molmo3.sh',10125,'molmo3-4b-text-Q8_0.gguf',6,262144,['text','image'])
 add('unlimited-svg','run-unlimited-svg.sh',10126,'Unlimited-SVG-Q8_0.gguf',5,262144,['text','image'])

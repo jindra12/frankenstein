@@ -74,5 +74,6 @@ if __name__ == '__main__':
     from mcp.server.stdio import stdio_server
     async def main():
         async with stdio_server() as (r, w):
-            await tools().run(r, w, initialization_options={})
+            server = tools()
+            await server.run(r, w, initialization_options=server.create_initialization_options())
     asyncio.run(main())

@@ -33,3 +33,6 @@ a specific question or uncertainty blocks it. Never reboot without approval.
 
 Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
+
+When asked how to do something in an app/UI, look up the exact current steps
+(web search/docs) instead of giving vague directions.

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "server": "oracle-models",
+  "transport": "stdio",
+  "checked_at": "2026-12-11T18:48:55.041497+00:00",
+  "steps": [
+    "initialize",
+    "tools/list",
+    "tools/call:resources",
+    "tools/call:list_models"
+  ],
+  "scope": "Actual MCP initialization, tool discovery and read-only resource/model-list calls. No inference, unload or training.",
+  "tools": [
+    "inference",
+    "list_models",
+    "resources",
+    "songe",
+    "specialist"
+  ],
+  "resources": {
+    "mem_total_kb": "64417484",
+    "mem_available_kb": "51655972",
+    "disk_free_gb": 1199
+  },
+  "models": [
+    "flash-next",
+    "flux3",
+    "gemma4",
+    "hy-mt2",
+    "inkling",
+    "minicpm-v",
+    "minicpm5",
+    "mirothinker",
+    "molmo3",
+    "nanbeige",
+    "oracle-embedding",
+    "paddleocr",
+    "qwen4",
+    "unlimited-svg"
+  ]
+}

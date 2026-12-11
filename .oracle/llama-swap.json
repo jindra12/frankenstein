@@ -57,6 +57,7 @@
               "mirothinker",
               "hy-mt2",
               "gemma4",
+              "flux3",
               "paddleocr",
               "molmo3",
               "unlimited-svg"
@@ -389,6 +390,36 @@
         "context_length": 262144
       }
     },
+    "flux3": {
+      "name": "flux3",
+      "cmd": "/home/jan/frankenstein/scripts/run-flux3-server.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1"
+      ],
+      "proxy": "http://127.0.0.1:10129",
+      "checkEndpoint": "/",
+      "useModelName": "FLUX-3-Image-Klein-Q8_0.gguf",
+      "ttl": 900,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 8
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 2048,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 2048
+      }
+    },
     "paddleocr": {
       "name": "PaddleOCR-VL",
       "cmd": "/home/jan/frankenstein/scripts/run-paddleocr.sh",
@@ -480,6 +511,11 @@
       "metadata": {
         "processor": "cpu",
         "context_length": 262144
+      },
+      "filters": {
+        "setParams": {
+          "temperature": 0.3
+        }
       }
     },
     "flash-next": {
