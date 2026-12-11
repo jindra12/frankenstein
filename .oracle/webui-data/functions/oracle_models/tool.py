@@ -51,6 +51,13 @@ class Tools:
             "-p", prompt, "-o", path], capture_output=True, text=True, timeout=1200)
         return path
 
+    async def songe(self, command: str) -> str:
+        """Songe learning: sleep (train now), status or undo."""
+        import subprocess, os
+        env = dict(os.environ, HOME="/home/jan", PATH="/home/jan/.local/bin:/usr/bin:/bin")
+        r = await asyncio.to_thread(subprocess.run, ["/home/jan/.local/bin/songe", command], capture_output=True, text=True, timeout=60, env=env)
+        return r.stdout or r.stderr
+
     async def run_specialist(self, task: str, text: str) -> str:
         """Run a specialist: translate, research, tts, music or video."""
         return await specialist(task, text)
