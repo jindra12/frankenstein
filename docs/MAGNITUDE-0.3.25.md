@@ -1,5 +1,49 @@
 # Magnitude 0.3.25 and the local inference patch
 
+## Correction: the remaining 513-row failure
+
+The original admission-ceiling patch below was preserved but did **not** fix
+the execution-time failure. A normal Vulkan load still prepares 512-row
+launches. In the scheduler, queued work already composed by an earlier round
+could bypass the remaining row budget: a one-row operation followed by a
+queued 512-row operation produced a 513-row launch.
+
+`config/patches/magnitude-composed-row-budget.patch` adds row accounting for
+that already-composed work. If the current launch has insufficient remaining
+room, the request and its generation state stay queued for the next launch.
+The physical row limit remains unchanged. A batch that leads a round can use
+the full budget, and intrinsically invalid oversized work is not deferred
+forever. The original planner patch remains byte-for-byte unchanged.
+
+The real scheduler regression `queued_prefill_cannot_make_a_513_row_launch`
+failed before the fix with 513 actual rows. It passes after the fix for both
+one-row and full-batch leaders, verifies that deferred work progresses, and
+checks the real launch-class constructor against the unchanged 512-row limit.
+The installer runs this test alongside the original planner tests.
+
+The corrected installation is
+`.oracle/runtimes/magnitude-inference/0.3.25-oracle-rowbudget1/` with native
+build `0.1.0+src.21d8e41600cf4da7b8b8ae0b`. Qwen was reloaded only after an
+idle request snapshot. Inkling's running service was retained. Both startup
+scripts select the corrected installation for future starts; no application,
+per-model, context, sampling or router settings changed during this fix.
+
+Run `python3 scripts/validate-magnitude-row-budget.py` for the live regression.
+The deployed Qwen passed eight paired HTTP requests at 511, 512, 513, 1023,
+1024 and 1025 input tokens, including a repeated 1024-token pair for prefix
+reuse, plus calibration and code generation. Native MTP accepted 136 draft
+tokens. The short code-generation sample measured 68.25 tokens/s; this is not
+a full-context throughput benchmark. Evidence:
+`benchmarks/2026-12-11-magnitude-row-budget.json`.
+
+The original long private migration conversation was not replayed. Full
+separate populated 64K/512K context retention remains a separate requirement.
+The previous `0.3.25-oracle-launch1024` installation remains available for
+rollback: restore that path in the primary runner and perform another idle,
+Qwen-only reload. No rollback changes to the models or contexts are needed.
+
+## Original deployment record
+
 The owner authorized upgrading Magnitude while preserving the local inference
 patch. The official CLI release is pinned in `config/magnitude.lock.json`:
 source commit `d732395002ec400fcaace34d5ada23d726f6d81a`, CLI archive SHA256

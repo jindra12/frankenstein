@@ -11,8 +11,14 @@
     "path": "config/patches/magnitude-vulkan-launch-1024.patch",
     "sha256": "ba1843cb46fad0eb78af15adaf16b2aa55ac19e13b02b2005c8b10d24de2f773",
     "rust_toolchain": "1.91.1",
-    "installation": "0.3.25-oracle-launch1024",
-    "upstream_override": "MAGNITUDE_ICN_PATH"
+    "installation": "0.3.25-oracle-rowbudget1",
+    "upstream_override": "MAGNITUDE_ICN_PATH",
+    "additional_patches": [
+      {
+        "path": "config/patches/magnitude-composed-row-budget.patch",
+        "sha256": "87b48291263fd8c786ef00108c59ab7b8c0632e0ae875214e4c628308f73014b"
+      }
+    ]
   },
   "inference_assets": {
     "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.25/magnitude-icn-base-linux-x64-gnu.tar.gz",

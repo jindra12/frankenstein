@@ -4,7 +4,7 @@
   "implemented": {
     "preflight": "Host inventory only; hardware functionality requires runtime tests",
     "resources": "Admission calculator only; not a process scheduler",
-    "magnitude": "0.3.25 exact release plus preserved 1024-row launch patch; planner boundaries, both GPU models chat/tool/vision and actual speculative tokens passed; benchmarks/2026-12-11-magnitude-0.3.25.json",
+    "magnitude": "0.3.25 + preserved planner patch + composed-work row-budget fix; 513-row scheduler regression fails before/passes after; live concurrent boundary checks and native MTP passed. benchmarks/2026-12-11-magnitude-row-budget.json",
     "system": "Host-tested root expansion, 64GiB extra swap, swappiness 1, pinned base dependencies",
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
@@ -60,7 +60,7 @@
     "flash-next": "Full 256K prompt, measured SSD expert/ngram placement, MTP acceptance and prefetch benchmarks pending",
     "minicpm-v": "Full 256K prompt throughput and broader multimodal tasks pending",
     "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
-    "gpu-runtime": "Full long-session migration replay remains unvalidated; preserved 1024-row patch passes 512/513/1024/1025 planner boundary tests on 0.3.25.",
+    "gpu-runtime": "Reproduced composed-work 513-row overbooking fixed and deployed to Qwen; full original long-session migration replay remains unvalidated.",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
     "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps",
     "inkling": "Separate simultaneous 64K+512K occupancy and retention remain unproved; do not experiment with the restored Inkling configuration without a new owner instruction."
