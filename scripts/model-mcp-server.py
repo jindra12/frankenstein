@@ -26,6 +26,8 @@ def tools():
             Tool(name='resources', description='RAM, disk and GPU availability.', inputSchema={'type': 'object'}),
             Tool(name='inference', description='Run a chat completion through the router.',
                  inputSchema={'type': 'object', 'properties': {'model': {'type': 'string'}, 'prompt': {'type': 'string'}}, 'required': ['model', 'prompt']}),
+            Tool(name='specialist', description='Run translate, research, tts, music or video via chat-compatible scripts.',
+                 inputSchema={'type': 'object', 'properties': {'task': {'type': 'string'}, 'input': {'type': 'string'}}, 'required': ['task', 'input']}),
         ]
 
     @server.call_tool()
@@ -45,6 +47,11 @@ def tools():
                 headers={'Content-Type': 'application/json'})
             r = json.load(urllib.request.urlopen(req, timeout=300))
             return [TextContent(type='text', text=r['choices'][0]['message']['content'] or '')]
+        if name == 'specialist':
+            import subprocess
+            r = subprocess.run([str(ROOT/'scripts/specialist-chat.sh'), args['task'], args['input']],
+                               capture_output=True, text=True, timeout=2400)
+            return [TextContent(type='text', text=r.stdout or r.stderr)]
         raise ValueError(name)
 
     return server
