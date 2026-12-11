@@ -47,21 +47,6 @@ class Tools:
         """Send a prompt to any registered model. Roles: qwen4/inkling reasoning; hy-mt2 translation; mirothinker deep research; minicpm5/nanbeige/gemma4 general CPU; unlimited-svg SVG drawing; molmo3 geometry; paddleocr OCR."""
         return await chat(model, prompt)
 
-    async def generate_image(self, prompt: str) -> str:
-        """Generate an image with the FLUX3 image model (not inkling)."""
-        """Generate an image with FLUX3 and return its file path."""
-        import subprocess
-        out = "/app/backend/data/outputs/"
-        import os; os.makedirs(out, exist_ok=True)
-        path = out + "image.png"
-        await asyncio.to_thread(subprocess.run, [
-            "/host-oracle/runtimes/sdcpp/1f843098c1f25f432846aa7e4fc11011b53ff51c/sd-cli",
-            "-m", "/host-oracle/models/flux3-klein-q8/FLUX-3-Image-Klein-Q8_0.gguf",
-            "--llm", "/host-oracle/models/flux3-klein-q8/Qwen3-VL-4B-Instruct-Uncensored-AD-Q6_K.gguf",
-            "--vae", "/host-oracle/models/flux3-klein-q8/ae.safetensors",
-            "-p", prompt, "-o", path], capture_output=True, text=True, timeout=1200)
-        return path
-
     async def songe(self, command: str) -> str:
         """Songe learning: sleep (train now), status or undo."""
         import subprocess, os
