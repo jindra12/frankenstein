@@ -18,3 +18,9 @@ histories or model weights.
 
 Preserve 20GB operational RAM headroom, 20% SSD free space, existing SSH access
 and the T-Mobile router configuration. Do not reboot without owner approval.
+
+Agent self-preservation: never kill the agent's own serving path. When fixing
+Magnitude, deploy/replace binaries and restart only what is safe; do not kill
+`magnitude serve` or its worker outright in a way that severs the current
+session (prefer mv-swap plus graceful reload, or act at an idle boundary).
+Also avoid `pkill -f` patterns that match the invoking shell itself.
