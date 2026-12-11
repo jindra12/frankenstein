@@ -8,9 +8,9 @@
     {
       "repository": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
       "revision": "6b0dba38f61bee699689542ec2a9a82750f04341",
-      "filename": "Inkling-2-Mini-Unbound-v3.1-Q4_K_M.gguf",
-      "bytes": 17782517280,
-      "sha256": "8234fa1ac69423f6370e4d32684b103b56286bb9ade33cdfd73fea1475ff99df"
+      "filename": "Inkling-2-Mini-Unbound-v3.1-Q6_K.gguf",
+      "bytes": 23640831648,
+      "sha256": "e25af09570f06b70bfc9b4107ce5b4b520fd2cfdc575aa1755fd5ee5f8119404"
     },
     {
       "repository": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
