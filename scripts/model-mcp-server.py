@@ -28,6 +28,8 @@ def tools():
                  inputSchema={'type': 'object', 'properties': {'model': {'type': 'string'}, 'prompt': {'type': 'string'}}, 'required': ['model', 'prompt']}),
             Tool(name='specialist', description='Run translate, research, tts, music or video via chat-compatible scripts.',
                  inputSchema={'type': 'object', 'properties': {'task': {'type': 'string'}, 'input': {'type': 'string'}}, 'required': ['task', 'input']}),
+            Tool(name='songe', description='Trigger Songe learning: sleep (train now), status, undo.',
+                 inputSchema={'type': 'object', 'properties': {'command': {'type': 'string'}}, 'required': ['command']}),
         ]
 
     @server.call_tool()
@@ -51,6 +53,10 @@ def tools():
             import subprocess
             r = subprocess.run([str(ROOT/'scripts/specialist-chat.sh'), args['task'], args['input']],
                                capture_output=True, text=True, timeout=2400)
+            return [TextContent(type='text', text=r.stdout or r.stderr)]
+        if name == 'songe':
+            import subprocess
+            r = subprocess.run([str(Path.home()/'.local/bin/songe'), args['command']], capture_output=True, text=True, timeout=60)
             return [TextContent(type='text', text=r.stdout or r.stderr)]
         raise ValueError(name)
 
