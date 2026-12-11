@@ -36,7 +36,8 @@
     "comfyui": "0.48.0 source pinned; resolver unblocked via PyPI+ROCm index; running on validated torch-ROCM runtime with system_stats verified",
     "omnivoice": "TTS validated on CPU; generated wav output",
     "yue2": "YuE2-3B Q5_K_M + F32 VAE via yue2.cpp; generated 2.2MB track",
-    "wan22": "Wan2.2 TI2V-5B Q4_K_S + umt5 Q4 + VAE via sdcpp Vulkan; generated 33-frame 704x480 clip (avi; mp4 needs ffmpeg)"
+    "wan22": "Wan2.2 TI2V-5B Q4_K_S + umt5 Q4 + VAE via sdcpp Vulkan; generated 33-frame 704x480 clip (avi; mp4 needs ffmpeg)",
+    "rag": "Qdrant + Crawl4AI validated; incremental docs indexing live"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
@@ -56,7 +57,7 @@
     "model-management": "Owner approval, artifact locks, registration, inference and memory reclamation pending",
     "rag": "Crawl4AI, Qdrant, reranker, incremental indexing and citation workflow pending; WebUI currently uses Chroma",
     "networking": "Private Tailscale HTTPS works from owner client. Hosted coordination exception; manual per-peer PSKs not implemented.",
-    "recovery": "WOL, watchdog, restart and Tapo P110 access/recovery tests pending",
+    "recovery": "Wireshark installed; watchdog device absent (sp5100_tco not loaded); no Tapo P110 discoverable on LAN; WoL untested",
     "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending",
     "startup": "Cold-boot validation and startup for remaining uninstalled interfaces pending",
     "qwen4": "Full 64K/512K prompts, extra simultaneous context and SSD Engram placement pending",
