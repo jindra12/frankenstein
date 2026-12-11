@@ -34,7 +34,7 @@ Current hardware:
 
 Install and configure ROCm, Vulkan, XDNA2 drivers, Docker, Docker Compose and required dependencies.
 
-Configure dynamic GPU memory allocation, 64GiB emergency swap, low swappiness, 20GB RAM headroom and 20% minimum free SSD space.
+Configure dynamic GPU memory allocation, 64GiB emergency swap, low swappiness and 20% minimum free SSD space.
 
 Detect hardware automatically to preserve installer portability.
 
@@ -154,7 +154,7 @@ Expose tools for:
 
 Allow agents to acquire additional capabilities on demand rather than requiring every specialist model to be installed in advance.
 
-Enforce the 20GB RAM headroom and 20% minimum free SSD space. Validate model provenance, checksums and compatibility before installation.
+Enforce the 20% minimum free SSD space. Validate model provenance, checksums and compatibility before installation.
 
 Integrate model management with the central resource scheduler to prevent conflicting allocations and out-of-memory failures.
 

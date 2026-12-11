@@ -71,7 +71,7 @@ is missing. API version 2 and the Linux x86_64 target are checked on installatio
 Installer order is CLI, canonical CLI activation/configuration, patched
 inference installation, isolated profile preparation. Applying a new runtime
 requires an idle model-process restart; live KV caches do not survive that
-restart. No BIOS, driver, headroom, model checkpoint, context-size or drafter
+restart. No BIOS, driver, model checkpoint, context-size or drafter
 change is part of this deployment. The existing 64K client aliases and 512K
 native context settings are retained.
 
@@ -89,7 +89,7 @@ does not validate chat, tools, speculative decoding or full-context residency.
 The build requires Git, Cargo/rustup, Rust 1.91.1, the native build dependencies
 already installed on this host, and GNU strip. The module invokes
 `cargo +1.91.1` explicitly so the global default compiler cannot change the
-runtime build. It checks RAM and disk headroom before compiling.
+runtime build. It checks RAM and disk before compiling.
 
 The owner also requested exactly two Qwen-only request overrides:
 `min_p=0.01` and `presence_penalty=1.5`. These are supplied by the maintained

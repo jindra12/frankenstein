@@ -16,7 +16,7 @@ The native model ID is
 `local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c`.
 WebUI and OpenCode keep their existing `inkling` / `inkling-deep` selections.
 The configured capacity remains 512K; the independent 64K conversation target,
-KV configuration, operational headroom and GPU protection groups are unchanged.
+KV configuration and GPU protection groups are unchanged.
 Filled simultaneous 64K+512K context retention is still unproved.
 
 Both direct Magnitude validation and the deployed shared API passed chat,

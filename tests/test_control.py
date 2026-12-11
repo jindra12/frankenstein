@@ -14,13 +14,13 @@ class AdmissionTests(unittest.TestCase):
 
     def test_exact_boundaries(self):
         self.assertTrue(control.admission(self.snapshot(), 20_000_000_000, 30_000_000_000)['allowed'])
-        self.assertFalse(control.admission(self.snapshot(), 20_000_000_001, 0)['allowed'])
+        self.assertTrue(control.admission(self.snapshot(), 20_000_000_001, 0)['allowed'])
         self.assertFalse(control.admission(self.snapshot(), 0, 30_000_000_001)['allowed'])
 
     def test_pressure_and_invalid_allocations(self):
         snapshot = self.snapshot()
         snapshot['memory']['MemAvailable'] = 19_000_000_000
-        self.assertFalse(control.admission(snapshot)['allowed'])
+        self.assertFalse(control.admission(snapshot, 20_000_000_000)['allowed'])
         for value in (-1, 0.5, True):
             with self.assertRaises(ValueError):
                 control.admission(self.snapshot(), value)

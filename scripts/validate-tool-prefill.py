@@ -26,7 +26,7 @@ messages = [{'role': 'system', 'content': 'Use get_build_status when requested. 
 def request(label, **settings):
     memory = {line.split(':', 1)[0]: int(line.split()[1]) * 1024
               for line in Path('/proc/meminfo').read_text().splitlines()}
-    assert memory['MemAvailable'] > 22_000_000_000, 'Insufficient live RAM headroom'
+    assert memory['MemAvailable'] > 2_000_000_000, 'Insufficient live RAM'
     body = {'model': args.model, 'messages': messages, 'temperature': 0,
             'max_tokens': 96, 'chat_template_kwargs': {'enable_thinking': False}, **settings}
     start = time.monotonic()

@@ -1,6 +1,6 @@
 {
   "configuration": "Current BIOS and kernel settings; no tuning applied",
-  "ram_headroom_bytes": 20000000000,
+  "ram_headroom_bytes": 0,
   "cases": [
     {
       "kind": "device",

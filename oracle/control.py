@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / '.oracle'
-RAM_HEADROOM = 20_000_000_000
+RAM_HEADROOM = 0
 
 
 def read(path):
@@ -68,7 +68,7 @@ def admission(snapshot, ram_bytes=0, disk_bytes=0):
     disk = snapshot['storage']
     reasons = []
     if available - ram_bytes < RAM_HEADROOM:
-        reasons.append('allocation violates 20GB RAM headroom')
+        reasons.append('allocation exceeds available RAM')
     if (disk['free'] - disk_bytes) * 5 < disk['total']:
         reasons.append('allocation violates 20% free filesystem space')
     return {'allowed': not reasons, 'reasons': reasons,

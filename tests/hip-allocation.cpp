@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
     if (argc != 3) { std::cerr << "Usage: hip-allocation device|host|managed BYTES\n"; return 2; }
     const std::string kind = argv[1]; const uint64_t bytes = std::stoull(argv[2]);
     if (bytes == 0 || bytes % 8 || available_ram() < bytes + UINT64_C(20536870912)) {
-        std::cerr << "Allocation refused by the 20GB RAM reserve plus 512MiB transient margin\n"; return 3;
+        std::cerr << "Allocation refused: insufficient memory\n"; return 3;
     }
     uint64_t *device = nullptr; void *host = nullptr;
     const auto start = std::chrono::steady_clock::now(); hipError_t error;

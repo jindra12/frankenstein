@@ -90,4 +90,4 @@ boot options. Use `sudo ./scripts/unified-memory-setup.sh --rollback` for the in
 Reproduce the allocation baseline with `./scripts/validate-gpu-allocations.sh`
 from a login with render-device access. The script compiles the pinned ROCm HIP
 probe and records actual results. It does not change boot settings. Individual
-cases that cannot retain headroom are explicitly skipped rather than forced.
+cases that cannot allocate are explicitly skipped rather than forced.

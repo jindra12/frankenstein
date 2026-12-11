@@ -28,7 +28,7 @@ They include the corresponding planner's draft/auxiliary/runtime budget. Adding
 an independent 64K context here adds its context bytes only; that assumes the
 runtime shares model/drafter weights between sessions. Separate processes that
 duplicate GPU weights require more memory and can make the full combination
-unviable with the required headroom. Multiple live contexts and shared weights
+unviable under the memory budget. Multiple live contexts and shared weights
 must be verified in the actual runtime.
 
 Qwen's approximately 19.9GiB n-gram lookup table is on SSD in these estimates.
@@ -49,7 +49,7 @@ The owner applied `sudo ./scripts/memory-accounting-setup.sh`. The previous
 slice was backed up under `/var/lib/oracle/backups/memory-accounting/`.
 `memory.high`, `memory.max` and `memory.swap.max` now all read `max`.
 The reusable service installer uses the same accounting-only slice. Actual
-20GB RAM admission and 20% SSD checks remain; accounting does not impose a
+RAM admission (headroom rule retired) and 20% SSD checks remain; accounting does not impose a
 second artificial limit on device memory. Eligible host pages may now swap.
 Rollback: restore the backed-up slice, daemon-reload, restore its runtime
 properties and restart the inference parent; this would reinstate the known
@@ -95,7 +95,7 @@ allocations/timings are in `.oracle/benchmarks/gpu-pair-64k.json`.
 
 A candidate to investigate before changing BIOS is retaining 64GiB fixed VRAM
 and testing a larger, host-safe GTT ceiling. Current visible Linux memory minus
-20GB operational headroom and 4GB OS/interfaces gives about 39.08GiB. A 39GiB
+4GB OS/interfaces gives about 57GiB. A 39GiB
 GTT ceiling would describe separate pools totaling roughly 103GiB. It neither
 reserves that memory nor proves that Magnitude can allocate across both pools.
 Do not apply it without checking runtime allocation support, live host overhead,

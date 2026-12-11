@@ -43,7 +43,7 @@ MemorySwapMax are infinity. The earlier approximately 39GiB aggregate hard cap
 and swap prohibition were errors and were removed using
 `scripts/memory-accounting-setup.sh`. Fresh service deployment uses
 `config/systemd/oracle-ai.slice` so it cannot silently restore that cap.
-Admission still checks real 20GB RAM headroom and 20% SSD free space. The router's
+Admission still checks real 20% SSD free space (RAM headroom rule retired). The router's
 39GiB host-cost pool is separate from total GPU memory. Two isolated native GPU profiles passed actual simultaneous Vulkan inference.
 Full 512K deep windows plus independent 64K conversations remain unvalidated.
 See `GPU-MEMORY-PLAN.md` for measured allocation and remaining constraints.
@@ -86,7 +86,7 @@ Before the router migration, old unit files were backed up under
 `/var/lib/oracle/backups/pre-llama-swap`. To roll back, first stop the maintained
 router so it releases native runtime ports, then restore the required unit
 files and daemon-reload. Do not enable all old model units simultaneously: their
-combined allocations can violate the operational headroom. The removed custom
+combined allocations can exhaust memory. The removed custom
 Python gateway is not required for current operation and should not be restored.
 
 Stop/disable only the corresponding Oracle units when removing a component.

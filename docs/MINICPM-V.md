@@ -23,7 +23,7 @@ Install `minicpmv-artifacts` then `minicpmv-register`, after `llama-cpu` and the
 core router. The registration module rechecks artifact hashes, starts a temporary
 loopback backend, performs real inference/vision tests, releases that process
 and registers the on-demand router entry. Its admission cost is 7GiB; startup
-also checks actual available RAM while preserving 20GB headroom.
+also checks actual available RAM.
 
 The alias is available through the model API and native OpenCode provider
 configuration. WebUI reads the router's model list; its authenticated menu check

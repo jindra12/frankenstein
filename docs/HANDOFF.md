@@ -111,7 +111,7 @@ from a downloaded checkpoint or running service.
 - Current BIOS still reserves 64GiB VRAM; Linux sees about 61GiB. No BIOS,
   GTT/TTM or kernel memory change was applied. Do not apply historical 4GiB UMA
   proposals: the owner later explicitly required preserving the current split.
-- Preserve 20GB operational host-RAM headroom and 20% SSD free space. Artificial
+- Preserve 20% SSD free space (RAM headroom rule retired). Artificial
   aggregate RAM/swap cgroup caps were removed; resource-admission checks remain.
 - Web chat: `https://oracle-prague.tail07fa76.ts.net/`.
 - Private model API: `https://oracle-prague.tail07fa76.ts.net:8444/v1`.

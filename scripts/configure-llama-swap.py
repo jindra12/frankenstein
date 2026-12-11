@@ -14,9 +14,9 @@ args=parser.parse_args()
 os.umask(0o077)
 subprocess.run(['python3',str(ROOT/'scripts/configure-magnitude-profiles.py')],check=True)
 mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:'))
-# 20GB operational reserve plus 4GB for the OS and interfaces. Model costs
+# 4GB for the OS and interfaces. Model costs
 # include observed peak host allocations and transient loading buffers.
-ram_gib=(mem_total-24_000_000_000)//(1024**3)
+ram_gib=(mem_total-4_000_000_000)//(1024**3)
 assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
 models={}
 display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4','paddleocr':'PaddleOCR-VL','molmo3':'Molmo3','unlimited-svg':'Unlimited-SVG'}
@@ -105,4 +105,4 @@ if not target.exists() or target.read_text()!=content:
     temporary=target.with_suffix('.json.tmp')
     temporary.write_text(content)
     temporary.replace(target)
-print(json.dumps({'routing_mode':'protected-native-groups','ram_capacity_estimate_gib':ram_gib,'operational_headroom_bytes':20_000_000_000,'interface_os_reserve_bytes':4_000_000_000,'bonus_models_run_one_at_a_time':True,'models':list(models)},indent=2))
+print(json.dumps({'routing_mode':'protected-native-groups','ram_capacity_estimate_gib':ram_gib,'operational_headroom_bytes':0,'interface_os_reserve_bytes':4_000_000_000,'bonus_models_run_one_at_a_time':True,'models':list(models)},indent=2))

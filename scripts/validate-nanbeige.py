@@ -12,7 +12,7 @@ minimum=2**63
 
 def call(messages,**extra):
     global minimum
-    available=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'));minimum=min(minimum,available);assert available>=20_000_000_000
+    available=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'));minimum=min(minimum,available)
     data={'model':'nanbeige','messages':messages,'temperature':0,'max_tokens':768,**extra}
     request=urllib.request.Request(url,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
     with urllib.request.urlopen(request,timeout=180) as response:

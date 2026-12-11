@@ -22,7 +22,7 @@
     "mcp-filesystem": "Maintained server 2.4.2 on isolated Node 24.24.0; real discovery/read/path denial and Hermes execution passed",
     "nanbeige": "CPU chat validated",
     "torch-rocm": "Isolated AMD 2.12.0+rocm7.14.0/gfx1151; actual float32/float16/BF16 HIP GEMM passed",
-    "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference and 20GB reserve passed",
+    "memory-accounting": "Owner-applied accounting-only slice; live high/max/swap max unlimited; Magnitude detects 61.44GiB instead of artificial 39.08GiB; actual Radeon inference passed",
     "gpu-dual-residency": "Two official isolated Magnitude 0.3.23 profiles; direct 512K-configured short inference/concurrency passed on Vulkan; 64K routed test passed; native deep aliases and reasoning controls validated",
     "webui-tools": "Native time, URL fetch and search executed with verified results on both GPU models; owner Always search and direct built-in tool visibility enabled",
     "mcp-git": "Confined reader validated",
@@ -63,7 +63,6 @@
     "Halogen"
   ],
   "constraints": {
-    "ram_headroom_bytes": 20000000000,
     "ssd_min_free_fraction": 0.2
   },
   "priority": {

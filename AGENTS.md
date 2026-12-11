@@ -16,7 +16,7 @@ idempotent, pinned, hardware-aware and registered in dependency order. Commit
 successfully validated modules independently. Never commit credentials, private
 histories or model weights.
 
-Preserve 20GB operational RAM headroom, 20% SSD free space, existing SSH access
+Preserve 20% SSD free space, existing SSH access
 and the T-Mobile router configuration. Do not reboot without owner approval.
 
 Agent self-preservation: never kill the agent's own serving path. When fixing

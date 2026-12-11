@@ -15,7 +15,7 @@ reload. To choose a specific release:
 ```
 
 The executable Bash pipeline verifies GitHub release asset digests against the
-release manifest, checks platform and disk headroom, downloads the official CLI
+release manifest, checks platform and disk space, downloads the official CLI
 and engine, keeps private configuration backups, switches the CLI atomically,
 and updates only the version pins in the two existing profiles. It waits up to
 10 minutes for the router's active requests to finish before gracefully
@@ -43,7 +43,7 @@ launch, APU-memory and draft-management changes. The two Oracle patches, their
 source-build module and custom asset installer were removed. Both startup
 scripts explicitly unset `MAGNITUDE_ICN_PATH`, preventing an inherited override
 from selecting a patched engine. No checkpoint, quantization, projector, draft,
-KV-cache, context, sampling or headroom setting is changed by the upgrade.
+KV-cache, context or sampling setting is changed by the upgrade.
 Historical 0.3.25 reports describe that historical deployment only. Ignored old
 build directories remain available for recovery and are not used by startup.
 

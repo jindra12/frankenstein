@@ -22,7 +22,7 @@ editing the model's template.
 Install `nanbeige-artifacts` then `nanbeige-register`, after the CPU runtime and
 core router. The registration module checks artifact hashes, runs native tests,
 releases its temporary backend and registers the `nanbeige` alias on demand.
-Its capacity cost is 16GiB and startup checks actual RAM headroom. It shares the
+Its capacity cost is 16GiB and startup checks actual RAM availability. It shares the
 existing boot-enabled router; no standalone model must remain resident.
 
 See the dated benchmark for exact results and limitations. Rollback by backing

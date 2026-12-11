@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
-[[ $available -ge 20507813 ]] || { echo 'Browser startup would approach the 20GB RAM reserve.' >&2; exit 3; }
+[[ $available -ge 20507813 ]] || { echo 'Browser startup would exhaust low RAM.' >&2; exit 3; }
 export HOME="$ROOT/.oracle/browser-workspace"
 export PLAYWRIGHT_BROWSERS_PATH="$ROOT/.oracle/cache/playwright"
 export PATH="$ROOT/.oracle/runtimes/node/node-v24.24.0-linux-x64/bin:$PATH"

@@ -29,10 +29,10 @@ assert len(gpus)==1,'This profile is validated for one detected gfx1151/8060S on
 ceiling=96*1024**3
 planned_uma=4*1024**3
 recoverable=memory['MemTotal']+gpus[0]['vram_bytes']
-assert recoverable-planned_uma-ceiling>=24_000_000_000,'96GiB ceiling plus 4GiB UMA cannot retain the 20GB reserve plus 4GB interfaces/OS on detected RAM'
+assert recoverable-planned_uma-ceiling>=4_000_000_000,'96GiB ceiling plus 4GiB UMA cannot retain 4GB interfaces/OS on detected RAM'
 pages=ceiling//page
 content=f'# Oracle unified memory: dynamic mapping ceiling, not a reservation\noptions ttm pages_limit={pages}\n'
-print(json.dumps({'dynamic_gpu_ceiling_gib':96,'dynamic_gpu_ceiling_bytes':ceiling,'page_size':page,'pages_limit':pages,'linux_total_bytes':memory['MemTotal'],'gpu':gpus[0],'bios_required':'4GiB fixed UMA as the initial conservative candidate; verify the offered BIOS setting before staging','planned_fixed_uma_gib':4,'operational_headroom_bytes':20_000_000_000,'concurrent_models_reduce_available_gpu_budget':True,'configuration_changed':action!='--plan'},indent=2))
+print(json.dumps({'dynamic_gpu_ceiling_gib':96,'dynamic_gpu_ceiling_bytes':ceiling,'page_size':page,'pages_limit':pages,'linux_total_bytes':memory['MemTotal'],'gpu':gpus[0],'bios_required':'4GiB fixed UMA as the initial conservative candidate; verify the offered BIOS setting before staging','planned_fixed_uma_gib':4,'operational_headroom_bytes':0,'concurrent_models_reduce_available_gpu_budget':True,'configuration_changed':action!='--plan'},indent=2))
 print(content,end='')
 if action=='--plan':raise SystemExit(0)
 assert os.geteuid()==0,'Staging requires sudo and owner approval for the next BIOS boot'

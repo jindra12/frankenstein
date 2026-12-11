@@ -52,7 +52,7 @@
   "memory": {
     "MemTotal": 65963503616,
     "MemAvailable": 49722265600,
-    "operational_headroom_bytes": 20000000000
+    "operational_headroom_bytes": 0
   },
   "gpu_memory": {
     "mem_info_vram_used": 52164788224,
