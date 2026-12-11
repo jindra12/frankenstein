@@ -25,5 +25,8 @@ Magnitude, deploy/replace binaries and restart only what is safe; do not kill
 session (prefer mv-swap plus graceful reload, or act at an idle boundary).
 Also avoid `pkill -f` patterns that match the invoking shell itself.
 
+Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
+for simple tasks; call Inkling for reviews. No council orchestration needed.
+
 Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
