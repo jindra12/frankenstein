@@ -28,5 +28,8 @@ Also avoid `pkill -f` patterns that match the invoking shell itself.
 Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
 for simple tasks; call Inkling for reviews. No council orchestration needed.
 
+When told "continue", proceed to the next pending task without asking, unless
+a specific question or uncertainty blocks it. Never reboot without approval.
+
 Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
