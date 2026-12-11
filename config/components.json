@@ -65,7 +65,8 @@
     "gpu-runtime": "Reproduced composed-work 513-row overbooking fixed and deployed to Qwen; full original long-session migration replay remains unvalidated.",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
     "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps",
-    "inkling": "Separate simultaneous 64K+512K occupancy and retention remain unproved; do not experiment with the restored Inkling configuration without a new owner instruction."
+    "inkling": "Separate simultaneous 64K+512K occupancy and retention remain unproved; do not experiment with the restored Inkling configuration without a new owner instruction.",
+    "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending"
   },
   "excluded": [
     "Halogen"
