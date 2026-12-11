@@ -68,6 +68,7 @@ if gemma_registry.exists() and json.loads(gemma_registry.read_text()).get('infer
 add('paddleocr','run-paddleocr.sh',10124,'PaddleOCR-VL-1.8-GGUF.gguf',3,262144,['text','image'])
 add('molmo3','run-molmo3.sh',10125,'molmo3-4b-text-Q8_0.gguf',6,262144,['text','image'])
 add('unlimited-svg','run-unlimited-svg.sh',10126,'Unlimited-SVG-Q8_0.gguf',5,262144,['text','image'])
+models['unlimited-svg']['filters']={'setParams':{'temperature':0.3}}
 flash_registry=ROOT/'.oracle/registry/flash-next-runtime.json'
 if flash_registry.exists():
     flash=json.loads(flash_registry.read_text())
