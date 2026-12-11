@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep Magnitude GPU models warm against the one-hour idle unload
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'curl -s --max-time 10 http://127.0.0.1:10100/v1/models -o /dev/null; curl -s --max-time 10 http://127.0.0.1:10106/v1/models -o /dev/null || true'
+
+[Install]
+WantedBy=default.target
