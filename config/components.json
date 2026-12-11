@@ -32,7 +32,8 @@
     "stable-diffusion.cpp": "Pinned official Vulkan binary installed and CLI runs; actual image generation pending; actual image validated",
     "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending; actual render validated 2026-12-10",
     "specialists-downloaded-validated": "MiroThinker, Hy-MT2, Gemma4, PaddleOCR-VL, Molmo3, Unlimited-SVG, TRELLIS.2 validated on CPU/GPU runtimes; Ling dropped by owner",
-    "networking-diagnostics": "Wireshark/tshark installed"
+    "networking-diagnostics": "Wireshark/tshark installed",
+    "comfyui": "0.48.0 source pinned; resolver unblocked via PyPI+ROCm index; running on validated torch-ROCM runtime with system_stats verified"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
