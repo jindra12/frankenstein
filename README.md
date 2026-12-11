@@ -25,3 +25,5 @@ Modules run in dependency order. Success checkpoints require passing verificatio
 Resume re-runs idempotent modules to detect drift. Logs, binaries, weights,
 histories and credentials are excluded from Git. No models are substituted.
 `all` exits nonzero while any requested deployment component remains incomplete.
+
+Monitor every registered model without sending prompts: `./scripts/model-status.py --watch`. See [model status](docs/MODEL-STATUS.md).

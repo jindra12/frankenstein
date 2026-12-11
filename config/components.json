@@ -54,7 +54,8 @@
     "model-management": "Discover/resources/inference/specialists validated",
     "networking": "Tailscale HTTPS works from owner client",
     "recovery": "Tapo owner-confirmed; watchdog/WoL pending sudo",
-    "gpu-runtime": "Launch-row fix patched and deployed"
+    "gpu-runtime": "Launch-row fix patched and deployed",
+    "model-monitor": "Read-only scripts/model-status.py: all 14 router models observed live, native Qwen/Inkling residency, byte-progress and possible-stall observations, JSON/watch modes. Ten protocol/status regressions pass. docs/MODEL-STATUS.md"
   },
   "pending": {
     "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending"

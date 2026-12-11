@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Read-only llama-swap monitor. No prompts, cancellations or runtime controls."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+import re
+import socket
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def consume_event(event, models, requests, history, now):
+    """Keep only status counters; never retain headers, addresses or request bodies."""
+    data = event.get('data')
+    if isinstance(data, str):
+        data = json.loads(data)
+    if event.get('type') == 'modelStatus' and isinstance(data, list):
+        models.clear()
+        for model in data:
+            models[model['id']] = {k: model[k] for k in ('id', 'name', 'state', 'aliases') if k in model}
+    elif event.get('type') == 'inflight' and isinstance(data, dict):
+        operation = data.get('operation')
+        if operation == 'snapshot':
+            requests.clear()
+            incoming = data.get('requests') or []
+        elif operation in ('upsert', 'add', 'update'):
+            incoming = [data.get('request') or data]
+        elif operation in ('delete', 'remove'):
+            request = data.get('request') or data
+            raw_id = request.get('id') or data.get('requestId')
+            if raw_id is not None:
+                requests.pop(hashlib.sha256(str(raw_id).encode()).hexdigest(), None)
+            return
+        else:
+            return
+        for request in incoming:
+            if 'id' not in request or 'model' not in request:
+                continue
+            key = hashlib.sha256(str(request['id']).encode()).hexdigest()
+            count = max(0, int(request.get('resp_bytes') or 0))
+            previous = history.get(key)
+            if previous is None or count < previous['bytes'] or now < previous['last_progress']:
+                previous = {'bytes': count, 'last_progress': now, 'observed_since': now,
+                            'last_increase': None}
+            elif count > previous['bytes']:
+                previous.update(bytes=count, last_progress=now, last_increase=now)
+            prior_sample = requests.get(key)
+            delta = max(0, count-prior_sample['bytes']) if prior_sample else 0
+            sample_delta = (prior_sample.get('sample_response_bytes', 0) if prior_sample else 0) + delta
+            history[key] = previous
+            requests[key] = {'model': request['model'], 'bytes': count, 'sample_response_bytes': sample_delta,
+                             'age_seconds': max(0, float(request.get('elapsed_ms') or 0) / 1000),
+                             'last_progress': previous['last_progress'],
+                             'last_increase': previous['last_increase']}
+
+
+def sample(url, duration, history, api_key=None):
+    models, requests = {}, {}
+    headers = {'Accept': 'text/event-stream'}
+    if api_key:
+        headers['Authorization'] = 'Bearer ' + api_key
+    request = urllib.request.Request(url.rstrip('/') + '/api/events', headers=headers)
+    deadline = time.monotonic() + duration
+    event_lines = []
+    got_snapshot = False
+    # Bound even an idle SSE read. A timeout ends this sample rather than hanging.
+    with urllib.request.urlopen(request, timeout=max(1, duration)) as response:
+        while time.monotonic() < deadline:
+            try:
+                line = response.readline()
+            except (TimeoutError, socket.timeout):
+                break
+            if not line:
+                break
+            line = line.decode('utf-8').rstrip('\r\n')
+            if line.startswith('data:'):
+                event_lines.append(line[5:].lstrip())
+            elif not line and event_lines:
+                event = json.loads('\n'.join(event_lines))
+                data = event.get('data')
+                if isinstance(data, str):
+                    data = json.loads(data)
+                if event.get('type') == 'inflight' and isinstance(data, dict) and data.get('operation') == 'snapshot':
+                    got_snapshot = True
+                consume_event(event, models, requests, history, time.time())
+                event_lines.clear()
+    if not models or not got_snapshot:
+        raise RuntimeError('Router did not supply both model status and an initial request snapshot.')
+    return models, requests
+
+
+def native_states():
+    """Supplement process-ready router status with available native GPU residency logs."""
+    result = {}
+    for model, logfile in [('qwen4', Path.home()/'.magnitude/logs/inference.log'),
+                           ('inkling', ROOT/'.oracle/magnitude-isolation/inkling/logs/inference.log')]:
+        registry = ROOT/f'.oracle/registry/{model}-runtime.json'
+        try:
+            target = json.loads(registry.read_text())['runtime_model_id']
+            with logfile.open('rb') as stream:
+                stream.seek(max(0, logfile.stat().st_size - 262144))
+                lines = stream.read().decode('utf-8', errors='replace').splitlines()
+            state = None
+            for line in lines:
+                if 'MAGNITUDE_ICN_READY ' in line:
+                    state = None
+                if f'model.id={target} ' in line:
+                    match = re.search(r'residency.state="([^"]+)"', line)
+                    if match:
+                        state = match.group(1)
+            if state:
+                result[model] = state
+        except (OSError, KeyError, ValueError):
+            pass
+    return result
+
+
+def summarize(models, requests, now, stall_after, sample_seconds, native=None):
+    rows = []
+    for key, model in sorted(models.items()):
+        active = [r for r in requests.values() if r['model'] == key or r['model'] in model.get('aliases', [])]
+        state = model.get('state', 'unknown').lower()
+        residency = (native or {}).get(key)
+        growing = any(r.get('sample_response_bytes', 0) > 64 for r in active)
+        tiny_updates = any(0 < r.get('sample_response_bytes', 0) <= 64 for r in active)
+        quiet = min((max(0, now-r['last_progress']) for r in active), default=0)
+        if growing:
+            condition = 'streaming'
+            detail = 'Response bytes increasing; token generation/content not inspected.'
+        elif state in ('starting', 'loading') or residency == 'loading':
+            condition, detail = 'loading', 'Runtime reports model loading.'
+        elif tiny_updates:
+            condition, detail = 'low-byte activity', 'Only small byte updates observed; could be keepalive heartbeats, not generated tokens.'
+        elif active and quiet >= stall_after:
+            condition = 'possibly stalled'
+            detail = f'No response-byte increase observed for {quiet:.0f}s; could still be prefill or a wait.'
+        elif active:
+            condition = 'waiting / quiet'
+            detail = f'No response-byte increase observed for {quiet:.0f}s; stall not established.'
+        elif residency in ('vacant', 'absent', 'unloaded'):
+            condition, detail = 'unloaded', 'Router process is available; native model weights are not resident.'
+        elif residency == 'loading':
+            condition, detail = 'loading', 'Native residency log reports loading.'
+        elif state == 'ready':
+            condition = 'idle / ready'
+            detail = 'No active requests.' + (' Native weights ready.' if residency == 'ready' else ' Weight residency not independently verified.')
+        elif state in ('stopped', 'unloaded', 'inactive'):
+            condition, detail = 'inactive', 'Registered but not running.'
+        elif state in ('failed', 'error'):
+            condition, detail = 'failed', 'Router reports a failed runtime.'
+        else:
+            condition, detail = state, 'Router-reported state.'
+        stalled_count = sum(max(0, now-r['last_progress']) >= stall_after for r in active)
+        rows.append({'id': key, 'name': model.get('name') or key, 'condition': condition,
+                     'router_state': state, 'native_state': residency, 'active_requests': len(active),
+                     'oldest_request_seconds': round(max((r['age_seconds'] for r in active), default=0), 1),
+                     'response_bytes': sum(r['bytes'] for r in active),
+                     'sample_response_bytes': sum(r.get('sample_response_bytes', 0) for r in active),
+                     'possibly_stalled_requests': stalled_count, 'detail': detail})
+    return rows
+
+
+def system_resources():
+    output = {}
+    try:
+        for line in Path('/proc/meminfo').read_text().splitlines():
+            if line.startswith('MemAvailable:'):
+                output['ram_available_gib'] = round(int(line.split()[1])/1048576, 1)
+        for dev in Path('/sys/class/drm').glob('card[0-9]*/device'):
+            busy = dev/'gpu_busy_percent'
+            if busy.exists():
+                output['gpu_busy_percent'] = int(busy.read_text())
+    except (OSError, ValueError):
+        pass
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--url', default='http://127.0.0.1:10110', help='llama-swap base URL')
+    parser.add_argument('--sample-seconds', type=float, default=3, help='Observe response-byte progress (default: 3)')
+    parser.add_argument('--stalled-after', type=float, default=120, help='Observed quiet time before a possible-stall warning')
+    parser.add_argument('--watch', nargs='?', const=5, type=float, metavar='SECONDS', help='Repeat until Ctrl+C; default interval 5 seconds')
+    parser.add_argument('--json', action='store_true', help='Output JSON; one object per sample in watch mode')
+    parser.add_argument('--api-key-file', type=Path, help='Optional router API key file; never printed')
+    parser.add_argument('--state-file', type=Path, default=ROOT/'.oracle/model-status-state.json', help='Private observation counters, not conversation data')
+    args = parser.parse_args()
+    if not 0 < args.sample_seconds <= 60 or args.stalled_after <= 0 or (args.watch is not None and args.watch <= 0):
+        parser.error('Sample must be in (0, 60]; other intervals must be positive.')
+    history = {}
+    try:
+        history = json.loads(args.state_file.read_text())
+        if not isinstance(history, dict):
+            history = {}
+    except (OSError, ValueError):
+        pass
+    api_key = args.api_key_file.read_text().strip() if args.api_key_file else None
+    try:
+        while True:
+            started = time.monotonic()
+            try:
+                models, requests = sample(args.url, args.sample_seconds, history, api_key)
+                now = time.time()
+                rows = summarize(models, requests, now, args.stalled_after, args.sample_seconds, native_states())
+                history = {key: value for key, value in history.items() if key in requests}
+                args.state_file.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(mode='w', dir=args.state_file.parent, prefix='.model-status-', delete=False) as stream:
+                    temporary = Path(stream.name)
+                    json.dump(history, stream)
+                temporary.replace(args.state_file)
+                report = {'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+                          'sample_seconds': round(time.monotonic()-started, 2),
+                          'resources': system_resources(), 'models': rows}
+                if args.json:
+                    print(json.dumps(report), flush=True)
+                else:
+                    if args.watch is not None and sys.stdout.isatty():
+                        print('\033[2J\033[H', end='')
+                    print(f"Model status — {report['checked_at']} | {report['resources']}")
+                    print(f"{'MODEL':<23} {'CONDITION':<19} {'REQ':>3} {'AGE':>8} {'BYTES':>10} {'+BYTES':>8} {'STALL?':>6}")
+                    for row in rows:
+                        print(f"{row['name'][:23]:<23} {row['condition']:<19} {row['active_requests']:>3} {row['oldest_request_seconds']:>7.0f}s {row['response_bytes']:>10} {row['sample_response_bytes']:>8} {row['possibly_stalled_requests']:>6}")
+                        if row['condition'] in ('possibly stalled', 'waiting / quiet', 'low-byte activity'):
+                            print('  '+row['detail'])
+                    print('Streaming = increasing response bytes; not proof of useful tokens. Possible stalls are observational, not confirmed deadlocks.', flush=True)
+            except (OSError, ValueError, RuntimeError) as error:
+                if args.json:
+                    print(json.dumps({'error': str(error), 'models': None}), flush=True)
+                else:
+                    print(f'Monitor error: {error}. Model state is unknown; no requests were changed.', file=sys.stderr)
+                if args.watch is None:
+                    return 1
+            if args.watch is None:
+                return 0
+            time.sleep(max(0, args.watch-(time.monotonic()-started)))
+    except KeyboardInterrupt:
+        return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
