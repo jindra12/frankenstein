@@ -17,7 +17,7 @@ if action=='--rollback':
     print('Oracle TTM configuration removed. Firmware remains unchanged; reboot separately with approval.')
     raise SystemExit(0)
 page=os.sysconf('SC_PAGE_SIZE')
-assert page>0 and (96*1024**3)%page==0
+assert page>0 and (104*1024**3)%page==0
 memory={l.split(':')[0]:int(l.split()[1])*1024 for l in pathlib.Path('/proc/meminfo').read_text().splitlines()}
 gpus=[]
 for path in pathlib.Path('/sys/class/drm').glob('card[0-9]*/device'):
@@ -26,13 +26,13 @@ for path in pathlib.Path('/sys/class/drm').glob('card[0-9]*/device'):
             gpus.append({'path':str(path),'vram_bytes':int((path/'mem_info_vram_total').read_text()),'gtt_bytes':int((path/'mem_info_gtt_total').read_text())})
     except OSError:pass
 assert len(gpus)==1,'This profile is validated for one detected gfx1151/8060S only; other hardware needs its own measurements'
-ceiling=96*1024**3
+ceiling=104*1024**3
 planned_uma=4*1024**3
 recoverable=memory['MemTotal']+gpus[0]['vram_bytes']
-assert recoverable-planned_uma-ceiling>=4_000_000_000,'96GiB ceiling plus 4GiB UMA cannot retain 4GB interfaces/OS on detected RAM'
+assert recoverable-planned_uma-ceiling>=4_000_000_000,'104GiB ceiling plus 4GiB UMA cannot retain 4GB interfaces/OS on detected RAM'
 pages=ceiling//page
 content=f'# Oracle unified memory: dynamic mapping ceiling, not a reservation\noptions ttm pages_limit={pages}\n'
-print(json.dumps({'dynamic_gpu_ceiling_gib':96,'dynamic_gpu_ceiling_bytes':ceiling,'page_size':page,'pages_limit':pages,'linux_total_bytes':memory['MemTotal'],'gpu':gpus[0],'bios_required':'4GiB fixed UMA as the initial conservative candidate; verify the offered BIOS setting before staging','planned_fixed_uma_gib':4,'operational_headroom_bytes':0,'concurrent_models_reduce_available_gpu_budget':True,'configuration_changed':action!='--plan'},indent=2))
+print(json.dumps({'dynamic_gpu_ceiling_gib':104,'dynamic_gpu_ceiling_bytes':ceiling,'page_size':page,'pages_limit':pages,'linux_total_bytes':memory['MemTotal'],'gpu':gpus[0],'bios_required':'4GiB fixed UMA as the initial conservative candidate; verify the offered BIOS setting before staging','planned_fixed_uma_gib':4,'operational_headroom_bytes':0,'concurrent_models_reduce_available_gpu_budget':True,'configuration_changed':action!='--plan'},indent=2))
 print(content,end='')
 if action=='--plan':raise SystemExit(0)
 assert os.geteuid()==0,'Staging requires sudo and owner approval for the next BIOS boot'
