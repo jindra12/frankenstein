@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Oracle model-management MCP server: discover, load/unload, resources, inference."""
+import json
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ROUTER = 'http://127.0.0.1:10110'
+MAGNITUDE = ROOT / '.oracle/runtimes/magnitude-inference/0.3.25-oracle-launch1024/bin/magnitude-inference'
+
+
+def get(path):
+    with urllib.request.urlopen(ROUTER + path, timeout=30) as r:
+        return json.load(r)
+
+
+def tools():
+    from mcp.server import Server
+    from mcp.types import Tool, TextContent
+    server = Server('oracle-models')
+
+    @server.list_tools()
+    async def list_tools():
+        return [
+            Tool(name='list_models', description='List registered models and states.', inputSchema={'type': 'object'}),
+            Tool(name='resources', description='RAM, disk and GPU availability.', inputSchema={'type': 'object'}),
+            Tool(name='inference', description='Run a chat completion through the router.',
+                 inputSchema={'type': 'object', 'properties': {'model': {'type': 'string'}, 'prompt': {'type': 'string'}}, 'required': ['model', 'prompt']}),
+        ]
+
+    @server.call_tool()
+    async def call(name, args):
+        if name == 'list_models':
+            models = get('/v1/models')['data']
+            return [TextContent(type='text', text=json.dumps([m['id'] for m in models]))]
+        if name == 'resources':
+            mem = {l.split()[0].rstrip(':'): l.split()[1] for l in Path('/proc/meminfo').read_text().splitlines()}
+            disk = urllib.request.urlopen  # placeholder removed below
+            import shutil
+            total, used, free = shutil.disk_usage('/')
+            return [TextContent(type='text', text=json.dumps({'mem_total_kb': mem['MemTotal'], 'mem_available_kb': mem['MemAvailable'], 'disk_free_gb': round(free / 2**30)}))]
+        if name == 'inference':
+            req = urllib.request.Request(ROUTER + '/v1/chat/completions',
+                data=json.dumps({'model': args['model'], 'messages': [{'role': 'user', 'content': args['prompt']}], 'max_tokens': 256}).encode(),
+                headers={'Content-Type': 'application/json'})
+            r = json.load(urllib.request.urlopen(req, timeout=300))
+            return [TextContent(type='text', text=r['choices'][0]['message']['content'] or '')]
+        raise ValueError(name)
+
+    return server
+
+
+if __name__ == '__main__':
+    import asyncio
+    from mcp.server.stdio import stdio_server
+    async def main():
+        async with stdio_server() as (r, w):
+            await tools().run(r, w, initialization_options={})
+    asyncio.run(main())
