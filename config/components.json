@@ -37,7 +37,8 @@
     "omnivoice": "TTS validated on CPU; generated wav output",
     "yue2": "YuE2-3B Q5_K_M + F32 VAE via yue2.cpp; generated 2.2MB track",
     "wan22": "Wan2.2 TI2V-5B Q4_K_S + umt5 Q4 + VAE via sdcpp Vulkan; generated 33-frame 704x480 clip (avi; mp4 needs ffmpeg)",
-    "rag": "Qdrant + Crawl4AI validated; incremental docs indexing live"
+    "rag": "Qdrant + Crawl4AI validated; incremental docs indexing live",
+    "tapo-p110": "Owner confirmed working via app"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
