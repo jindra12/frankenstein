@@ -37,6 +37,20 @@ class Tools:
         """Send a prompt to any registered model (qwen4, inkling, minicpm5, nanbeige, gemma4, ...)."""
         return await chat(model, prompt)
 
+    async def generate_image(self, prompt: str) -> str:
+        """Generate an image with FLUX3 and return its file path."""
+        import subprocess
+        out = "/home/jan/frankenstein/.oracle/webui-data/outputs/"
+        import os; os.makedirs(out, exist_ok=True)
+        path = out + "image.png"
+        await asyncio.to_thread(subprocess.run, [
+            "/home/jan/frankenstein/.oracle/runtimes/sdcpp/1f843098c1f25f432846aa7e4fc11011b53ff51c/sd-cli",
+            "-m", "/home/jan/frankenstein/.oracle/models/flux3-klein-q8/FLUX-3-Image-Klein-Q8_0.gguf",
+            "--llm", "/home/jan/frankenstein/.oracle/models/flux3-klein-q8/Qwen3-VL-4B-Instruct-Uncensored-AD-Q6_K.gguf",
+            "--vae", "/home/jan/frankenstein/.oracle/models/flux3-klein-q8/ae.safetensors",
+            "-p", prompt, "-o", path], capture_output=True, text=True, timeout=1200)
+        return path
+
     async def run_specialist(self, task: str, text: str) -> str:
         """Run a specialist: translate, research, tts, music or video."""
         return await specialist(task, text)
