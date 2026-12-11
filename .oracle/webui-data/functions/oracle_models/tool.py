@@ -41,8 +41,7 @@ class Tools:
             "mirothinker: deep-research reasoning model on CPU. "
             "minicpm5/nanbeige/gemma4: smaller general LLMs on CPU. "
             "paddleocr: document OCR/extract on CPU. molmo3: geometry, depth, grounding on CPU. "
-            "unlimited-svg: draws editable SVG images on CPU. "
-            "FLUX3 (generate_image tool): text-to-image on GPU. Wan2.2 (video specialist), YuE2 (music), OmniVoice (TTS).\n" + names)
+            "unlimited-svg: draws editable SVG images on CPU. Use generate_image tool for FLUX3 text-to-image (GPU) — not a chat model. Wan2.2 video, YuE2 music, OmniVoice TTS via run_specialist.\n" + names)
 
     async def chat_model(self, model: str, prompt: str) -> str:
         """Send a prompt to any registered model. Roles: qwen4/inkling reasoning; hy-mt2 translation; mirothinker deep research; minicpm5/nanbeige/gemma4 general CPU; unlimited-svg SVG drawing; molmo3 geometry; paddleocr OCR."""
