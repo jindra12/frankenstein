@@ -28,8 +28,8 @@ def tools():
                  inputSchema={'type': 'object', 'properties': {'model': {'type': 'string'}, 'prompt': {'type': 'string'}}, 'required': ['model', 'prompt']}),
             Tool(name='specialist', description='Run translate, research, tts, music or video via chat-compatible scripts.',
                  inputSchema={'type': 'object', 'properties': {'task': {'type': 'string'}, 'input': {'type': 'string'}}, 'required': ['task', 'input']}),
-            Tool(name='songe', description='Trigger Songe learning: sleep (train now), status, undo.',
-                 inputSchema={'type': 'object', 'properties': {'command': {'type': 'string'}}, 'required': ['command']}),
+            Tool(name='songe', description='Trigger Songe learning: sleep (train now), status, undo; optional model qwen4/inkling/flash-next.',
+                 inputSchema={'type': 'object', 'properties': {'command': {'type': 'string'}, 'model': {'type': 'string'}}, 'required': ['command']}),
         ]
 
     @server.call_tool()
@@ -55,7 +55,14 @@ def tools():
                                capture_output=True, text=True, timeout=2400)
             return [TextContent(type='text', text=r.stdout or r.stderr)]
         if name == 'songe':
-            import subprocess
+            import subprocess, re as _re
+            cfg = Path.home()/'.local/share/songe/config.toml'
+            paths={'qwen4':ROOT/'.oracle/models/qwen4-shortthink-codeagent-iq3-xxs',
+                   'inkling':ROOT/'.oracle/models/inkling-v3-1',
+                   'flash-next':ROOT/'.oracle/models/flash-next-gsq-rco-iq3-s'}
+            if args.get('model') in paths:
+                gguf=next(paths[args['model']].glob('*.gguf'))
+                cfg.write_text(_re.sub(r'^model = ".*"',f'model = "{gguf}"',cfg.read_text(),flags=_re.M))
             r = subprocess.run([str(Path.home()/'.local/bin/songe'), args['command']], capture_output=True, text=True, timeout=60)
             return [TextContent(type='text', text=r.stdout or r.stderr)]
         raise ValueError(name)
