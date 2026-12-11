@@ -13,7 +13,8 @@ async def chat(model: str, prompt: str) -> str:
         "http://127.0.0.1:10110/v1/chat/completions",
         data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 2048}).encode(),
         headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]["message"]["content"]
+    msg = json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]["message"]
+    return msg.get("content") or msg.get("reasoning_content", "")
 
 
 async def specialist(task: str, text: str) -> str:
