@@ -34,7 +34,8 @@
         "STATIC_DIR": "/app/backend/data/static"
       },
       "volumes": [
-        "@@DATA@@:/app/backend/data"
+        "@@DATA@@:/app/backend/data",
+        "/home/jan/frankenstein/.oracle:/host-oracle:ro"
       ],
       "cap_drop": [
         "ALL"
