@@ -35,10 +35,11 @@ class Tools:
         return ", ".join(m["id"] for m in json.load(resp)["data"])
 
     async def chat_model(self, model: str, prompt: str) -> str:
-        """Send a prompt to any registered model (qwen4, inkling, minicpm5, nanbeige, gemma4, ...)."""
+        """Send a prompt to any registered model. Roles: qwen4/inkling reasoning; hy-mt2 translation; mirothinker deep research; minicpm5/nanbeige/gemma4 general CPU; unlimited-svg SVG drawing; molmo3 geometry; paddleocr OCR."""
         return await chat(model, prompt)
 
     async def generate_image(self, prompt: str) -> str:
+        """Generate an image with the FLUX3 image model (not inkling)."""
         """Generate an image with FLUX3 and return its file path."""
         import subprocess
         out = "/app/backend/data/outputs/"
