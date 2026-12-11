@@ -80,6 +80,22 @@ API password is required. If another client requires a nonempty API-key field,
 use `tailscale` as a placeholder. The underlying listener stays on loopback;
 Tailscale Funnel is disabled, so inference is not public.
 
+## Mobile apps (Android and iPhone)
+
+Install the Tailscale app first, then one of these real client apps — not a
+browser tab:
+
+- **Conduit** (recommended; GPL-3.0, both stores): native Open WebUI mode with
+  chats, agents and tools, plus direct OpenAI-compatible/Hermes modes. Point it
+  at `https://oracle-prague.tail07fa76.ts.net/` or the 8444 API.
+- **Airgap** (both stores): any OpenAI-compatible server; keys in Keychain/
+  Keystore, no relay.
+- **LocalMind** (both stores, MIT): open-source client with MCP support.
+
+Android alternatives: LlmDev (Open WebUI mode, Wake-on-LAN). All keep chats on
+the phone and talk straight to the server over the tailnet. If the server is
+off, Wake-on-LAN or the Tapo P110 socket recovers it.
+
 ## GPU context choices
 
 In OpenCode's `/model` menu, use `oracle/qwen4` or `oracle/inkling` for the
