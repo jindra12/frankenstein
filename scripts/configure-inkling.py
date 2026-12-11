@@ -44,7 +44,7 @@ assessment=assessment_result['model']
 assert assessment['drafter']['verdict']['_tag']=='Bound' and assessment['drafter']['verdict']['method']['_tag']=='DFlash2'
 registry=ROOT/'.oracle/registry/inkling-runtime.json'
 previous=json.loads(registry.read_text()) if registry.exists() else {}
-# Remove fields specific to the abandoned ShortThink checkpoint.
+# Remove fields specific to the retired checkpoint.
 for key in ('dspark_file','dspark_native_compatible','dspark_native_rejection','dflash2_inference_validated'):
     previous.pop(key,None)
 if previous and previous.get('runtime_model_id')!=model_id:

@@ -56,11 +56,11 @@ def tools():
         if name == 'songe':
             import subprocess, re as _re
             cfg = Path.home()/'.local/share/songe/config.toml'
-            paths={'qwen4':ROOT/'.oracle/models/qwen4-shortthink-codeagent-iq3-xxs',
+            paths={'qwen4':ROOT/'.oracle/models'/json.loads((ROOT/'config/qwen4.lock.json').read_text())['id'],
                    'inkling':ROOT/'.oracle/models/inkling-v3-1',
                    'flash-next':ROOT/'.oracle/models/flash-next-gsq-rco-iq3-s'}
             if args.get('model') in paths:
-                gguf=next(paths[args['model']].glob('*.gguf'))
+                gguf=(paths['qwen4']/next(a['filename'] for a in json.loads((ROOT/'config/qwen4.lock.json').read_text())['artifacts'] if a['role']=='weights')) if args['model']=='qwen4' else next(paths[args['model']].glob('*.gguf'))
                 cfg.write_text(_re.sub(r'^model = ".*"',f'model = "{gguf}"',cfg.read_text(),flags=_re.M))
             r = subprocess.run([str(Path.home()/'.local/bin/songe'), args['command']], capture_output=True, text=True, timeout=60)
             return [TextContent(type='text', text=r.stdout or r.stderr)]

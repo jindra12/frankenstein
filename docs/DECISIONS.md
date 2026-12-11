@@ -30,10 +30,6 @@ remains the scope; these record explicit subsequent owner instructions.
   (524,288 tokens) on 2026-12-10. Preserve the independent 64K conversation
   requirement. This supersedes earlier 1M planning figures in this history.
 
-- The owner approved the original ISTA Q8_0 n-gram table if BF16 cannot run
-  with the replacement Private-AI-US ShortThink CodeAgent checkpoint. Both
-  inspected Magnitude versions reject BF16; preserve the exact BF16 artifact
-  for rollback and record Q8 explicitly rather than calling it BF16.
 - The owner requested useful WebUI tools enabled by default, including existing
   chats. Set the supported owner Web Search preference to Always, enable native
   capabilities and keep search/fetch/time directly visible. Larger tools may use
@@ -44,18 +40,27 @@ remains the scope; these record explicit subsequent owner instructions.
   Inkling-2-Mini-Unbound v3.1 Q4_K_M on Magnitude 0.3.23 Vulkan, with its
   BF16 projector and DFlash2. After functional verification, leave this
   checkpoint, runtime and settings unchanged. Do not migrate it to llama.cpp,
-  reintroduce ShortThink, or run optimization experiments without a new owner
+  reintroduce abandoned variants, or run optimization experiments without a new owner
   instruction. One shared-router restart was approved for this restoration;
   Qwen's checkpoint and settings must remain unchanged.
 
 
 - Latest owner instruction: clear outstanding server requests and remove the
   retired inference component from services, model menus, installers and current
-  documentation. Preserve Qwen ShortThink and original Inkling v3.1. Preserve
+  documentation. Preserve the currently pinned Tenet Qwen and original Inkling v3.1. Preserve
   private conversation histories and Git history.
 
 - The owner authorized Magnitude 0.3.25 deployment with the existing inference
   launch-row patch preserved. This supersedes the earlier runtime version
-  freeze only; retain Qwen ShortThink and original Inkling checkpoints and all
+  freeze only; retain the currently pinned Tenet Qwen and original Inkling checkpoints and all
   unrelated model settings. After upgrading, set only Qwen `min_p=0.01` and
   `presence_penalty=1.5`; do not change its other sampling parameters.
+
+- On 2026-12-11 the owner rejected both earlier Qwen alternatives and selected
+  the already-downloaded Tenet Qwen4 Abliterated Unslop v3 Q5_K_M. The exact
+  source is pinned in `config/qwen4.lock.json`. All older Qwen checkpoint
+  selections in earlier conversation history are superseded. Never restore an
+  older model from a backup, source pin or benchmark. The retired alternate
+  Qwen/Inkling weight directories and active registrations must be removed.
+  Keep menu labels in configuration; model weight files must remain byte-identical
+  to their pinned upstream checksums.

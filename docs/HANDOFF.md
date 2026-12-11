@@ -1,4 +1,4 @@
-# Oracle handoff — 2026-12-10
+# Oracle handoff — current model identity updated 2026-12-11
 
 The owner ended the broader installation work after a hard reset. The final
 scope is local OpenCode on this server with Qwen and Inkling, plus this handoff.
@@ -19,7 +19,7 @@ terminal. Default: `oracle/qwen4`. In `/model`, choose:
 
 | OpenCode ID | Checkpoint | Client context limit |
 |---|---|---|
-| `oracle/qwen4` | Private-AI-US Qwen4 ShortThink CodeAgent IQ3_XXS | 64K |
+| `oracle/qwen4` | Tenet Qwen4 Abliterated Unslop v3 Q5_K_M | 64K |
 | `oracle/inkling` | Inkling Unbound v3.1 Q4_K_M | 64K |
 | `oracle/qwen4-deep` | Same Qwen checkpoint | 512K |
 | `oracle/inkling-deep` | Same original Inkling checkpoint | 512K |
@@ -42,23 +42,27 @@ recorded as incomplete. Private logs are `.oracle/opencode-local-*-check.*`.
 
 ## Correct model identities — preserve these
 
-- **Qwen:** `Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF`
-  at `aaf418bef87eac297c0b38159239fbe71e6be602`, IQ3_XXS. Native ID:
-  `local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183`.
-  Uses the owner-approved original ISTA Q8 n-gram fallback and native MTP.
-  Do not restore the retired SC117 long-think checkpoint.
+- **Qwen:** `mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF`
+  at `cdba01bc8e8e32bbb1922e432d81f07ae16fab3c`, Q5_K_M.
+  Native ID: `local:hf-snapshot-q5_k_m:5976a23cc767` (the embedded generic
+  name belongs to Tenet; never rename GGUF bytes to change a menu label).
+  Q8 MTP and F16 vision projector are pinned in `config/qwen4.lock.json`.
+  Only this owner-selected Qwen checkpoint may be registered.
 - **Inkling:** `nokeepai/Inkling-2-Mini-Unbound-GGUF` at
   `6b0dba38f61bee699689542ec2a9a82750f04341`, v3.1 Q4_K_M, original
   BF16 projector and Magnitude DFlash2 BF16 draft. Native ID:
   `local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c`.
   The owner explicitly restored this checkpoint and forbade further tuning or
-  migration. ShortThink V2.1 is retired. See `docs/INKLING.md`.
-- Both use **Magnitude 0.3.23 Vulkan** in separate profiles: Qwen on 10100,
+  migration. The abandoned alternate build is removed. See `docs/INKLING.md`.
+- Both use **Magnitude 0.3.26 Vulkan** in separate profiles: Qwen on 10100,
   Inkling on 10106. No llama.cpp migration was deployed for either.
 - Registry files: `.oracle/registry/{qwen4,inkling}-runtime.json`.
   Live official router config: `.oracle/llama-swap.json`.
 
 ## Current limitations and failed checks
+
+Historical Qwen performance measurements below predate the Tenet repair and
+must not be presented as measurements of the current checkpoint.
 
 The owner canceled the outstanding debugging work. Its OpenCode session was
 interrupted through the native API and the shared request snapshot was empty.

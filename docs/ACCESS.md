@@ -14,7 +14,7 @@ opencode
 ```
 
 This runs OpenCode on this server with local file/terminal tools. The default
-model is **Qwen4 ShortThink**. Use `/model` to select **Inkling Unbound v3.1**,
+model is **Qwen 64K (Tenet v3 Q5_K_M)**. Use `/model` to select **Inkling Unbound v3.1**,
 or the corresponding **512K** choice. The provider uses
 `http://127.0.0.1:10110/v1`; no Tailscale login or password setup is required
 on this server. Do not use `--server` for this local workflow.

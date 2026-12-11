@@ -2,8 +2,8 @@
 
 The owner restored Inkling-2-Mini-Unbound v3.1 Prime Q4_K_M on 2026-12-10.
 Magnitude 0.3.23 Vulkan remains the runtime, with the original BF16 vision
-projector and Magnitude DFlash2 BF16 draft. ShortThink V2.1 is retired and its
-files remain private on disk; no weights were deleted. No llama.cpp migration
+projector and Magnitude DFlash2 BF16 draft. The abandoned alternate build and its local weight directory have been
+removed at the owner’s request. No llama.cpp migration
 was deployed.
 
 Exact revisions, sizes and checksums are pinned in
@@ -33,7 +33,7 @@ original Inkling ID. Private previous registry/config snapshots remain under
 `.oracle/backups/inkling-switch/` and `.oracle/backups/router/`.
 
 **Owner instruction: leave this working checkpoint, runtime and configuration
-unchanged.** Do not switch it to ShortThink or llama.cpp, change speculative
+unchanged.** Do not switch it to another checkpoint or llama.cpp, change speculative
 settings, or run tuning experiments without a new explicit owner instruction.
 Do not apply historical rollback snapshots without separately reviewing Qwen
 and the rest of the live configuration.

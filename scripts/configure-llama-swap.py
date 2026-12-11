@@ -19,7 +19,7 @@ mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_
 ram_gib=(mem_total-4_000_000_000)//(1024**3)
 assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
 models={}
-display_names={'inkling':'Inkling','qwen4':'Qwen4','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4','paddleocr':'PaddleOCR-VL','molmo3':'Molmo3','unlimited-svg':'Unlimited-SVG'}
+display_names={'inkling':'Inkling','qwen4':'Qwen 64K','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4','paddleocr':'PaddleOCR-VL','molmo3':'Molmo3','unlimited-svg':'Unlimited-SVG'}
 def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False):
     m={'name':display_names.get(name,name),'cmd':shlex.quote(str(ROOT/'scripts'/script)),
        'env':['ORACLE_MANAGED_PROXY=1'],
@@ -36,7 +36,7 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
         if name in ('inkling','qwen4'):
             m['env'].append('ORACLE_MAGNITUDE_PRELOAD_MODEL='+native)
             m['env'].append('ORACLE_MAGNITUDE_CONTEXT=512k')
-            m['aliases']=[name+'-deep']
+            if name=='inkling':m['aliases']=[name+'-deep']
             m['ttl']=0
             m['evict_cost']=1000
     if name in ['minicpm5','minicpm-v']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}

@@ -12,7 +12,7 @@
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "startup": "Services enabled; cold boot pending",
     "api": "Chat completions validated; responses pending",
-    "qwen4": "Checkpoint/settings frozen by owner",
+    "qwen4": "Tenet Qwen4 v3 Q5_K_M; full upstream checksum verified after header repair. Routed chat, automatic tools, structured JSON, streaming and vision passed; native MTP configured and 512K capacity selected. No backend Qwen aliases. benchmark: benchmarks/2026-12-11-tenet-qwen-functional.json",
     "embeddings": "BGE-M3 Q8 dense CPU; Unicode indexing and owner WebUI upload confirmed",
     "opencode": "Local CLI validated on server",
     "search": "Pinned official SearXNG returned 27 public results in 0.583s; native WebUI connection enabled",
@@ -71,5 +71,5 @@
     "current_gap": "Full 512K plus separate 64K contexts for each GPU model remain unvalidated; two-model Vulkan residency now works",
     "cpu": "CPU models are secondary to the primary GPU models."
   },
-  "owner_handoff": "Latest scope: clear outstanding requests, remove the retired inference path completely, and preserve Qwen ShortThink and original Inkling on Magnitude."
+  "owner_handoff": "Preserve the pinned Tenet Qwen and original Inkling; old checkpoint selections are superseded. Preserve private conversations and Git history."
 }

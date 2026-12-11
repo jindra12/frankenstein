@@ -116,17 +116,17 @@
       "evict_cost": 1000
     },
     "qwen4": {
-      "name": "Qwen4",
+      "name": "Qwen 64K",
       "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
         "ORACLE_GPU_HOST_BUDGET_BYTES=23622320128",
-        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:hf-snapshot-q5_k_m:5976a23cc767",
         "ORACLE_MAGNITUDE_CONTEXT=512k"
       ],
       "proxy": "http://127.0.0.1:10100/inference",
       "checkEndpoint": "/v1/models",
-      "useModelName": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+      "useModelName": "local:hf-snapshot-q5_k_m:5976a23cc767",
       "ttl": 0,
       "unloadTimeout": 45,
       "capacities": {
@@ -150,9 +150,6 @@
         "processor": "gpu",
         "context_length": 65536
       },
-      "aliases": [
-        "qwen4-deep"
-      ],
       "evict_cost": 1000,
       "filters": {
         "setParams": {

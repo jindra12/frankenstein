@@ -1,82 +1,44 @@
 {
-  "id": "qwen4-shortthink-codeagent-iq3-xxs",
-  "requested": "Private-AI-US Qwen4-35B-A3B Abliterated ShortThink CodeAgent GSQ-RCO IQ3_XXS, original n-gram, owner-approved Q8_0 fallback, BF16 vision projector, native MTP; DFlash2 where validated",
+  "id": "tenet-v3",
+  "requested": "Tenet Qwen4 35B A3B Abliterated Unslop v3 Q5_K_M",
   "license": "apache-2.0",
   "processor": "gpu",
-  "runtime_target": "Magnitude-0.3.23-vulkan",
+  "runtime_target": "Magnitude",
   "source": {
-    "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
-    "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
-    "model_card_sha256": "91644f570494b9baf7610938e0a169660eb637f58669891a266004b66dcc43a4",
-    "patch_manifest_sha256": "0cd90b3c001b09b2ab261a384ad276201a1e95fee5313f049d0e762bbc1b241c"
+    "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+    "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c"
   },
   "artifacts": [
     {
-      "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
-      "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
-      "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-      "source_filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-      "bytes": 16088351040,
-      "sha256": "c81f1d98594241f1dde3d3386b325bd27441469043821df1e9074dfd744d5456",
-      "role": "weights"
+      "role": "weights",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
+      "source_filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
+      "bytes": 41630722656,
+      "sha256": "66f8b27d64e0f18225953ef4b850c8a0564b3c9d7025652c613728d046ab33b4"
     },
     {
-      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
-      "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
-      "source_filename": "ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf",
-      "bytes": 21760487616,
-      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
-      "role": "ngram_q8",
-      "provenance": {
-        "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-        "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
-        "original_bf16_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
-        "owner_approved_fallback": true
-      }
+      "role": "mtp_q8",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
+      "source_filename": "MTP/mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
+      "bytes": 2006806112,
+      "sha256": "6fe007d2cd77cbd714071363e563f8257cc61d902147476d86694e2e74d42261"
     },
     {
-      "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
-      "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
-      "filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
-      "source_filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
-      "bytes": 902822048,
-      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
-      "role": "vision_projector"
-    },
-    {
-      "repository": "magnitudedev/Qwen4-35B-A3B-GGUF",
-      "revision": "8cc98e98b3d032819822cb24e6f1c3053e81af16",
-      "filename": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
-      "source_filename": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
-      "bytes": 790364160,
-      "sha256": "3e70eb0111259b934391ebe70ce2dbb4a9c59426ced9c1a03dd022c5e6f4729f",
-      "role": "dflash2_bf16",
-      "provenance": "Magnitude native catalog drafter; runtime-specific target-layer convention"
+      "role": "vision_projector",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "mmproj-model-f16.gguf",
+      "source_filename": "mmproj-model-f16.gguf",
+      "bytes": 902821920,
+      "sha256": "5750fc2de5d6de6053e58280abf48f74d804e0c8e568cccab530b06ea143b851"
     }
   ],
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
-  "speculation_default": "native-mtp",
-  "dflash2_status": "Official Magnitude catalog BF16 drafter pinned; actual compatibility and acceptance pending",
-  "inference_validated": false,
-  "compatibility_status": "Magnitude 0.3.23 and 0.3.25 Vulkan reject original BF16 table; owner approved original ISTA-DASLab Q8_0 table. Actual replacement inference pending.",
-  "original_ngram_bf16": {
-    "repository": "Private-AI-US/Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-GGUF",
-    "revision": "aaf418bef87eac297c0b38159239fbe71e6be602",
-    "filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
-    "source_filename": "Qwen4-35B-A3B-Abliterated-ShortThink-CodeAgent-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
-    "bytes": 40960917696,
-    "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
-    "role": "ngram_bf16",
-    "provenance": {
-      "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-      "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed",
-      "filename": "ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
-      "byte_identical": true
-    }
-  },
-  "ngram_precision_requested": "BF16",
-  "ngram_precision_selected": "Q8_0",
-  "ngram_fallback_approved": true
+  "inference_validated": true,
+  "compatibility_status": "Magnitude 0.3.26 Vulkan: chat, automatic tools, structured output, streaming and F16-projector vision validated through qwen4; filled 512K context not validated."
 }
