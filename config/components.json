@@ -41,7 +41,8 @@
     "tapo-p110": "Owner confirmed working via app",
     "songe": "Installed; ROCm detected; init done",
     "specialists": "7 specialists validated; Ling dropped",
-    "multimedia": "FLUX3, Wan2.2 video, OmniVoice TTS, YuE2 music validated; LTX/Hummingbird blocked"
+    "multimedia": "FLUX3, Wan2.2 video, OmniVoice TTS, YuE2 music validated; LTX/Hummingbird blocked",
+    "letta": "Server container running on 8567; awaiting provider authorization"
   },
   "pending": {
     "memory": "BIOS/TTM unchanged; dual GPU model residency verified at 64K-configured short prompts. Owner revised deep targets to 512K each; full filled 512K plus independent 64K contexts and host/GTT accounting remain under test.",
@@ -58,7 +59,6 @@
     "model-management": "Owner approval, artifact locks, registration, inference and memory reclamation pending",
     "networking": "Private Tailscale HTTPS works from owner client. Hosted coordination exception; manual per-peer PSKs not implemented.",
     "recovery": "Wireshark installed; watchdog device absent (sp5100_tco not loaded); no Tapo P110 discoverable on LAN; WoL untested",
-    "learning": "Songe source resolution, ROCm Unsloth support, Letta and distillation safeguards pending",
     "startup": "Cold-boot validation and startup for remaining uninstalled interfaces pending",
     "qwen4": "Full 64K/512K prompts, extra simultaneous context and SSD Engram placement pending",
     "flash-next": "Full 256K prompt, measured SSD expert/ngram placement, MTP acceptance and prefetch benchmarks pending",
