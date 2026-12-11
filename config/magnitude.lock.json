@@ -1,10 +1,23 @@
 {
-  "version": "0.3.23",
+  "version": "0.3.25",
   "source": "https://github.com/magnitudedev/magnitude",
-  "commit": "3fbd80ca2c78e5061b095a500c72466398243fed",
+  "commit": "d732395002ec400fcaace34d5ada23d726f6d81a",
   "platform": "linux-x64-gnu",
-  "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.23/magnitude-cli-only-linux-x64-gnu.tar.gz",
-  "sha256": "20a1a4f97e9e87089f34ac67669809925582cc53d36f55f11182d3dde47efcde",
-  "bytes": 88636860,
-  "license": "Apache-2.0"
+  "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.25/magnitude-cli-only-linux-x64-gnu.tar.gz",
+  "sha256": "bba88754f4fb0b35defea16105926ad88f61c605381f839ef4c44674efc703ce",
+  "bytes": 88641895,
+  "license": "Apache-2.0",
+  "inference_patch": {
+    "path": "config/patches/magnitude-vulkan-launch-1024.patch",
+    "sha256": "ba1843cb46fad0eb78af15adaf16b2aa55ac19e13b02b2005c8b10d24de2f773",
+    "rust_toolchain": "1.91.1",
+    "installation": "0.3.25-oracle-launch1024",
+    "upstream_override": "MAGNITUDE_ICN_PATH"
+  },
+  "inference_assets": {
+    "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.25/magnitude-icn-base-linux-x64-gnu.tar.gz",
+    "bytes": 189435249,
+    "sha256": "b8dab975dd124efd9a1152e6b9232c0dc7591e4b87f64cec1ae1603a443709e3",
+    "planner_sha256": "8e48c9f79fda9fe296d30d7a8aa65d8b4190575f2aebb8e03dbf803cbc9bce1c"
+  }
 }

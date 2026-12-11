@@ -4,11 +4,11 @@
   "implemented": {
     "preflight": "Host inventory only; hardware functionality requires runtime tests",
     "resources": "Admission calculator only; not a process scheduler",
-    "magnitude": "0.3.23 canonical layout; actual Inkling Vulkan inference validated",
+    "magnitude": "0.3.25 exact release plus preserved 1024-row launch patch; planner boundaries, both GPU models chat/tool/vision and actual speculative tokens passed; benchmarks/2026-12-11-magnitude-0.3.25.json",
     "system": "Host-tested root expansion, 64GiB extra swap, swappiness 1, pinned base dependencies",
     "rocm": "32 AMD packages locked at 7.14.0-3; actual gfx1151 HIP kernel passed",
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
-    "inkling": "Restored original Unbound v3.1 Q4_K_M on Magnitude 0.3.23 Vulkan, BF16 projector and DFlash2; routed chat, automatic tool round-trip, JSON, streaming and vision passed. Owner requests no further changes.",
+    "inkling": "Restored original Unbound v3.1 Q4_K_M on Magnitude 0.3.25 Vulkan with preserved launch-row patch, BF16 projector and DFlash2; routed chat, automatic tool round-trip, JSON, streaming and vision passed. Owner requests no further changes.",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "startup": "Official router preloads both GPU profiles with 512K capacity; restart and real inference verified; physical cold boot untested",
     "api": "Official llama-swap loopback endpoint through private Tailnet HTTPS 8444; owner-selected Tailscale device/SSO authentication, no extra client API secret",
@@ -59,7 +59,7 @@
     "flash-next": "Full 256K prompt, measured SSD expert/ngram placement, MTP acceptance and prefetch benchmarks pending",
     "minicpm-v": "Full 256K prompt throughput and broader multimodal tasks pending",
     "nanbeige": "Pinned generic-template strict/forced grammar failure; full 256K prompt benchmark pending",
-    "gpu-runtime": "Qwen 513-row/512-limit error confirmed in live native logs during agent-driven migration; sequential and concurrent 33K\u201343K synthetic tool tests pass, exact trigger unresolved; official 0.3.25 isolated candidate under evaluation",
+    "gpu-runtime": "Full long-session migration replay remains unvalidated; preserved 1024-row patch passes 512/513/1024/1025 planner boundary tests on 0.3.25.",
     "mcp-git": "Official GitPython history/object reader incompatible with this SHA256 repository; log/show omitted from WebUI; cold boot not yet physically tested",
     "playwright": "Model-driven browser chat and physical cold boot remain separate verification steps",
     "inkling": "Separate simultaneous 64K+512K occupancy and retention remain unproved; do not experiment with the restored Inkling configuration without a new owner instruction."

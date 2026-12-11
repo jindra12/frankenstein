@@ -16,6 +16,7 @@ from artifacts import matches
 
 binary=Path.home()/'.magnitude/bin/magnitude'
 lock=json.loads((ROOT/'config/inkling.lock.json').read_text())
+runtime_pin=json.loads((ROOT/'config/magnitude.lock.json').read_text())
 folder=ROOT/'.oracle/models'/lock['id']
 for artifact in lock['artifacts']:
     assert matches(folder/artifact['filename'],artifact),'Verify inkling-artifacts first'
@@ -56,7 +57,7 @@ if previous and previous.get('runtime_model_id')!=model_id:
         marker.unlink()
 atomic_json(registry,{**previous,
     'id':lock['id'],'runtime_model_id':model_id,'processor':'gpu',
-    'runtime':'magnitude-0.3.23-vulkan','conversation_context':65536,
+    'runtime':'magnitude-'+runtime_pin['version']+'-vulkan','conversation_context':65536,
     'deep_context_target':524288,'deep_context_validated':False,
     'checkpoint_source':lock['source'],'quantization':'Q4_K_M',
     'runtime_quantization_label':candidates[0]['presentation']['variantLabel'],

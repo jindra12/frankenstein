@@ -152,7 +152,13 @@
       "aliases": [
         "qwen4-deep"
       ],
-      "evict_cost": 1000
+      "evict_cost": 1000,
+      "filters": {
+        "setParams": {
+          "min_p": 0.01,
+          "presence_penalty": 1.5
+        }
+      }
     },
     "minicpm5": {
       "name": "MiniCPM5",

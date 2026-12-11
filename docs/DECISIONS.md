@@ -53,3 +53,9 @@ remains the scope; these record explicit subsequent owner instructions.
   retired inference component from services, model menus, installers and current
   documentation. Preserve Qwen ShortThink and original Inkling v3.1. Preserve
   private conversation histories and Git history.
+
+- The owner authorized Magnitude 0.3.25 deployment with the existing inference
+  launch-row patch preserved. This supersedes the earlier runtime version
+  freeze only; retain Qwen ShortThink and original Inkling checkpoints and all
+  unrelated model settings. After upgrading, set only Qwen `min_p=0.01` and
+  `presence_penalty=1.5`; do not change its other sampling parameters.

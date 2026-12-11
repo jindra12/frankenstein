@@ -1,0 +1,533 @@
+{
+  "date": "2026-12-11",
+  "runtime": "Magnitude 0.3.25 + owner launch-row patch",
+  "passed": true,
+  "models": {
+    "qwen4": {
+      "chat": {
+        "seconds": 65.05622277400107,
+        "response": {
+          "id": "chatcmpl-icn-1",
+          "object": "chat.completion",
+          "created": 1796949482,
+          "model": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "391"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 37,
+            "completion_tokens": 4,
+            "total_tokens": 41,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 37,
+            "prompt_ms": 186.348385,
+            "time_to_first_token_ms": 201.581073,
+            "prompt_per_token_ms": 5.036442837837838,
+            "prompt_per_second": 198.55283425182353,
+            "predicted_n": 4,
+            "predicted_ms": 76.303613,
+            "predicted_per_token_ms": 25.434537666666667,
+            "predicted_per_second": 39.316617943111034,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.159854
+          }
+        }
+      },
+      "tools": {
+        "seconds": 1.392141475000244,
+        "response": {
+          "id": "chatcmpl-icn-2",
+          "object": "chat.completion",
+          "created": 1796949547,
+          "model": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_1a6234ecb351e24ab19cfa3efcd9e0c2",
+                    "type": "function",
+                    "function": {
+                      "name": "add",
+                      "arguments": "{\"a\":17,\"b\":23}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 200,
+            "completion_tokens": 37,
+            "total_tokens": 237,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 200,
+            "prompt_ms": 387.971597,
+            "time_to_first_token_ms": 821.4162259999999,
+            "prompt_per_token_ms": 1.939857985,
+            "prompt_per_second": 515.5016541069114,
+            "predicted_n": 37,
+            "predicted_ms": 537.289158,
+            "predicted_per_token_ms": 14.924698833333334,
+            "predicted_per_second": 67.00302707392432,
+            "sampler_ms": 0.0,
+            "parser_ms": 1.385629,
+            "draft_n": 37,
+            "draft_n_accepted": 29
+          }
+        }
+      },
+      "tool_roundtrip": {
+        "seconds": 0.4611120999979903,
+        "response": {
+          "id": "chatcmpl-icn-3",
+          "object": "chat.completion",
+          "created": 1796949549,
+          "model": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "The result of adding 17 and 23 is **40**."
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 251,
+            "completion_tokens": 17,
+            "total_tokens": 268,
+            "prompt_tokens_details": {
+              "cached_tokens": 237
+            }
+          },
+          "timings": {
+            "cache_n": 237,
+            "prompt_n": 14,
+            "prompt_ms": 117.540946,
+            "time_to_first_token_ms": 123.538167,
+            "prompt_per_token_ms": 8.395781857142858,
+            "prompt_per_second": 119.10743001847203,
+            "predicted_n": 17,
+            "predicted_ms": 308.774845,
+            "predicted_per_token_ms": 19.2984278125,
+            "predicted_per_second": 51.817692597335764,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.32048899999999997,
+            "draft_n": 14,
+            "draft_n_accepted": 10
+          }
+        }
+      },
+      "vision": {
+        "seconds": 3.2202554320028867,
+        "response": {
+          "id": "chatcmpl-icn-4",
+          "object": "chat.completion",
+          "created": 1796949549,
+          "model": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "red"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 102,
+            "completion_tokens": 2,
+            "total_tokens": 104,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 102,
+            "prompt_ms": 3160.073402,
+            "time_to_first_token_ms": 3170.973156,
+            "prompt_per_token_ms": 30.981111784313725,
+            "prompt_per_second": 32.27773124999076,
+            "predicted_n": 2,
+            "predicted_ms": 22.610266,
+            "predicted_per_token_ms": 22.610266,
+            "predicted_per_second": 44.22769727698029,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.096566
+          }
+        }
+      },
+      "generation": {
+        "seconds": 3.567764665996947,
+        "response": {
+          "id": "chatcmpl-icn-5",
+          "object": "chat.completion",
+          "created": 1796949552,
+          "model": "local:qwen4-35b-a3b-abliterated-shortthink-codeagent-g-iq3_xxs:52f8335dd183",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "```python\ndef fibonacci(n):\n    \"\"\"Return the first n Fibonacci numbers as a list.\n\n    Args:\n        n: The number of Fibonacci numbers to generate (must be >= 0).\n\n    Returns:\n        A list containing the first n Fibonacci numbers starting from 0.\n    \"\"\"\n    if n <= 0:\n        return []\n    fibs = [0, 1]\n    for i in range(2, n):\n        fibs.append(fibs[-1] + fibs[-2])\n    return fibs[:n]\n\n\n# Examples\nprint(fibonacci(0))   # []\nprint(fibonacci(1))   # [0]\nprint(fibonacci(5))   # [0, 1, 1, 2, 3]\nprint(fibonacci(8))   # [0, 1, 1"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 192,
+            "total_tokens": 235,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 43,
+            "prompt_ms": 160.0635,
+            "time_to_first_token_ms": 162.294616,
+            "prompt_per_token_ms": 3.7224069767441863,
+            "prompt_per_second": 268.6433821577061,
+            "predicted_n": 192,
+            "predicted_ms": 3377.960483,
+            "predicted_per_token_ms": 17.68565697905759,
+            "predicted_per_second": 56.54299420056301,
+            "sampler_ms": 0.0,
+            "parser_ms": 3.466161,
+            "draft_n": 98,
+            "draft_n_accepted": 88
+          }
+        }
+      },
+      "draft_tokens_accepted": 127,
+      "native_drafter": {
+        "_tag": "Bound",
+        "method": {
+          "_tag": "Mtp"
+        },
+        "memoryBytes": 2478129467
+      },
+      "native_context": {
+        "_tag": "Fixed",
+        "tokens": 524288
+      },
+      "actual_backend": "Vulkan"
+    },
+    "inkling": {
+      "chat": {
+        "seconds": 37.314894171999185,
+        "response": {
+          "id": "chatcmpl-icn-1",
+          "object": "chat.completion",
+          "created": 1796949556,
+          "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "391"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 27,
+            "completion_tokens": 3,
+            "total_tokens": 30,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 199.83594,
+            "time_to_first_token_ms": 215.79905,
+            "prompt_per_token_ms": 7.401331111111111,
+            "prompt_per_second": 135.11083141500973,
+            "predicted_n": 3,
+            "predicted_ms": 80.984164,
+            "predicted_per_token_ms": 40.492082,
+            "predicted_per_second": 24.696186281554994,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.160594,
+            "draft_n": 1,
+            "draft_n_accepted": 1
+          }
+        }
+      },
+      "tools": {
+        "seconds": 2.8028140220012574,
+        "response": {
+          "id": "chatcmpl-icn-2",
+          "object": "chat.completion",
+          "created": 1796949593,
+          "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "reasoning_content": "The user wants me to use the add tool with a=17 and b=23, then report the result. Let me call the tool.",
+                "tool_calls": [
+                  {
+                    "id": "call_e884cdaaa6ff3910c3e34c8e0e299fa3",
+                    "type": "function",
+                    "function": {
+                      "name": "add",
+                      "arguments": "{\"a\":17,\"b\":23}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 136,
+            "completion_tokens": 64,
+            "total_tokens": 200,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 136,
+            "prompt_ms": 604.864275,
+            "time_to_first_token_ms": 908.055233,
+            "prompt_per_token_ms": 4.44753143382353,
+            "prompt_per_second": 224.84382963434234,
+            "predicted_n": 64,
+            "predicted_ms": 1850.386465,
+            "predicted_per_token_ms": 29.371213730158733,
+            "predicted_per_second": 34.0469416479438,
+            "sampler_ms": 0.0,
+            "parser_ms": 2.590306,
+            "draft_n": 82,
+            "draft_n_accepted": 39
+          }
+        }
+      },
+      "tool_roundtrip": {
+        "seconds": 0.8823718239982554,
+        "response": {
+          "id": "chatcmpl-icn-3",
+          "object": "chat.completion",
+          "created": 1796949596,
+          "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "40",
+                "reasoning_content": "The tool returned 40. I should report the result."
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 205,
+            "completion_tokens": 20,
+            "total_tokens": 225,
+            "prompt_tokens_details": {
+              "cached_tokens": 200
+            }
+          },
+          "timings": {
+            "cache_n": 200,
+            "prompt_n": 5,
+            "prompt_ms": 135.695052,
+            "time_to_first_token_ms": 141.54012899999998,
+            "prompt_per_token_ms": 27.1390104,
+            "prompt_per_second": 36.8473273439624,
+            "predicted_n": 20,
+            "predicted_ms": 696.429524,
+            "predicted_per_token_ms": 36.65418547368421,
+            "predicted_per_second": 27.282013965852485,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.587426,
+            "draft_n": 33,
+            "draft_n_accepted": 11
+          }
+        }
+      },
+      "vision": {
+        "seconds": 3.6331746549985837,
+        "response": {
+          "id": "chatcmpl-icn-4",
+          "object": "chat.completion",
+          "created": 1796949597,
+          "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "Red"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 287,
+            "completion_tokens": 3,
+            "total_tokens": 290,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 287,
+            "prompt_ms": 3454.40591,
+            "time_to_first_token_ms": 3488.976528,
+            "prompt_per_token_ms": 12.036257526132404,
+            "prompt_per_second": 83.08230343434076,
+            "predicted_n": 3,
+            "predicted_ms": 58.925888,
+            "predicted_per_token_ms": 29.462944,
+            "predicted_per_second": 33.940939506927755,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.172814,
+            "draft_n": 1,
+            "draft_n_accepted": 1
+          }
+        }
+      },
+      "generation": {
+        "seconds": 3.811052634999214,
+        "response": {
+          "id": "chatcmpl-icn-5",
+          "object": "chat.completion",
+          "created": 1796949601,
+          "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "def fibonacci(n):\n    \"\"\"Return the first n Fibonacci numbers.\n\n    Args:\n        n (int): Number of Fibonacci numbers to return.\n\n    Returns:\n        list[int]: The first n Fibonacci numbers, starting with 0.\n\n    Examples:\n        >>> fibonacci(5)\n        [0, 1, 1, 2, 3]\n        >>> fibonacci(1)\n        [0]\n        >>> fibonacci(0)\n        []\n        >>> fibonacci(7)\n        [0, 1, 1, 2, 3, 5, 8]\n        >>> fibonacci(10)\n        [0, 1, 1, 2, 3, 5, 8, 13, 21, "
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 36,
+            "completion_tokens": 192,
+            "total_tokens": 228,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 36,
+            "prompt_ms": 255.335438,
+            "time_to_first_token_ms": 258.769887,
+            "prompt_per_token_ms": 7.092651055555556,
+            "prompt_per_second": 140.99100493837443,
+            "predicted_n": 192,
+            "predicted_ms": 3508.340848,
+            "predicted_per_token_ms": 18.368276691099474,
+            "predicted_per_second": 54.44168861440113,
+            "sampler_ms": 0.0,
+            "parser_ms": 3.174597,
+            "draft_n": 219,
+            "draft_n_accepted": 157
+          }
+        }
+      },
+      "draft_tokens_accepted": 209,
+      "native_drafter": {
+        "_tag": "Bound",
+        "method": {
+          "_tag": "DFlash2"
+        },
+        "memoryBytes": 1661576651
+      },
+      "native_context": {
+        "_tag": "Fixed",
+        "tokens": 524288
+      },
+      "actual_backend": "Vulkan"
+    }
+  },
+  "scope": "Routed chat, tool round-trip, vision and accepted speculative tokens; preserved configured contexts, not full-context residency proof",
+  "configuration_preserved": {
+    "model_settings_unchanged": true,
+    "native_context_tokens": 524288,
+    "client_conversation_context_tokens": 65536,
+    "router_only_changes": {
+      "min_p": 0.01,
+      "presence_penalty": 1.5
+    }
+  },
+  "build": {
+    "source_commit": "d732395002ec400fcaace34d5ada23d726f6d81a",
+    "patch_sha256": "ba1843cb46fad0eb78af15adaf16b2aa55ac19e13b02b2005c8b10d24de2f773",
+    "planner_sha256": "8e48c9f79fda9fe296d30d7a8aa65d8b4190575f2aebb8e03dbf803cbc9bce1c",
+    "binary_sha256": "7a621630bd47c4a4e70101832f43cc4d66a160618d7287a32b62f37bd540622c",
+    "identity": {
+      "version": "0.1.0",
+      "api_version": 2,
+      "native_build": "0.1.0+src.7d5abf871a63adcf3ec6f69f",
+      "capabilities": [
+        "hardware",
+        "model_catalog",
+        "model_installed",
+        "model_assessment",
+        "model_downloads",
+        "model_residency",
+        "chat_streaming"
+      ],
+      "target": "x86_64-unknown-linux-gnu",
+      "profile": "release",
+      "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)"
+    }
+  },
+  "planner_tests": {
+    "passed": true,
+    "accepted_rows": [
+      512,
+      513,
+      1024
+    ],
+    "rejected_rows": 1025,
+    "cuda_metal_admission_regression_passed": true
+  },
+  "patched_native_processes_verified": 4,
+  "post_validation_resources": {
+    "available_ram_bytes": 50345209856,
+    "free_ssd_fraction": 0.713843559046122
+  }
+}

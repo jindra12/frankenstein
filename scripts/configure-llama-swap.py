@@ -40,6 +40,7 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
             m['ttl']=0
             m['evict_cost']=1000
     if name in ['minicpm5','minicpm-v']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
+    if name == 'qwen4':m['filters']={'setParams':{'min_p':0.01,'presence_penalty':1.5}}
     if embedding:m['evict_cost']=100
     models[name]=m
 inkling=json.loads((ROOT/'.oracle/registry/inkling-runtime.json').read_text())['runtime_model_id']

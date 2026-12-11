@@ -15,7 +15,8 @@ if path.exists():
     backup = directory / 'config.oracle-original.json'
     if not backup.exists():
         backup.write_bytes(path.read_bytes())
-data.update({'pinnedVersion': '0.3.23', 'autoDownloadUpdates': False,
+version = json.loads((root / 'config/magnitude.lock.json').read_text())['version']
+data.update({'pinnedVersion': version, 'autoDownloadUpdates': False,
              'modelsDirectory': str(root / '.oracle' / 'models')})
 network = data.setdefault('network', {})
 secret_path=root/'.oracle/secrets/magnitude-network-key'
@@ -32,4 +33,4 @@ network['allowedHosts']=sorted(hosts)
 temporary = directory / 'config.oracle-tmp.json'
 temporary.write_text(json.dumps(data, indent=2) + '\n')
 temporary.replace(path)
-print('Magnitude 0.3.23 pinned; network access enabled on loopback with the private tailnet hostname allowed. No key printed.')
+print(f'Magnitude {version} pinned; network access enabled on loopback with the private tailnet hostname allowed. No key printed.')
