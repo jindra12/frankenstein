@@ -2,7 +2,9 @@
 
 Validated baseline: 2026-12-09, GMKtec EVO-X2, BIOS EVO-X2S 1.13,
 Ubuntu 26.04, kernel 7.0.0-48-generic, Radeon 8060S/gfx1151.
-No firmware, boot parameters or live TTM parameters were changed. No reboot occurred.
+Update 2026-12-11: BIOS UMA now set to 4 GiB and `ttm.pages_limit` staged at
+104 GiB (27,262,976 pages); verified live via memory-report.py after reboot.
+Linux sees ~125 GB total memory. Original plan text below describes the prior baseline.
 
 ## Observed configuration
 
