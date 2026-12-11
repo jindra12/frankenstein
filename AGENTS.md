@@ -19,6 +19,9 @@ histories or model weights.
 Preserve 20% SSD free space, existing SSH access
 and the T-Mobile router configuration. Do not reboot without owner approval.
 
+Naming convention for model entries (OpenCode and WebUI): "Name [CPU] XXK" where
+XX is the actual context size (e.g. "Qwen 64K", "Inkling 256K", "Gemma CPU 8K").
+
 Agent self-preservation: never kill the agent's own serving path. When fixing
 Magnitude, deploy/replace binaries and restart only what is safe; do not kill
 `magnitude serve` or its worker outright in a way that severs the current
