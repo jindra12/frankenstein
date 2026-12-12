@@ -44,4 +44,64 @@ Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
 
 When asked how to do something in an app/UI, look up the exact current steps
-(web search/docs) instead of giving vague directions.
+(web search/docs) instead of giving vague directions. If documentation proves
+insufficient or contradictory, go through the actual source code instead of
+repeating guesses; never waste the owner's time with unverified speculation.
+
+## Deep research on the hybrid GPU/CPU stack: guidance
+
+Model routing (oracle provider via llama-swap/magnitude) is shared by every
+session, including the orchestrator itself. Heavy parallel workers compete for
+one backend; treat capacity as a first-class constraint, not an afterthought.
+
+### Advisor model, not replacement reasoning
+- Lightweight CPU models are specialists to consult — translation (hy-mt2),
+  deep research synthesis (mirothinker), quick subtasks (MiniCPM5). They extend
+  my capabilities; they must never replace the main agent's own planning,
+  judgment and synthesis.
+- Heavyweight GPU-resident models (Qwen4 — which also serves my own primary
+  session — Inkling and Flash Next) are powerful but costly: each occupies a
+  shared GPU slot and slows everything else while active. Using them for
+  review/adjudication passes is fine, but they must run exclusively (see
+  capacity rules below).
+- The orchestrator keeps ownership of task decomposition, quality assessment
+  and final decisions. Worker sessions start fresh with no shared memory: give
+  each a concise, self-contained brief that points to the authoritative
+  on-disk documents it must read itself — never inline entire histories or
+  repositories into prompts. Sufficient, precise context beats maximal
+  context; bloated prompts slow every turn on the shared backend.
+
+### Capacity and parallelism rules
+- OS load averages can look idle while the serving queue is saturated; judge
+  health by actual generation latency and tools/model-status.py signals, not
+  uptime.
+- GPU-resident heavyweight models (Inkling, Qwen4, Flash Next) share limited
+  GPU slots: never run them concurrently with each other or alongside heavy
+  main-session work. Before invoking a heavyweight model for a review pass,
+  pipe down — let active generations finish and avoid starting new ones — so
+  its loading and serving get exclusive capacity. Never parallelize work that
+  runs through them.
+- Default to sequential or at most two concurrent lightweight/CPU-model
+  workers. Ramp up in stages: launch one worker, observe its generation speed
+  and error rate, then scale only if the backend stays healthy.
+- Long sessions snowball: contexts grow, each turn gets slower, and failures
+  compound. Prefer fresh, focused sessions with concise briefs over resuming
+  very large ones; offload findings to disk as work progresses.
+
+### Durable storage
+- /tmp is volatile (tmpfs on this machine): nothing needed across sessions or
+  days may live there. Long-lived artifacts — cloned repositories, research
+  data, deep-research documents — belong in ~/downloads on persistent disk.
+  Reserve /tmp/opencode for ephemeral scratch only, and move anything that
+  proves long-lived there promptly.
+
+### Worker discipline (build into every worker brief)
+- Write results incrementally in small steps — never attempt one huge output
+  document; degenerate length-truncated responses cause session failures.
+- Keep responses tool-focused and concise; assemble final artifacts from
+  scratch files with small scripts rather than long single messages.
+- Never touch git, the serving stack, or tasks belonging to other batches.
+
+### Owner approvals
+Any change to parallelism strategy, worker concurrency limits, or additions of
+new worker runtimes requires owner approval before overnight autonomous runs.
