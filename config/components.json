@@ -42,7 +42,6 @@
     "songe": "Installed; ROCm detected; init done",
     "specialists": "7 specialists validated; Ling dropped",
     "multimedia": "FLUX3, Wan2.2 video, OmniVoice TTS, YuE2 music validated; LTX/Hummingbird blocked",
-    "letta": "Server container running on 8567; awaiting provider authorization",
     "memory": "Validated concurrently; full occupancy unproved",
     "vulkan": "sdcpp renders validated",
     "docker": "Restart-enabled; cold boot pending owner",

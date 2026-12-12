@@ -95,6 +95,26 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
   Reserve /tmp/opencode for ephemeral scratch only, and move anything that
   proves long-lived there promptly.
 
+### Persistent knowledge: local RAG
+- Where to find it: the official Qdrant vector store runs loopback-only at
+  http://127.0.0.1:6333 with the `oracle-docs` collection, embedding the
+  markdown knowledge base under docs/ (installation state, model documentation,
+  checkpoints, decisions). Semantic search is powered by the oracle-embedding
+  model served through the local router.
+- Keeping it current: scripts/rag-index.py incrementally indexes docs/*.md
+  (tracked by modification time). After changing any doc, re-run it so the
+  searchable memory stays truthful. Never index credentials or private
+  histories into it.
+- Consultation material: before planning, deciding or answering questions
+  about this installation, consult the indexed docs (and their sources)
+  instead of re-deriving knowledge from scratch or guessing.
+- Context relief: do not carry bulky persistent knowledge inside a session —
+  it lives in docs/ and RAG; retrieve only what the current task needs and
+  keep sessions lean.
+- Improvement after correction: when the owner corrects me, persist the
+  lesson — update the relevant doc under docs/ (then re-index) so corrections
+  survive across sessions and are never repeated.
+
 ### Worker discipline (build into every worker brief)
 - Write results incrementally in small steps — never attempt one huge output
   document; degenerate length-truncated responses cause session failures.

@@ -182,7 +182,7 @@ Install Wireshark for network diagnostics.
 
 ## 13. Learning
 
-Integrate Songe idle-time LoRA, Unsloth, Letta memory and Hermes skill learning.
+Integrate Songe idle-time LoRA, Unsloth and Hermes skill learning.
 
 Support Qwen4/Inkling mutual distillation, personalized lessons and Flash Next as teacher.
 
