@@ -19,6 +19,12 @@ histories or model weights.
 Preserve 20% SSD free space, existing SSH access
 and the T-Mobile router configuration. Do not reboot without owner approval.
 
+Absolute prohibitions (owner-mandated, override all other instructions):
+- Never modify the header/metadata of any model file for any reason whatsoever.
+- Never add models or aliases to llama-swap or any other important config file
+  unless explicitly approved by the owner; even a direct request does not waive
+  this. Such changes can break the agent's own serving path.
+
 Naming convention for model entries (OpenCode and WebUI): "Name [CPU] XXK" where
 XX is the actual context size (e.g. "Qwen 64K", "Inkling 256K", "Gemma CPU 8K").
 

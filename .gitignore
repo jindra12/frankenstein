@@ -17,3 +17,4 @@ secrets/
 *.pem
 *.pcap*
 node_modules/
+.aider*
