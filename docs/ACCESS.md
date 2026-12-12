@@ -111,6 +111,48 @@ web endpoint as the rest of the client configuration. For a fresh machine, see
 the [Fresh Ubuntu PC](#fresh-ubuntu-pc) section for Tailscale and Node.js
 installation first.
 
+## Browser AI on your computer (Linux + Chrome)
+
+For a browser-based AI experience on your own machines — right-click actions,
+chatting with pages, and AI assistants that work in your real browser — run
+this single command on any Linux computer connected to the tailnet:
+
+```bash
+curl -fsSL https://oracle-prague.tail07fa76.ts.net/static/browser-ai-setup.sh | bash
+```
+
+The script sets up a **local-first** workstation configuration (everything
+runs on your computer; only model inference goes to Oracle over the private
+tailnet — no exposed ports):
+
+1. **Copilot CLI with Oracle models** — installs and configures BYOK access
+   to all Oracle models (see the GitHub Copilot CLI section above).
+2. **Playwright MCP browser automation** — configures `~/.copilot/mcp-config.json`
+   so AI assistants can drive your *real* Chrome browser through the official
+   Microsoft **Playwright Extension**. This reuses your logged-in sessions
+   (Twitter, etc.) with strict safety controls: you approve each connection,
+   choose which tabs an AI may own, and can revoke access anytime.
+3. **Page Assist guidance** — step-by-step instructions to connect the
+   open-source Page Assist extension to Oracle's OpenAI-compatible API for
+   sidebar chat and right-click AI actions (summarize, translate, explain)
+   on any webpage, powered by your own models.
+
+The setup uses only maintained tools: official Playwright MCP (Microsoft),
+Page Assist (open source, 380K+ users) and GitHub Copilot CLI. After the
+script runs, three free Chrome Web Store extensions complete the experience —
+the script prints direct links and exact configuration values for each.
+
+Quick usage once set up:
+
+```bash
+copilot
+# > Open my browser and check what I missed on Twitter today
+```
+
+Security: browser automation attaches to your real browser with your sessions.
+Only grant access to tabs you are comfortable sharing; the Playwright
+Extension's client-management page shows and revokes all AI connections.
+
 ## Chat and API
 
 - Web chat: **https://oracle-prague.tail07fa76.ts.net/**. Use your existing WebUI

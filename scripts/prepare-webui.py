@@ -25,6 +25,7 @@ for name in ['cache','static']:(root/'.oracle/webui-data'/name).mkdir(parents=Tr
 shutil.copyfile(root/'config/opencode-client.json',root/'.oracle/webui-data/static/opencode-client.json')
 shutil.copyfile(root/'config/opencode-well-known.json',root/'.oracle/webui-data/static/opencode-well-known.json')
 shutil.copyfile(root/'scripts/copilot-client-setup.sh',root/'.oracle/webui-data/static/copilot-client-setup.sh')
+shutil.copyfile(root/'scripts/browser-ai-setup.sh',root/'.oracle/webui-data/static/browser-ai-setup.sh')
 print('Persistent web-chat data and secret files prepared; no secrets printed.')
 
 subprocess.run([sys.executable,str(root/'scripts/configure-webui-embeddings.py')],check=True)
