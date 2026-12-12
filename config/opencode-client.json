@@ -16,52 +16,121 @@
         "chunkTimeout": 900000
       },
       "models": {
-        "inkling": {
-          "name": "Inkling",
+        "qwen4": {
+          "name": "Qwen 64K",
           "limit": {
             "context": 65536,
+            "output": 8192
+          },
+          "modelID": "qwen4"
+        },
+        "qwen-256k": {
+          "name": "Qwen 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          },
+          "modelID": "qwen4"
+        },
+        "qwen4-deep": {
+          "name": "Qwen 512K",
+          "limit": {
+            "context": 524288,
+            "output": 8192
+          },
+          "modelID": "qwen4"
+        },
+        "flash-next": {
+          "name": "Qwen Flash Next 256K",
+          "limit": {
+            "context": 262144,
             "output": 8192
           }
         },
-        "qwen4": {
-          "name": "Qwen4",
+        "inkling": {
+          "name": "Inkling 64K",
           "limit": {
             "context": 65536,
             "output": 8192
-          }
+          },
+          "modelID": "inkling"
+        },
+        "inkling-256k": {
+          "name": "Inkling 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          },
+          "modelID": "inkling"
+        },
+        "inkling-deep": {
+          "name": "Inkling 512K",
+          "limit": {
+            "context": 524288,
+            "output": 8192
+          },
+          "modelID": "inkling"
         },
         "minicpm5": {
-          "name": "MiniCPM5 CPU",
+          "name": "MiniCPM5 CPU 512K",
           "limit": {
             "context": 524288,
             "output": 8192
           }
         },
-        "flash-next": {
-          "name": "Qwen Flash Next",
+        "nanbeige": {
+          "name": "Nanbeige CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "gemma4": {
+          "name": "Gemma4 CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "hy-mt2": {
+          "name": "Hy-MT2 CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "mirothinker": {
+          "name": "MiroThinker CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "molmo3": {
+          "name": "Molmo3 CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "paddleocr": {
+          "name": "PaddleOCR-VL CPU 256K",
+          "limit": {
+            "context": 262144,
+            "output": 8192
+          }
+        },
+        "unlimited-svg": {
+          "name": "Unlimited-SVG CPU 256K",
           "limit": {
             "context": 262144,
             "output": 8192
           }
         },
         "minicpm-v": {
-          "name": "MiniCPM-V CPU vision",
+          "name": "MiniCPM-V CPU 256K",
           "limit": {
             "context": 262144,
-            "output": 8192
-          }
-        },
-        "inkling-deep": {
-          "name": "Inkling 512K Deep",
-          "limit": {
-            "context": 524288,
-            "output": 8192
-          }
-        },
-        "qwen4-deep": {
-          "name": "Qwen4 512K Deep",
-          "limit": {
-            "context": 524288,
             "output": 8192
           }
         }
