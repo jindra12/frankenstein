@@ -1,0 +1,204 @@
+{
+  "providers": [
+    {
+      "name": "oracle",
+      "type": "openai",
+      "baseUrl": "https://oracle-prague.tail07fa76.ts.net:8444/v1",
+      "apiKey": "tailscale"
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen4",
+      "provider": "oracle",
+      "name": "Qwen 64K",
+      "maxPromptTokens": 57344,
+      "maxContextWindowTokens": 65536,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "qwen-256k",
+      "provider": "oracle",
+      "name": "Qwen 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192,
+      "wireModel": "qwen4",
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "qwen4-deep",
+      "provider": "oracle",
+      "name": "Qwen 512K",
+      "maxPromptTokens": 516096,
+      "maxContextWindowTokens": 524288,
+      "maxOutputTokens": 8192,
+      "wireModel": "qwen4",
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "flash-next",
+      "provider": "oracle",
+      "name": "Qwen Flash Next 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "inkling",
+      "provider": "oracle",
+      "name": "Inkling 64K",
+      "maxPromptTokens": 57344,
+      "maxContextWindowTokens": 65536,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "inkling-256k",
+      "provider": "oracle",
+      "name": "Inkling 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192,
+      "wireModel": "inkling",
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "inkling-deep",
+      "provider": "oracle",
+      "name": "Inkling 512K",
+      "maxPromptTokens": 516096,
+      "maxContextWindowTokens": 524288,
+      "maxOutputTokens": 8192,
+      "wireModel": "inkling",
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "minicpm5",
+      "provider": "oracle",
+      "name": "MiniCPM5 CPU 512K",
+      "maxPromptTokens": 516096,
+      "maxContextWindowTokens": 524288,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "nanbeige",
+      "provider": "oracle",
+      "name": "Nanbeige CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "gemma4",
+      "provider": "oracle",
+      "name": "Gemma4 CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "hy-mt2",
+      "provider": "oracle",
+      "name": "Hy-MT2 CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    },
+    {
+      "id": "mirothinker",
+      "provider": "oracle",
+      "name": "MiroThinker CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    },
+    {
+      "id": "molmo3",
+      "provider": "oracle",
+      "name": "Molmo3 CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    },
+    {
+      "id": "paddleocr",
+      "provider": "oracle",
+      "name": "PaddleOCR-VL CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    },
+    {
+      "id": "unlimited-svg",
+      "provider": "oracle",
+      "name": "Unlimited-SVG CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    },
+    {
+      "id": "minicpm-v",
+      "provider": "oracle",
+      "name": "MiniCPM-V CPU 256K",
+      "maxPromptTokens": 253952,
+      "maxContextWindowTokens": 262144,
+      "maxOutputTokens": 8192
+    }
+  ]
+}

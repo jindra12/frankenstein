@@ -69,6 +69,48 @@ sudo npm install -g @opencode/cli@2.5.1 && opencode auth login https://oracle-pr
 Once connected, use plain `opencode` from your local repository. No installer
 script or manual credential configuration is involved.
 
+## GitHub Copilot CLI
+
+GitHub Copilot CLI can also use Oracle's models through its bring-your-own-key
+(BYOK) support for OpenAI-compatible endpoints. Note that the correct npm
+package is **`@github/copilot`** (not `@github/copilot-cli`).
+
+On any computer connected to the Oracle tailnet with Node.js and npm
+installed, run this single command:
+
+```bash
+curl -fsSL https://oracle-prague.tail07fa76.ts.net/static/copilot-client-setup.sh | bash
+```
+
+The script will:
+
+1. Check that Node.js and npm are available.
+2. Verify the `@github/copilot` package exists in the npm registry, then
+   install it globally.
+3. Configure `~/.copilot/providers.json` with the Oracle provider pointing at
+   `https://oracle-prague.tail07fa76.ts.net:8444/v1`, including all 16 models
+   served by this installation (Qwen, Inkling, Flash Next and the CPU
+   specialists) with their context limits.
+4. Test connectivity to the Oracle model API.
+
+After installation, start using Oracle models with:
+
+```bash
+copilot --model oracle/qwen4        # or any configured model
+copilot                          # interactive session; use /model to switch
+```
+
+Tailscale is the authentication boundary — no separate API key or GitHub sign-in
+is needed for model access itself (the placeholder `tailscale` is used in the
+API-key field). Some Copilot CLI features may still ask for GitHub
+authentication; that is optional for BYOK model usage.
+
+The setup script lives in this repository at
+`scripts/copilot-client-setup.sh` and is published through the same private
+web endpoint as the rest of the client configuration. For a fresh machine, see
+the [Fresh Ubuntu PC](#fresh-ubuntu-pc) section for Tailscale and Node.js
+installation first.
+
 ## Chat and API
 
 - Web chat: **https://oracle-prague.tail07fa76.ts.net/**. Use your existing WebUI
