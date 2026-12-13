@@ -1,0 +1,55 @@
+{
+  "validation_date": "2026-12-13T02:45:00Z",
+  "scope": "End-to-end WebUI media generation via ComfyUI backend",
+  "tests": {
+    "image_generation": {
+      "method": "WebUI API /api/v1/images/generations with owner admin token",
+      "model": "FLUX-3-Image-Klein-Q8_0.gguf via ComfyUI connection",
+      "prompt": "A simple red circle on white background, minimalist design",
+      "result": {
+        "status": "success",
+        "file_id": "27c4873d-f509-46c9-a023-694671170741",
+        "content_type": "image/png",
+        "size_bytes": 695291,
+        "valid_png_format": true
+      }
+    },
+    "video_generation": {
+      "method": "WebUI API /api/v1/videos/generations with owner admin token",
+      "model": "wan2.2_ti2v_5B_fp16.safetensors via ComfyUI connection",
+      "prompt": "A gentle ocean wave rolling onto a sandy beach at sunset...",
+      "duration_seconds": 2,
+      "result": {
+        "status": "success",
+        "file_id": "0ad4040a-44b7-4691-ac61-08e6e43a2108",
+        "content_type": "video/mp4",
+        "size_bytes": 546298,
+        "valid_mp4_format": true
+      }
+    }
+  },
+  "infrastructure": {
+    "comfyui_service": "oracle-comfyui.service (systemd user service, active, enabled)",
+    "comfyui_version": "0.48.0",
+    "backend_url": "http://localhost:8188 (loopback only)",
+    "webui_connectivity": "verified via host networking from oracle-open-webui container",
+    "custom_nodes": ["ComfyUI-GGUF (city96, pinned commit 6ea2651)"],
+    "models_available": {
+      "image": ["FLUX-3-Image-Klein-Q8_0.gguf + qwen3vl_4b_int8_convrot.safetensors text encoder"],
+      "video": ["wan2.2_ti2v_5B_fp16.safetensors + umt5 text encoder + wan2.2 VAE"]
+    }
+  },
+  "configuration": {
+    "webui_image_connection": "ComfyUI FLUX-3 (comfyui type, enabled)",
+    "webui_video_connection": "ComfyUI Wan2.2 (comfyui type, enabled)",
+    "image_generation_enabled": true,
+    "video_generation_enabled": true,
+    "config_script": "scripts/configure-webui-media.py (idempotent, with backup)"
+  },
+  "notes": [
+    "GGUF text encoders are incompatible with CLIPLoaderGGUF for flux3 type - safetensors format required (documented limitation)",
+    "Wan2.2 GGUF quantized models had architecture mismatch - official fp16 safetensors used instead",
+    "WebUI container uses host networking, reaching ComfyUI at localhost:8188",
+    "All services run as user-level systemd units without root privileges"
+  ]
+}

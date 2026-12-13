@@ -1,8 +1,67 @@
-# Media generation in WebUI — diagnosis (2026-12-13)
+# Media generation in WebUI — diagnosis & implementation (2026-12-13)
 
 Investigation of why FLUX image generation, video generation from chat, and
-media display in the WebUI chat failed. Evidence-based diagnosis; no changes
-were made yet (owner approval required for any configuration change).
+media display in the WebUI chat failed. Evidence-based diagnosis; **Option A
+(native ComfyUI integration) was owner-approved and is now IMPLEMENTED and
+VALIDATED end-to-end** — see "Implementation status" below.
+
+## Implementation status (2026-12-13, completed)
+
+The owner approved **Option 1/Option A: Native ComfyUI Integration**. What
+was deployed and verified:
+
+### Services & infrastructure
+- **ComfyUI 0.48.0** runs as a persistent user-level systemd service
+  (`oracle-comfyui.service`), loopback-only on port 8188, auto-start enabled.
+- Runs on the pinned torch-ROCM runtime (`.oracle/runtimes/torch-2.12.0-rocm7.14.0`,
+  Python 3.14.4, torch 2.12.0+rocm7.14.0) via `scripts/run-comfyui.sh`.
+- **ComfyUI-GGUF custom node** (city96, pinned commit `6ea2651`) installed for
+  GGUF model support; required packages (`gguf`, `protobuf`) added additively to
+  the runtime without disturbing existing pinned packages.
+- WebUI container uses host networking and reaches ComfyUI at
+  `http://localhost:8188` — connectivity verified.
+
+### Models configured
+- **Image generation (FLUX-3):**
+  - Diffusion model: `FLUX-3-Image-Klein-Q8_0.gguf` (GGUF, via UnetLoaderGGUF)
+  - Text encoder: `qwen3vl_4b_int8_convrot.safetensors` (safetensors format —
+    see compatibility note below), loaded with CLIPLoader type `flux3`
+  - VAE: `ae.safetensors`
+- **Video generation (Wan2.2 TI2V 5B):**
+  - Model: `wan2.2_ti2v_5B_fp16.safetensors` (safetensors — GGUF quantized
+    variants had architecture mismatch, see compatibility notes)
+  - Text encoder: `umt5-xxl-wan.gguf` (via CLIPLoaderGGUF, type `wan`)
+  - VAE: `wan2.2-vae.safetensors`
+
+### WebUI configuration
+- Image & video generation enabled (`image_generation.enable=true`,
+  `video_generation.enable=true`).
+- ComfyUI connections registered for both images and videos with validated
+  workflows and node mappings (model/prompt/size/steps injection).
+- Configured idempotently via `scripts/configure-webui-media.py` with backups.
+
+### End-to-end validation (evidence in benchmarks/)
+- ✅ **Image generation via WebUI API**: generated a valid 679KB PNG through
+  the WebUI images endpoint using the FLUX-3 ComfyUI connection.
+- ✅ **Video generation via WebUI API**: generated a valid 533KB MP4 (2s video)
+  through the WebUI videos endpoint using the Wan2.2 ComfyUI connection.
+- Both files retrieved successfully with correct content types.
+- Full validation record: `benchmarks/2026-12-13-webui-media-generation-validation.json`.
+
+### Compatibility notes (learned limitations)
+1. **GGUF text encoders are incompatible with CLIPLoaderGGUF for `flux3` type**:
+   ComfyUI-GGUF loads Qwen3-VL GGUF as plain Qwen3-4B, causing shape errors
+   (2560 vs 20480 dimensions). FLUX-3 Klein requires safetensors-format text
+   encoders (`qwen3vl_4b_*` from Comfy-Org repositories) loaded with the core
+   CLIPLoader node. This is a documented upstream limitation.
+2. **Wan2.2 GGUF quantized models** (wan-q4ks.gguf) had architecture mismatch
+   errors when loaded via UnetLoaderGGUF (patch_embedding shape conflicts). The
+   official fp16 safetensors release from Comfy-Org/Wan-2.2 works correctly.
+3. **GPU resources**: The system has 106GB total VRAM (shared APU memory) with
+   ample headroom. ComfyUI uses dynamic VRAM loading with offloading; baseline
+   service memory ~1GB, scaling with active model loads.
+
+### Original diagnosis (preserved below)
 
 ## What was tested
 

@@ -1,0 +1,16 @@
+[Unit]
+Description=Oracle ComfyUI media generation backend (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/frankenstein
+ExecStart=%h/frankenstein/scripts/run-comfyui.sh
+Restart=on-failure
+RestartSec=10
+Environment="ORACLE_PORT=8188"
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
