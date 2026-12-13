@@ -1,0 +1,15 @@
+[Unit]
+Description=Oracle OmniVoice TTS/dubbing server (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/frankenstein
+ExecStart=%h/frankenstein/scripts/run-omnivoice-tts-server.sh
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
