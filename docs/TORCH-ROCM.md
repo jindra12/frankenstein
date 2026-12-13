@@ -18,10 +18,13 @@ GPU device memory, reflecting the current fixed 64GiB BIOS reservation.
 This verifies GPU computation, not a 100GiB allocation or image generation.
 See the dated PyTorch benchmark.
 
-ComfyUI 0.48.0 source is downloaded and checksum pinned, but its dependency
-resolution hit AMD's HTTP 403 response for a package absent from that index.
-ComfyUI is not installed or validated. Resolve the index fallback while keeping
-the tested AMD stack pinned, then validate actual workflows.
+ComfyUI 0.48.0 source is downloaded and checksum pinned; its dependency
+resolution previously hit AMD's HTTP 403 response for a package absent from
+that index. Update (2026-12-13): ComfyUI 0.48.0 was confirmed to start
+successfully on the pinned torch-ROCM runtime via `scripts/run-comfyui.sh`
+(loopback only), though no persistent service or validated workflows exist
+yet. See [media generation diagnosis](MEDIA-GENERATION.md) for the current
+integration status and next steps.
 
 Sources:
 - https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html

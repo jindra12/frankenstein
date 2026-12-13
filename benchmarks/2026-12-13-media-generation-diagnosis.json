@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-13",
+  "title": "Media generation from WebUI chat - failure diagnosis (read-only investigation)",
+  "method": {
+    "browser_test": "Real Playwright-driven conversation through production WebUI at https://oracle-prague.tail07fa76.ts.net/ with owner JWT authentication; image and video generation requests sent to the default model (Qwen 64K / qwen4).",
+    "backend_inspection": "Read-only sqlite inspection of webui.db (chat_message, config, tool tables), docker logs, container filesystem probes, process/port checks.",
+    "note": "No configuration was changed; no services were left running. A brief ComfyUI test instance was gracefully stopped to protect the GPU serving path."
+  },
+  "tests": [
+    {
+      "name": "Image generation request via chat",
+      "prompt": "Please generate an image of a red cube on a white background using our FLUX image model.",
+      "result": "FAILED - no image produced",
+      "observations": [
+        "Model recalled memories mentioning chat_model/run_specialist but those tools were not present in this session's tool set (tool_ids contained only MCP servers: oracle-git, oracle-browser).",
+        "Model attempted a manage_automation workaround embedding code calling chat_model.run_specialist; failed validation: 'create needs name and action'.",
+        "Assistant message metadata confirms features: image_generation=false, video_generation=false."
+      ]
+    },
+    {
+      "name": "Video generation request via chat",
+      "prompt": "Now please create a short video of a bouncing blue ball using our Wan2.2 video model.",
+      "result": "FAILED - no video produced",
+      "observations": [
+        "Model inspected list_automations and concluded: 'the FLUX image model and the Wan2.2 video model aren't actually accessible in this environment... I have absolutely no general-purpose video generation capability.'",
+        "Message metadata confirms no media generation features enabled for the session."
+      ]
+    }
+  ],
+  "root_causes": [
+    {
+      "layer": "Native WebUI media features",
+      "finding": "image_generation.enable=false, images.edit.enable=false, video_generation.enable=false; images.connections=[] and no video connections configured; models.default_metadata.defaultFeatureIds=['web_search'] only; owner user permission video_generation=false.",
+      "evidence": "webui.db config table inspection"
+    },
+    {
+      "layer": "Tool availability in chat",
+      "finding": "Custom function tools (oracle_models with chat_model/run_specialist/songe) are not part of the default tool selection; resolved tool_ids for these conversations contained only MCP servers. The model honestly reported the capabilities as unavailable.",
+      "evidence": "chat_message.meta.tool_ids and models.default_metadata"
+    },
+    {
+      "layer": "Container isolation",
+      "finding": "oracle_models.run_specialist shells out to host paths (/home/jan/frankenstein/scripts/specialist-chat.sh, sd-cli, OmniVoice runtime). Verified inside the oracle-open-webui container: these paths do not exist (FileNotFoundError). HTTP access to host loopback services (port 10110) DOES work due to host networking.",
+      "evidence": "docker exec filesystem probe; successful curl to 127.0.0.1:10110/v1/models from inside container"
+    },
+    {
+      "layer": "Backend services",
+      "finding": "No ComfyUI (port 8188) or sd-server (ports 10128/10129) processes running; no persistent services configured. ComfyUI 0.48.0 was verified working on the pinned torch-ROCM runtime during earlier testing but is not deployed as a service.",
+      "evidence": "ss/port checks, systemd unit listing, process inspection"
+    },
+    {
+      "layer": "Media display",
+      "finding": "No display defect: WebUI renders generated media inline automatically when native generation features produce it. Nothing was ever generated in these sessions, so there was nothing to display.",
+      "evidence": "WebUI source (built-in generate_image/generate_video tool gating) and chat history inspection"
+    }
+  ],
+  "recommended_path": "Option A - WebUI native Images & Videos connections (ComfyUI or OpenAI-compatible sd-server), pending owner approval for enabling features, permissions and any persistent service.",
+  "guardrails": [
+    "No llama-swap/model configuration changes (forbidden without explicit owner approval).",
+    "GPU serving path untouched; test instance stopped gracefully.",
+    "All DB access read-only."
+  ],
+  "related_docs": ["docs/MEDIA-GENERATION.md", "docs/WEBUI-TOOLS.md", "docs/TORCH-ROCM.md", "docs/GPU-MEMORY-PLAN.md"]
+}

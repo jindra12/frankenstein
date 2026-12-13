@@ -110,6 +110,14 @@ speculative-decoding benchmarks, learning/distillation, CAD integrations and
 recovery hardware checks. These remain incomplete; do not infer completion
 from a downloaded checkpoint or running service.
 
+Media generation in WebUI chat (images/videos) is currently non-functional by
+configuration, not defect: native image/video generation features are disabled,
+no media backends run as services, and the oracle_models tool's specialist
+path cannot execute inside the WebUI container. A full layered diagnosis with
+proposed fix options awaits owner approval — see
+[media generation](MEDIA-GENERATION.md) and
+`benchmarks/2026-12-13-media-generation-diagnosis.json`.
+
 ## Memory, access and safeguards
 
 - Current BIOS still reserves 64GiB VRAM; Linux sees about 61GiB. No BIOS,
