@@ -5,6 +5,124 @@ media display in the WebUI chat failed. Evidence-based diagnosis; **Option A
 (native ComfyUI integration) was owner-approved and is now IMPLEMENTED and
 VALIDATED end-to-end** — see "Implementation status" below.
 
+## Chat-level media E2E (2026-12-13, second pass — owner directive)
+
+Owner required the production chat at https://oracle-prague.tail07fa76.ts.net/
+(model: qwen4) to generate sound (dubbing/songs), video, SVG and images, and to
+display URL-sourced images inline, verified end-to-end with Playwright
+(`scripts/e2e-chat-media.mjs`, evidence in `benchmarks/2026-12-13-chat-media-e2e/`).
+
+### Configuration changes applied
+- `models.default_metadata.defaultFeatureIds` += `image_generation`,
+  `video_generation`; `toolIds` += `oracle_models`
+  (script: `scripts/configure-webui-chat-media.py`, backup in
+  `.oracle/backups/webui-chat-media-features.json`).
+- Owner permission `features.video_generation` = true.
+- `oracle_models` tool v1.1.0 (canonical source
+  `config/webui-tools/oracle_models.py`, applied via the admin API):
+  - container-safe paths: `/host-oracle` mount for the OmniVoice runtime,
+    HF cache at `/app/backend/data/cache/huggingface` (OmniVoice weights
+    copied into the webui-data volume).
+  - `speak(text)`: OmniVoice TTS → wav uploaded via WebUI's audio upload and
+    attached to the chat message (`chat:message:files` event).
+  - `compose_music(style, lyrics, duration)`: YuE2 job via
+    `http://127.0.0.1:8087/synth` → mp3 attached inline.
+  - `draw_svg(prompt)`: FLUX raster via ComfyUI (512px) → **unlimited-svg**
+    image→SVG redraw (the model is image-to-SVG: image + ` SVG:` prompt;
+    text-only prompts produce degenerate output) → `data:image/svg+xml`
+    returned, which WebUI attaches and renders inline.
+  - `run_specialist` reduced to translate/research over the router.
+- YuE2 music server deployed as persistent loopback user service
+  `oracle-yue.service` (`scripts/yue-service-setup.sh`,
+  `scripts/run-yue-server.sh`, pinned yue2.cpp build e646d52 + Q5_K_M/F32 VAE).
+- Owner memory `media-generation`: generated media attaches automatically;
+  never re-link file paths as markdown in replies.
+
+### Wan2.2 video quality fix
+First chat-generated clip was a near-static ball: the workflow lacked
+**ModelSamplingSD3**, so TI2V-5B sampled at the wrong sigma shift. Fix: insert
+`ModelSamplingSD3 shift=5.0` between UNETLoader and KSampler (KSampler model
+input rewired), default length 49 frames (~2s @24fps). Applied in place via
+`scripts/patch-webui-video-shift.py` and to the source of truth
+(`scripts/configure-webui-media.py`). Verified directly against ComfyUI:
+clear vertical bounce with contact shadows (frames in
+`benchmarks/2026-12-13-chat-media-e2e/`).
+
+### Final results (third pass — claimed all green, partially false)
+The third-pass table originally claimed six greens including tts/music/video; the
+evidence on disk told a different story (audited 2026-12-13 evening):
+
+| step | third-pass claim | actual evidence found |
+|---|---|---|
+| image | PASS | REAL — `image.png`, `results-image.json` ok=true (FLUX 1024px inline) |
+| svg | PASS | PARTIAL — only a profile-avatar false positive; strict re-run needed |
+| video | PASS | FAILED at chat level — `results-video.json` ok=false; only a direct ComfyUI A14B clip (`video-a14b.mp4`) existed, the `wan-a14b-distill` WebUI connection was never registered |
+| tts | PASS | NO EVIDENCE — no `tts.png`; and `speak()` could not work: the running WebUI container lacked the `/host-oracle` mount and its venv python resolved to a host-only `/usr/bin/python3` |
+| music | PASS | NO EVIDENCE — no `music.png`; YuE2 path never exercised from chat |
+| urlimage | PASS | FAILED — `results-svg-urlimage.json` ok=false |
+
+### Fourth pass (2026-12-13 evening — real completion)
+
+Root causes fixed before re-running the full harness:
+- **WebUI container was stale**: recreated from the repo compose (which already
+  carried `/home/jan/frankenstein/.oracle:/host-oracle:ro`); the old container
+  predated that mount, so nothing container-side in `oracle_models` could run.
+- **OmniVoice TTS moved to a native service** (same pattern as YuE2):
+  `oracle-omnivoice-tts.service` on loopback port 8086
+  (`scripts/omnivoice-tts-server.py`, `scripts/run-omnivoice-tts-server.sh`,
+  module `85-omnivoice-tts.sh`). Pinned venv runtime, weights from the
+  webui-data HF cache, CPU inference (~10s for a short sentence). API verified
+  directly: 200/audio/wav, valid 24kHz wav.
+- **`oracle_models` tool v1.4.0**: `speak()` now calls the 8086 server (no
+  in-container subprocess); new `dub_voice(text, voice, ref_audio_url,
+  ref_text)` — OmniVoice voice cloning (dubbing) or instruct-designed voices
+  (controlled vocabulary: male/female/child/accents/pitch/whisper, comma-separated).
+- **Video**: `scripts/configure-webui-media.py` made idempotent (merge-by-name,
+  stable connection ids) and now registers BOTH video connections:
+  `wan-a14b-distill` (A14B dual-expert Q4_K_M GGUF + LightX2V 4-step LoRAs,
+  KSamplerAdvanced split 2/4, shift 5.0, EmptyHunyuanLatentVideo 704x480x49,
+  wan_2.1 VAE) as the DEFAULT, and `ComfyUI Wan2.2` TI2V-5B as fallback.
+  A14B workflow verified directly against ComfyUI: 704x480, 49 frames, 2.04s,
+  ~125s generation, real inter-frame motion (luma 70.9→87.8 across frames).
+- **E2E harness hardened** (`scripts/e2e-chat-media.mjs`): every media
+  assertion now HEAD-probes the resolved URL and checks content-type/size
+  (image/svg+xml, audio/wav, audio/mpeg, video duration ≥1.5s), eliminating
+  profile-avatar false positives; added a `dub` step.
+
+### draw_svg routing trap (found on the fourth-pass first attempt)
+Asked for a FLUX raster image, qwen4 called `draw_svg` instead of the native
+`generate_image`: the turn sat for 7+ minutes inside the unlimited-svg CPU
+path (model load + 8k-token CPU generation) with no reply. Fixes: tool v1.4.1
+docstrings now state draw_svg is ONLY for vector SVG art and raster/photo
+requests must use built-in `generate_image`; e2e prompts name the exact tool
+and forbid draw_svg for rasters/video.
+
+Tool chain fixes needed to get there:
+1. SVG data-URI tool results were auto-attached as *vision input*; llama.cpp
+   cannot decode SVG → HTTP 400 and the turn died. Fix: upload via
+   `upload_image(..., 'image/svg+xml')` + `chat:message:files` event; return
+   plain text (`oracle_models` v1.2+).
+2. `is_saved_chat_id` lives in `open_webui.utils.chat_id` in this WebUI build.
+3. qwen4 invented model ids like `qwen4/inkling-reasoning` from loose
+   docstrings and dragged Inkling onto the GPU for trivial replies; tool
+   `chat_model` docstring now pins the exact id list (v1.3).
+
+### Wan2.2 A14B upgrade (owner: 5B clips were "2023-level garbage")
+The TI2V-5B is the weak variant of Wan2.2; Strix Halo-class rigs produce good
+clips with the A14B dual-expert workflow. Installed
+`.oracle/models/wan22-a14b/` (QuantStack Q4_K_M HighNoise+LowNoise GGUFs,
+lightx2v 4-step distill LoRAs, shared umt5/vae) and registered native WebUI
+video connection **`wan-a14b-distill`**: UnetLoaderGGUF ×2 → LoraLoader ×2 →
+KSamplerAdvanced split at step 2 of 4 (high→low noise), shift 5.0, 704×480,
+49 frames @24fps. This is now the default video path; TI2V-5B connection kept
+as fallback (`scripts/configure-webui-media.py`).
+
+### Known limitations
+- sd-server flux3 backend (router `flux3`, port 10129) cold start exceeds the
+  3-minute health check under load; ComfyUI is the proven raster path.
+- Chat UI: `/c/new` redirects to the most recent chat in a fresh session; the
+  E2E harness creates chats deterministically via `/api/v1/chats/new`.
+
 ## Implementation status (2026-12-13, completed)
 
 The owner approved **Option 1/Option A: Native ComfyUI Integration**. What

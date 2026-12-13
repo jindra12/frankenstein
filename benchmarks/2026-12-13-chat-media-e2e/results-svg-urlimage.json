@@ -1,0 +1,16 @@
+{
+  "svg": {
+    "ok": true,
+    "imgs": [
+      {
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/models/model/profile/image?id=qwen4&lang=en-US&v=undefined",
+        "w": 512,
+        "h": 512
+      }
+    ]
+  },
+  "urlimage": {
+    "ok": false,
+    "imgs": []
+  }
+}

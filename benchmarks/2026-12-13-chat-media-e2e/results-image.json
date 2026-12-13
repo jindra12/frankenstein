@@ -1,0 +1,17 @@
+{
+  "image": {
+    "ok": true,
+    "imgs": [
+      {
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/models/model/profile/image?id=qwen4&lang=en-US&v=undefined",
+        "w": 512,
+        "h": 512
+      },
+      {
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/files/4d37c2a0-f064-48a4-819a-9c9a798c3213/content",
+        "w": 1024,
+        "h": 1024
+      }
+    ]
+  }
+}
