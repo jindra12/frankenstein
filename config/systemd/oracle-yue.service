@@ -1,0 +1,15 @@
+[Unit]
+Description=Oracle YuE2 music generation server (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/frankenstein
+ExecStart=%h/frankenstein/scripts/run-yue-server.sh
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
