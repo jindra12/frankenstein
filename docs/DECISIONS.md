@@ -64,3 +64,19 @@ remains the scope; these record explicit subsequent owner instructions.
   Qwen/Inkling weight directories and active registrations must be removed.
   Keep menu labels in configuration; model weight files must remain byte-identical
   to their pinned upstream checksums.
+
+- On 2026-12-13 the owner approved Option 1 (native ComfyUI integration) for
+  WebUI media generation and directed autonomous completion of both tracks:
+  media generation AND image display from links. ComfyUI 0.48.0 is deployed as
+  the persistent loopback service `oracle-comfyui.service` with FLUX-3 image
+  and Wan2.2 video workflows validated end-to-end through WebUI's native
+  connections (see docs/MEDIA-GENERATION.md). For URL/image display, the
+  owner approved all three enhancement paths: model guidance via memories,
+  user documentation, and tooling — delivered as an enhanced `fetch_url` tool
+  with image extraction plus updated product-guidance memory (see
+  docs/URL-IMAGE-DISPLAY.md).
+
+- Owner directive on 2026-12-13: once an approach is approved, proceed without
+  per-step permission checks until the task is finished; only re-confirm steps
+  touching the model serving stack, llama-swap configuration, reboots or the
+  agent's own session. This autonomy policy is recorded in AGENTS.md.

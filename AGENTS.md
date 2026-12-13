@@ -43,6 +43,15 @@ a specific question or uncertainty blocks it. Never reboot without approval.
 Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
 
+Autonomy within approved work (owner directive 2026-12-13): once an approach is
+approved, do NOT keep asking permission for each step — proceed until the task
+is finished. Routine operational actions that cannot disturb the serving path
+to here (e.g. installing pure-additive Python packages into idle pinned
+runtimes, deploying approved services on loopback) need no confirmation.
+Approval is still mandatory whenever a step touches the model serving stack,
+llama-swap config, reboots, or anything that could interrupt the agent's own
+session.
+
 When asked how to do something in an app/UI, look up the exact current steps
 (web search/docs) instead of giving vague directions. If documentation proves
 insufficient or contradictory, go through the actual source code instead of
