@@ -132,86 +132,87 @@ flux3_nodes = [
 ]
 
 # ============================================================================
-# VIDEO GENERATION: Wan2.2 Workflow
+# VIDEO GENERATION: Wan2.2 A14B dual-expert distill (single connection)
 # ============================================================================
-wan22_workflow = {
-    "1": {
-        "inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"},
-        "class_type": "UNETLoader",
-        "_meta": {"title": "Load Wan2.2 Model"}
-    },
-    "2": {
-        "inputs": {"clip_name": "umt5-xxl-wan.gguf", "type": "wan"},
-        "class_type": "CLIPLoaderGGUF",
-        "_meta": {"title": "Load Text Encoder"}
-    },
-    "3": {
-        "inputs": {"vae_name": "wan2.2-vae.safetensors"},
-        "class_type": "VAELoader",
-        "_meta": {"title": "Load VAE"}
-    },
-    "4": {
-        "inputs": {"text": "", "clip": ["2", 0]},
-        "class_type": "CLIPTextEncode",
-        "_meta": {"title": "Positive Prompt"}
-    },
-    "5": {
-        "inputs": {"text": "blurry, low quality, distorted, ugly", "clip": ["2", 0]},
-        "class_type": "CLIPTextEncode",
-        "_meta": {"title": "Negative Prompt"}
-    },
-    "6": {
-        "inputs": {"width": 704, "height": 480, "length": 33, "batch_size": 1, "vae": ["3", 0]},
-        "class_type": "Wan22ImageToVideoLatent",
-        "_meta": {"title": "Video Latent"}
-    },
-    "7": {
-        "inputs": {
-            "seed": 0, "steps": 20, "cfg": 5.0,
-            "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0,
-            "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0]
-        },
-        "class_type": "KSampler",
-        "_meta": {"title": "KSampler"}
-    },
-    "8": {
-        "inputs": {"samples": ["7", 0], "vae": ["3", 0]},
-        "class_type": "VAEDecode",
-        "_meta": {"title": "VAE Decode"}
-    },
-    "9": {
-        "inputs": {"fps": 24, "images": ["8", 0]},
-        "class_type": "CreateVideo",
-        "_meta": {"title": "Create Video"}
-    },
-    "10": {
-        "inputs": {"filename_prefix": "ComfyUI", "format": "auto", "codec": "auto", "video": ["9", 0]},
-        "class_type": "SaveVideo",
-        "_meta": {"title": "Save Video"}
-    }
+wan_a14b_workflow = {
+    "1": {"inputs": {"unet_name": "Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf", "weight_dtype": "default"},
+          "class_type": "UnetLoaderGGUF", "_meta": {"title": "Load A14B High Noise"}},
+    "2": {"inputs": {"lora_name": "wan2.2_t2v_A14b_high_lightx2v_4step.safetensors", "strength_model": 1.0, "model": ["1", 0]},
+          "class_type": "LoraLoaderModelOnly", "_meta": {"title": "LightX2V High LoRA"}},
+    "3": {"inputs": {"shift": 5.0, "model": ["2", 0]},
+          "class_type": "ModelSamplingSD3", "_meta": {"title": "Sigma Shift High"}},
+    "4": {"inputs": {"unet_name": "Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf", "weight_dtype": "default"},
+          "class_type": "UnetLoaderGGUF", "_meta": {"title": "Load A14B Low Noise"}},
+    "5": {"inputs": {"lora_name": "wan2.2_t2v_A14b_low_lightx2v_4step.safetensors", "strength_model": 1.0, "model": ["4", 0]},
+          "class_type": "LoraLoaderModelOnly", "_meta": {"title": "LightX2V Low LoRA"}},
+    "6": {"inputs": {"shift": 5.0, "model": ["5", 0]},
+          "class_type": "ModelSamplingSD3", "_meta": {"title": "Sigma Shift Low"}},
+    "7": {"inputs": {"clip_name": "umt5-xxl-wan.gguf", "type": "wan"},
+          "class_type": "CLIPLoaderGGUF", "_meta": {"title": "Load Text Encoder"}},
+    "8": {"inputs": {"vae_name": "wan_2.1_vae.safetensors"},
+          "class_type": "VAELoader", "_meta": {"title": "Load VAE"}},
+    "9": {"inputs": {"text": "", "clip": ["7", 0]},
+          "class_type": "CLIPTextEncode", "_meta": {"title": "Positive Prompt"}},
+    "10": {"inputs": {"text": "blurry, low quality, distorted, ugly, static, frozen", "clip": ["7", 0]},
+           "class_type": "CLIPTextEncode", "_meta": {"title": "Negative Prompt"}},
+    "11": {"inputs": {"width": 704, "height": 480, "length": 49, "batch_size": 1},
+           "class_type": "EmptyHunyuanLatentVideo", "_meta": {"title": "Video Latent"}},
+    "12": {"inputs": {"seed": 0, "steps": 4, "cfg": 1.0, "sampler_name": "uni_pc", "scheduler": "simple",
+                      "denoise": 1.0, "model": ["3", 0], "positive": ["9", 0], "negative": ["10", 0],
+                      "latent_image": ["11", 0], "add_noise": "enable", "noise_seed": 0,
+                      "start_at_step": 0, "end_at_step": 2, "return_with_leftover_noise": "enable"},
+           "class_type": "KSamplerAdvanced", "_meta": {"title": "High Noise Sampler"}},
+    "13": {"inputs": {"seed": 0, "steps": 4, "cfg": 1.0, "sampler_name": "uni_pc", "scheduler": "simple",
+                      "denoise": 1.0, "model": ["6", 0], "positive": ["9", 0], "negative": ["10", 0],
+                      "latent_image": ["11", 0], "add_noise": "disable", "noise_seed": 0,
+                      "start_at_step": 2, "end_at_step": 4, "return_with_leftover_noise": "disable"},
+           "class_type": "KSamplerAdvanced", "_meta": {"title": "Low Noise Sampler"}},
+    "14": {"inputs": {"samples": ["13", 0], "vae": ["8", 0]},
+           "class_type": "VAEDecode", "_meta": {"title": "VAE Decode"}},
+    "15": {"inputs": {"fps": 24, "images": ["14", 0]},
+           "class_type": "CreateVideo", "_meta": {"title": "Create Video"}},
+    "16": {"inputs": {"filename_prefix": "wan-a14b", "format": "auto", "codec": "auto", "video": ["15", 0]},
+           "class_type": "SaveVideo", "_meta": {"title": "Save Video"}}
 }
 
-# Node mappings for video generation
-wan22_nodes = [
+wan_a14b_nodes = [
     {"type": "model", "key": "unet_name", "node_ids": ["1"]},
-    {"type": "prompt", "key": "text", "node_ids": ["4"]},
-    {"type": "negative_prompt", "key": "text", "node_ids": ["5"]},
-    {"type": "width", "key": "width", "node_ids": ["6"]},
-    {"type": "height", "key": "height", "node_ids": ["6"]},
-    {"type": "length", "key": "length", "node_ids": ["6"]},
-    {"type": "seed", "key": "seed", "node_ids": ["7"]},
-    {"type": "steps", "key": "steps", "node_ids": ["7"]}
+    {"type": "prompt", "key": "text", "node_ids": ["9"]},
+    {"type": "negative_prompt", "key": "text", "node_ids": ["10"]},
+    {"type": "width", "key": "width", "node_ids": ["11"]},
+    {"type": "height", "key": "height", "node_ids": ["11"]},
+    {"type": "length", "key": "length", "node_ids": ["11"]},
+    {"type": "seed", "key": "noise_seed", "node_ids": ["12", "13"]}
 ]
 
+# Node mappings for video generation
 # ============================================================================
-# Configure Connections
+# Configure Connections (idempotent: merge by name, reuse existing ids)
 # ============================================================================
 current_time = int(time.time())
 
-# Image generation connection
-image_connection_id = str(uuid.uuid4())
-image_connection = {
-    "id": image_connection_id,
+existing_images, existing_videos = [], []
+for key in ('images.connections', 'videos.connections'):
+    row = cursor.execute('SELECT value FROM config WHERE key=?', (key,)).fetchone()
+    conns = json.loads(row[0]) if row and row[0] else []
+    if key == 'images.connections':
+        existing_images = conns
+    else:
+        existing_videos = conns
+
+
+def upsert(connections, name, factory):
+    for c in connections:
+        if c.get('name') == name:
+            c.update(factory(c['id']))
+            return c
+    conn = factory(str(uuid.uuid4()))
+    connections.append(conn)
+    return conn
+
+
+image_connection = upsert(existing_images, 'ComfyUI FLUX-3', lambda cid: {
+    "id": cid,
     "name": "ComfyUI FLUX-3",
     "type": "comfyui",
     "url": COMFYUI_URL,
@@ -228,40 +229,40 @@ image_connection = {
         "workflow": json.dumps(flux3_workflow),
         "nodes": flux3_nodes,
         "params": {}
-    }
-}
+    }})
 
-# Video generation connection
-video_connection_id = str(uuid.uuid4())
-video_connection = {
-    "id": video_connection_id,
-    "name": "ComfyUI Wan2.2",
+# Single recommended video connection (owner directive 2026-12-13): drop the
+# legacy TI2V-5B duplicate so console and chat resolve one identical config.
+existing_videos = [c for c in existing_videos if c.get('name') != 'ComfyUI Wan2.2']
+
+wan_a14b_connection = upsert(existing_videos, 'wan-a14b-distill', lambda cid: {
+    "id": cid,
+    "name": "wan-a14b-distill",
     "type": "comfyui",
     "url": COMFYUI_URL,
     "key": COMFYUI_KEY,
     "config": {
         "enable": True,
-        "model_ids": ["wan2.2_ti2v_5B_fp16.safetensors"],
+        "model_ids": ["Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf"],
         "access_grants": [{"principal_type": "user", "principal_id": "*", "permission": "read"}],
         "auth_type": "none",
         "headers": {},
         "size": "704x480",
         "seconds": 2,
         "fps": 24.0,
-        "workflow": json.dumps(wan22_workflow),
-        "nodes": wan22_nodes,
+        "workflow": json.dumps(wan_a14b_workflow),
+        "nodes": wan_a14b_nodes,
         "params": {}
-    }
-}
+    }})
 
 # Update database
 updates = [
-    ('images.connections', json.dumps([image_connection])),
-    ('videos.connections', json.dumps([video_connection])),
+    ('images.connections', json.dumps(existing_images)),
+    ('videos.connections', json.dumps(existing_videos)),
     ('image_generation.enable', 'true'),
     ('video_generation.enable', 'true'),
-    ('image_generation.default_model', f'"{image_connection_id}:FLUX-3-Image-Klein-Q8_0.gguf"'),
-    ('video_generation.default_model', f'"{video_connection_id}:wan2.2_ti2v_5B_fp16.safetensors"')
+    ('image_generation.default_model', f'"{image_connection["id"]}:FLUX-3-Image-Klein-Q8_0.gguf"'),
+    ('video_generation.default_model', f'"{wan_a14b_connection["id"]}:Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf"')
 ]
 
 with conn:
@@ -278,7 +279,8 @@ conn.close()
 
 print("✓ WebUI media generation configured successfully")
 print(f"  - Image generation: FLUX-3 via ComfyUI ({COMFYUI_URL})")
-print(f"  - Video generation: Wan2.2 via ComfyUI ({COMFYUI_URL})")
-print(f"  - Default image model: {image_connection_id}:FLUX-3-Image-Klein-Q8_0.gguf")
-print(f"  - Default video model: {video_connection_id}:wan2.2_ti2v_5B_fp16.safetensors")
+print(f"  - Video generation (default): wan-a14b-distill (A14B dual-expert + LightX2V)")
+print("  - Video generation: single comfyui connection wan-a14b-distill")
+print(f"  - Default image model: {image_connection['id']}:FLUX-3-Image-Klein-Q8_0.gguf")
+print(f"  - Default video model: {wan_a14b_connection['id']}:Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf")
 print(f"  - Previous configuration backed up to: {backup_file}")
