@@ -1,0 +1,70 @@
+{
+  "validation_date": "2026-12-13T03:10:00Z",
+  "scope": "URL/image display enhancement: fetch tool with image extraction + model guidance",
+  "deliverables": {
+    "fetch_url_tool_enhancement": {
+      "method": "Tool updated via WebUI tools API (/api/v1/tools/id/fetch_url/update) with owner admin token",
+      "changes": [
+        "Added fetch_with_images function alongside preserved original fetch function (backward compatible)",
+        "Extracts og:image meta tags, product/gallery-classed images, and main content images",
+        "Filters out icons, logos, avatars and small (<100px) images",
+        "Resolves relative/protocol-relative/lazy-loaded (data-src) URLs to absolute",
+        "Returns structured JSON: title, description, cleaned text, prioritized image list, source URL",
+        "Graceful error handling with actionable suggestions on failure"
+      ],
+      "implementation_environment": "WebUI runtime sandbox (Python 3.12, bs4 4.14.3 + lxml verified available)",
+      "backup_location": ".oracle/backups/fetch-url-tool-before-enhancement.json",
+      "functional_tests": {
+        "live_page_text_and_og_extraction": {
+          "url": "https://www.python.org/",
+          "result": "success",
+          "details": "Extracted title, description, 1 og:image (high priority), 100 lines of clean text"
+        },
+        "anti_scraping_handling": {
+          "url": "https://www.raspberrypi.com/products/raspberry-pi-5/",
+          "result": "graceful_error",
+          "details": "403 Forbidden handled with structured error message and fallback suggestion (documented limitation)"
+        },
+        "backward_compatibility": {
+          "test": "original fetch() function",
+          "result": "success",
+          "details": "Returned 52900 chars from live page; unchanged behavior preserved"
+        },
+        "deterministic_fixture_test": {
+          "method": "Local HTTP server serving product-page fixture inside WebUI container",
+          "assertions_passed": [
+            "Relative and protocol-relative URL resolution to absolute URLs",
+            "Product gallery image extraction (front/side views)",
+            "Lazy-loaded data-src attribute detection",
+            "Filtering of small icons (<100px) and logo images",
+            "Navigation/script/style removal from extracted text",
+            "Main content preservation in clean text output"
+          ],
+          "result": "all assertions passed"
+        }
+      }
+    },
+    "model_guidance_memory": {
+      "method": "Updated existing product-preferences memory via WebUI memories API",
+      "memory_id": "9546b465-6ffb-4187-8ec3-c7c36bf3e2e1",
+      "changes": "Added guidance to use fetch_with_images for product pages and display images inline using markdown syntax ![Product](url)",
+      "result": "successfully updated and confirmed via memories API"
+    },
+    "user_guidance_documentation": {
+      "file": "docs/URL-IMAGE-DISPLAY.md",
+      "content": "Complete user guide: usage examples, extraction capabilities, best practices, technical details, troubleshooting",
+      "result": "created (9.3KB)"
+    }
+  },
+  "infrastructure": {
+    "webui_version": "current production deployment",
+    "tool_sandbox_environment": "Python 3.12 with bs4 4.14.3 and lxml available (verified)",
+    "api_pattern": "oracle.webui_admin owner-token authenticated requests, following established scripts/ patterns"
+  },
+  "notes": [
+    "Original fetch() function fully preserved for backward compatibility",
+    "Sites with anti-scraping measures or heavy JavaScript remain a documented limitation; browser tools recommended as fallback",
+    "Memory-based guidance approach chosen over system-prompt changes: no impact on serving stack, immediately active for the owner's conversations",
+    "All changes made through supported WebUI APIs with backups taken"
+  ]
+}
