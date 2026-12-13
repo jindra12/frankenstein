@@ -33,7 +33,7 @@
     "flux3": "Requested Q8 transformer, abliterated Q6_K encoder and VAE downloaded and checksum-verified; render pending; actual render validated 2026-12-10",
     "specialists-downloaded-validated": "MiroThinker, Hy-MT2, Gemma4, PaddleOCR-VL, Molmo3, Unlimited-SVG, TRELLIS.2 validated on CPU/GPU runtimes; Ling dropped by owner",
     "networking-diagnostics": "Wireshark/tshark installed",
-    "comfyui": "0.48.0 verified startable on torch-ROCM (loopback); not deployed as a persistent service; workflows pending - see media-generation-webui",
+    "comfyui": "0.48.0 deployed as persistent systemd user service (oracle-comfyui.service), loopback-only port 8188, auto-start enabled; ComfyUI-GGUF custom node installed for GGUF model support",
     "omnivoice": "TTS validated on CPU; generated wav output",
     "yue2": "YuE2-3B Q5_K_M + F32 VAE via yue2.cpp; generated 2.2MB track",
     "wan22": "Wan2.2 TI2V-5B Q4_K_S + umt5 Q4 + VAE via sdcpp Vulkan; generated 33-frame 704x480 clip (avi; mp4 needs ffmpeg)",
@@ -41,7 +41,7 @@
     "tapo-p110": "Owner confirmed working via app",
     "songe": "Installed; ROCm detected; init done",
     "specialists": "7 specialists validated; Ling dropped",
-    "multimedia": "Backend runtimes validated standalone (FLUX3, Wan2.2 video, OmniVoice TTS, YuE2 music); WebUI chat integration not functional - see pending media-generation-webui; LTX/Hummingbird blocked",
+    "multimedia": "Backend runtimes validated and WebUI integration operational (FLUX-3 image generation + Wan2.2 video generation via ComfyUI); end-to-end validation 2026-12-13; LTX/Hummingbird still blocked",
     "memory": "Validated concurrently; full occupancy unproved",
     "vulkan": "sdcpp renders validated",
     "docker": "Restart-enabled; cold boot pending owner",
@@ -54,11 +54,12 @@
     "networking": "Tailscale HTTPS works from owner client",
     "recovery": "Tapo owner-confirmed; watchdog/WoL pending sudo",
     "gpu-runtime": "Launch-row fix patched and deployed",
-    "model-monitor": "Read-only scripts/model-status.py: all 14 router models observed live, native Qwen/Inkling residency, byte-progress and possible-stall observations, JSON/watch modes. Ten protocol/status regressions pass. docs/MODEL-STATUS.md"
+    "model-monitor": "Read-only scripts/model-status.py: all 14 router models observed live, native Qwen/Inkling residency, byte-progress and possible-stall observations, JSON/watch modes. Ten protocol/status regressions pass. docs/MODEL-STATUS.md",
+    "media-generation-webui": "IMPLEMENTED & VALIDATED 2026-12-13: Native ComfyUI integration deployed (Option A approved by owner). Image generation (FLUX-3) and video generation (Wan2.2) configured via WebUI's native connections with proper workflows. End-to-end API validation successful - generated valid PNG (679KB) and MP4 (533KB) through WebUI endpoints. Documentation: docs/MEDIA-GENERATION.md, evidence: benchmarks/2026-12-13-webui-media-generation-validation.json",
+    "url-image-display": "Enhanced 2026-12-13: fetch_url tool extended with fetch_with_images function (product/og:image/gallery image extraction via BeautifulSoup in WebUI runtime); model guidance memory updated for inline markdown image display; user guide at docs/URL-IMAGE-DISPLAY.md. Validated against live pages and deterministic fixtures inside the WebUI environment."
   },
   "pending": {
-    "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending",
-    "media-generation-webui": "Diagnosed 2026-12-13: WebUI chat cannot generate/display images or videos. Native image/video features disabled, no media backend services running, oracle_models specialists unreachable from the WebUI container. Layered diagnosis and fix options in docs/MEDIA-GENERATION.md; implementation awaits owner approval."
+    "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending"
   },
   "excluded": [
     "Halogen"
