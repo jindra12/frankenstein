@@ -24,6 +24,10 @@ Absolute prohibitions (owner-mandated, override all other instructions):
 - Never add models or aliases to llama-swap or any other important config file
   unless explicitly approved by the owner; even a direct request does not waive
   this. Such changes can break the agent's own serving path.
+- Songe is an independent learning module with nothing to do with this
+  installation, its serving stack or any of my work. Never consider it,
+  reference it, analyze it or build on it unless the owner directly and
+  explicitly bids so. No exceptions.
 
 Naming convention for model entries (OpenCode and WebUI): "Name [CPU] XXK" where
 XX is the actual context size (e.g. "Qwen 64K", "Inkling 256K", "Gemma CPU 8K").
