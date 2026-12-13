@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-13",
+  "runtime": "Magnitude 0.3.29 stock upstream",
+  "passed": false,
+  "known_failures": [],
+  "models": {
+    "qwen4": {
+      "chat": {
+        "seconds": 0.3862386659893673,
+        "response": {
+          "id": "chatcmpl-icn-1",
+          "object": "chat.completion",
+          "created": 1797162564,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "391"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 37,
+            "completion_tokens": 4,
+            "total_tokens": 41,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 37,
+            "prompt_ms": 240.311523,
+            "time_to_first_token_ms": 258.04357799999997,
+            "prompt_per_token_ms": 6.494906027027027,
+            "prompt_per_second": 153.9668158151534,
+            "predicted_n": 4,
+            "predicted_ms": 83.600018,
+            "predicted_per_token_ms": 27.86667266666667,
+            "predicted_per_second": 35.88515973764503,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.160433
+          }
+        }
+      },
+      "literal_media_tokens": {
+        "seconds": 4.075313173001632,
+        "response": {
+          "id": "chatcmpl-icn-2",
+          "object": "chat.completion",
+          "created": 1797162565,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "The image shows a **bar chart** (or column chart) with the following features:\n\n- **Vertical axis (Y-axis)** labeled from 0 to 10 in increments of 1.\n- **Horizontal axis (X-axis)** has no visible labels or categories \u2014 just tick marks under each bar.\n- There are **five vertical bars**, each reaching different heights:\n  - First bar: ~9.5\n  - Second bar: ~7.5\n  - Third bar: ~6.5\n  - Fourth bar: ~8.5\n  - Fifth bar: ~4.5\n\nThe chart appears to be hand-drawn or sketched, as indicated by the rough lines and informal style. It\u2019s likely used for illustrative purposes \u2014 perhaps to show comparison between unnamed categories or time periods.\n\nThere is also a small circular icon with an \u201ci\u201d in the top-left corner, suggesting this"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 35,
+            "completion_tokens": 192,
+            "total_tokens": 227,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 35,
+            "prompt_ms": 183.669964,
+            "time_to_first_token_ms": 186.339475,
+            "prompt_per_token_ms": 5.247713257142857,
+            "prompt_per_second": 190.55919235656845,
+            "predicted_n": 192,
+            "predicted_ms": 3859.127607,
+            "predicted_per_token_ms": 20.204856581151834,
+            "predicted_per_second": 49.49305113765833,
+            "sampler_ms": 0.0,
+            "parser_ms": 4.1900189999999995,
+            "draft_n": 102,
+            "draft_n_accepted": 80
+          }
+        }
+      },
+      "tools": {
+        "seconds": 1.7636862189974636,
+        "response": {
+          "id": "chatcmpl-icn-3",
+          "object": "chat.completion",
+          "created": 1797162569,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_cf6ad92513210d82fdd1c651e7a1a9f9",
+                    "type": "function",
+                    "function": {
+                      "name": "add",
+                      "arguments": "{\"a\":17,\"b\":23}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 200,
+            "completion_tokens": 37,
+            "total_tokens": 237,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 200,
+            "prompt_ms": 470.881872,
+            "time_to_first_token_ms": 1008.232,
+            "prompt_per_token_ms": 2.35440936,
+            "prompt_per_second": 424.7349747199442,
+            "predicted_n": 37,
+            "predicted_ms": 633.095802,
+            "predicted_per_token_ms": 17.5859945,
+            "predicted_per_second": 56.863431863350115,
+            "sampler_ms": 0.0,
+            "parser_ms": 1.823126,
+            "draft_n": 18,
+            "draft_n_accepted": 18
+          }
+        }
+      },
+      "tool_roundtrip": {
+        "seconds": 0.500856908998685,
+        "response": {
+          "id": "chatcmpl-icn-4",
+          "object": "chat.completion",
+          "created": 1797162570,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "The result of adding 17 and 23 is **40**."
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 251,
+            "completion_tokens": 17,
+            "total_tokens": 268,
+            "prompt_tokens_details": {
+              "cached_tokens": 237
+            }
+          },
+          "timings": {
+            "cache_n": 237,
+            "prompt_n": 14,
+            "prompt_ms": 146.683714,
+            "time_to_first_token_ms": 155.370729,
+            "prompt_per_token_ms": 10.477408142857144,
+            "prompt_per_second": 95.44345188859889,
+            "predicted_n": 17,
+            "predicted_ms": 306.948802,
+            "predicted_per_token_ms": 19.184300125,
+            "predicted_per_second": 52.12595682324898,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.478981,
+            "draft_n": 7,
+            "draft_n_accepted": 7
+          }
+        }
+      },
+      "vision": {
+        "seconds": 3.2590865259990096,
+        "response": {
+          "id": "chatcmpl-icn-5",
+          "object": "chat.completion",
+          "created": 1797162571,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "red"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 102,
+            "completion_tokens": 2,
+            "total_tokens": 104,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 102,
+            "prompt_ms": 3156.515423,
+            "time_to_first_token_ms": 3168.4609149999997,
+            "prompt_per_token_ms": 30.946229637254902,
+            "prompt_per_second": 32.31411424660731,
+            "predicted_n": 2,
+            "predicted_ms": 29.15689,
+            "predicted_per_token_ms": 29.15689,
+            "predicted_per_second": 34.29721071074453,
+            "sampler_ms": 0.0,
+            "parser_ms": 0.09222599999999999
+          }
+        }
+      },
+      "generation": {
+        "seconds": 3.779749356996035,
+        "response": {
+          "id": "chatcmpl-icn-6",
+          "object": "chat.completion",
+          "created": 1797162574,
+          "model": "local:hf-snapshot-q5_k_m:5976a23cc767",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "```python\ndef fibonacci(n):\n    \"\"\"Return a list of the first n Fibonacci numbers.\n\n    Args:\n        n (int): The number of Fibonacci numbers to generate. Must be non-negative.\n\n    Returns:\n        list[int]: A list containing the first n Fibonacci numbers,\n                   starting from 0 and 1.\n\n    Raises:\n        ValueError: If n is negative.\n\n    Examples:\n        >>> fibonacci(0)\n        []\n        >>> fibonacci(1)\n        [0]\n        >>> fibonacci(5)\n        [0, 1, 1, 2, 3]\n        >>> fibonacci(8)\n        [0, 1, 1, 2, 3, 5, 8, 13]\n        >>> fibonacci(10)\n        [0, 1, 1, 2, 3"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 192,
+            "total_tokens": 235,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 43,
+            "prompt_ms": 181.364968,
+            "time_to_first_token_ms": 184.040078,
+            "prompt_per_token_ms": 4.2177899534883725,
+            "prompt_per_second": 237.0909910231396,
+            "predicted_n": 192,
+            "predicted_ms": 3547.217197,
+            "predicted_per_token_ms": 18.571817785340315,
+            "predicted_per_second": 53.84502537976391,
+            "sampler_ms": 0.0,
+            "parser_ms": 3.81089,
+            "draft_n": 112,
+            "draft_n_accepted": 96
+          }
+        }
+      },
+      "draft_tokens_accepted": 201
+    },
+    "inkling": {}
+  },
+  "scope": "Short routed inference and tool round-trip; not full-context residency proof"
+}

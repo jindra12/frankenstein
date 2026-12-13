@@ -80,3 +80,10 @@ remains the scope; these record explicit subsequent owner instructions.
   per-step permission checks until the task is finished; only re-confirm steps
   touching the model serving stack, llama-swap configuration, reboots or the
   agent's own session. This autonomy policy is recorded in AGENTS.md.
+
+- Owner directive on 2026-12-13 (task-completion policy): when working on
+  deep-research/batch tasks, always pick up new tasks and continue
+  until the entire job is fully done.
+  Never stop after a partial portion — no pausing after a batch, round or
+  sub-goal. Proceed through all remaining work unless truly blocked or owner
+  approval is mandatory. Recorded in AGENTS.md (Deep research guidance).

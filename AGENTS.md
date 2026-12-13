@@ -138,3 +138,11 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
 ### Owner approvals
 Any change to parallelism strategy, worker concurrency limits, or additions of
 new worker runtimes requires owner approval before overnight autonomous runs.
+
+### Task completion directive (owner, 2026-12-13)
+When running deep-research/batch tasks,
+ALWAYS pick up the next available task and keep going until the whole
+job is fully done. Never stop after finishing only a portion of the work — not
+after a batch, a round or any sub-goal. Continue through every remaining task
+(claims renewals, reviews, adjudications, integration) until nothing pending
+remains; only pause if genuinely blocked or owner approval is mandatory.

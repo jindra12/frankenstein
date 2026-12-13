@@ -16,7 +16,8 @@ import urllib.request
 os.umask(0o077)
 root = Path(__file__).resolve().parents[1]
 action, version = sys.argv[1:]
-assert re.fullmatch(r'\d+\.\d+\.\d+', version)
+if action != 'latest':
+    assert re.fullmatch(r'\d+\.\d+\.\d+', version)
 base = f'https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%40{version}'
 lock = root / 'config/magnitude.lock.json'
 backup_root = root / '.oracle/backups/magnitude-upgrade'
