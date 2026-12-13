@@ -25,5 +25,5 @@ if target.exists() and target.read_text()!=content:
  backup.mkdir(parents=True,exist_ok=True);shutil.copy2(target,backup/'opencode.json')
 if not target.exists() or target.read_text()!=content:
  temporary=target.with_suffix('.json.tmp');temporary.write_text(content);temporary.replace(target)
-print('Local OpenCode configured: pinned Tenet Qwen and original Inkling, through 127.0.0.1:10110.')
+print('Local OpenCode configured: pinned Qwen checkpoint and original Inkling, through 127.0.0.1:10110.')
 PY

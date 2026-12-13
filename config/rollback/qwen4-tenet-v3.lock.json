@@ -1,0 +1,44 @@
+{
+  "id": "tenet-v3",
+  "requested": "Tenet Qwen4 35B A3B Abliterated Unslop v3 Q5_K_M",
+  "license": "apache-2.0",
+  "processor": "gpu",
+  "runtime_target": "Magnitude",
+  "source": {
+    "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+    "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c"
+  },
+  "artifacts": [
+    {
+      "role": "weights",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
+      "source_filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
+      "bytes": 41630722656,
+      "sha256": "66f8b27d64e0f18225953ef4b850c8a0564b3c9d7025652c613728d046ab33b4"
+    },
+    {
+      "role": "mtp_q8",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
+      "source_filename": "MTP/mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
+      "bytes": 2006806112,
+      "sha256": "6fe007d2cd77cbd714071363e563f8257cc61d902147476d86694e2e74d42261"
+    },
+    {
+      "role": "vision_projector",
+      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
+      "filename": "mmproj-model-f16.gguf",
+      "source_filename": "mmproj-model-f16.gguf",
+      "bytes": 902821920,
+      "sha256": "5750fc2de5d6de6053e58280abf48f74d804e0c8e568cccab530b06ea143b851"
+    }
+  ],
+  "conversation_context_target": 65536,
+  "deep_context_target": 524288,
+  "inference_validated": true,
+  "compatibility_status": "Magnitude 0.3.26 Vulkan: chat, automatic tools, structured output, streaming and F16-projector vision validated through qwen4; filled 512K context not validated."
+}

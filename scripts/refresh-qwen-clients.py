@@ -10,7 +10,8 @@ os.umask(0o077)
 root=Path(__file__).resolve().parents[1]
 backup=root/'.oracle/backups/qwen-client-mapping'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 selected=json.loads((root/'.oracle/registry/qwen4-runtime.json').read_text())
-assert selected['id']=='tenet-v3'
+pinned=json.loads((root/'config/qwen4.lock.json').read_text())
+assert selected['id']==pinned['id'], 'Qwen client mapping must follow the pinned checkpoint lock'
 for index,path in enumerate([Path.home()/'.config/opencode/opencode.json',root/'.oracle/opencode/config/opencode/opencode.json']):
     if not path.exists():continue
     data=json.loads(path.read_text());before=json.dumps(data,sort_keys=True)

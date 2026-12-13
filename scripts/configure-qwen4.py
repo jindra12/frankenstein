@@ -22,27 +22,32 @@ for artifact in lock['artifacts']:
 by_role={artifact['role']:artifact for artifact in lock['artifacts']}
 binary=Path.home()/'.magnitude/bin/magnitude'
 subprocess.run([str(binary),'models','folders','add',str(folder)],check=True)
+quantization=lock.get('quantization','')
 for attempt in range(60):
     data=json.loads(subprocess.check_output([str(binary),'models','list','--all','--json'],text=True))
     settled=not data.get('initializing',False) and data.get('preparation',{}).get('assessment',{}).get('complete',False)
-    candidates=[m for m in data['models'] if m.get('origin',{}).get('source',{}).get('path')==str(folder)
-                and m['presentation']['variantLabel']=='Q5_K_M']
+    candidates=[m for m in data['models'] if m.get('origin',{}).get('source',{}).get('path')==str(folder)]
     rejected=[m for m in data.get('unsupported',[]) if m.get('origin',{}).get('source',{}).get('path')==str(folder)]
     if settled and rejected:raise RuntimeError('Native compatibility rejection: '+str(rejected))
     if settled and len(candidates)==1:break
     time.sleep(2)
-assert len(candidates)==1,'Expected the exact pinned local Tenet Q5_K_M variant'
-model_id=candidates[0]['modelId']
+assert len(candidates)==1,'Expected exactly one local variant from the pinned Qwen folder'
+model=candidates[0]
+if quantization:
+    assert model['presentation']['variantLabel']==quantization,\
+        'Unexpected native variant label: '+model['presentation']['variantLabel']
+model_id=model['modelId']
 subprocess.run([str(binary),'models','context',model_id,'512k'],check=True)
 subprocess.run([str(binary),'models','drafter',model_id,'built-in'],check=True)
 registry=ROOT/'.oracle/registry/qwen4-runtime.json'
 pin=json.loads((ROOT/'config/magnitude.lock.json').read_text())
+mtp_artifact=by_role.get('mtp_q8')
 atomic_json(registry,{'id':lock['id'],'runtime_model_id':model_id,'processor':'gpu',
     'runtime':'magnitude-'+pin['version']+'-vulkan',
     'conversation_context':lock['conversation_context_target'],
     'deep_context_target':lock['deep_context_target'],'deep_context_validated':False,
-    'checkpoint_source':lock['source'], 'quantization':'Q5_K_M',
+    'checkpoint_source':lock['source'], 'quantization':quantization or model['presentation']['variantLabel'],
     'vision_projector':str(folder/by_role['vision_projector']['filename']),
-    'mtp_file':str(folder/by_role['mtp_q8']['filename']),
+    'mtp_file':str(folder/mtp_artifact['filename']) if mtp_artifact else None,
     'speculation_default':'native-mtp','actual_inference_validated':False})
 print(model_id)

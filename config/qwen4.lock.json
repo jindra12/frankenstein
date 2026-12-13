@@ -1,44 +1,45 @@
 {
-  "id": "tenet-v3",
-  "requested": "Tenet Qwen4 35B A3B Abliterated Unslop v3 Q5_K_M",
+  "id": "swift-heretic-q5",
+  "requested": "Swift Qwen4 35B A3B Uncensored Heretic UD-Q5_K_XL (owner-directed checkpoint update, 2026-12-13)",
   "license": "apache-2.0",
   "processor": "gpu",
   "runtime_target": "Magnitude",
   "source": {
-    "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
-    "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c"
+    "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
+    "revision": "6e756eda6afacf513878395e435ba72364288f1d"
   },
   "artifacts": [
     {
       "role": "weights",
-      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
-      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
-      "filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
-      "source_filename": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q5_K_M.gguf",
-      "bytes": 41630722656,
-      "sha256": "66f8b27d64e0f18225953ef4b850c8a0564b3c9d7025652c613728d046ab33b4"
+      "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
+      "revision": "6e756eda6afacf513878395e435ba72364288f1d",
+      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00001-of-00002.gguf",
+      "source_filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00001-of-00002.gguf",
+      "bytes": 27838636640,
+      "sha256": "d10925d65771c3a5ad151ae09ff7f4e4c1a913dc142c9b845e82bbc45d3498c4"
     },
     {
-      "role": "mtp_q8",
-      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
-      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
-      "filename": "mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
-      "source_filename": "MTP/mtp-Tenet-Qwen4-35B-A3B-v3-Q8_0.gguf",
-      "bytes": 2006806112,
-      "sha256": "6fe007d2cd77cbd714071363e563f8257cc61d902147476d86694e2e74d42261"
+      "role": "weights_shard2",
+      "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
+      "revision": "6e756eda6afacf513878395e435ba72364288f1d",
+      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00002-of-00002.gguf",
+      "source_filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00002-of-00002.gguf",
+      "bytes": 15360344256,
+      "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
     },
     {
       "role": "vision_projector",
-      "repository": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
-      "revision": "cdba01bc8e8e32bbb1922e432d81f07ae16fab3c",
-      "filename": "mmproj-model-f16.gguf",
-      "source_filename": "mmproj-model-f16.gguf",
-      "bytes": 902821920,
-      "sha256": "5750fc2de5d6de6053e58280abf48f74d804e0c8e568cccab530b06ea143b851"
+      "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
+      "revision": "6e756eda6afacf513878395e435ba72364288f1d",
+      "filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "source_filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "bytes": 902822144,
+      "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
     }
   ],
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
-  "inference_validated": true,
-  "compatibility_status": "Magnitude 0.3.26 Vulkan: chat, automatic tools, structured output, streaming and F16-projector vision validated through qwen4; filled 512K context not validated."
+  "quantization": "UD-Q5_K_XL",
+  "inference_validated": false,
+  "compatibility_status": "Checkpoint replacement directed by owner 2026-12-13; UD-Q5_K_XL sharded GGUF with built-in MTP tensors and unchanged BF16 vision projector. Registration and functional validation pending."
 }
