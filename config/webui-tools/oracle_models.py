@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg).
-version: 1.4.2
+version: 1.4.3
 """
 
 import asyncio
@@ -228,13 +228,32 @@ class Tools:
         try:
             audio = await asyncio.to_thread(_job)
         except Exception as exc:
-            return 'Dubbing failed: ' + str(exc)[:400]
+            # OmniVoice 500s on unsupported style combos (e.g. echo/reverb instructs).
+            # Retry once with the auto voice before giving up so a dub always lands.
+            detail = str(exc)[:200]
+            if voice and not ref_audio_url:
+                body2 = json.dumps({'text': text, 'instruct': None,
+                                    'ref_audio_url': None, 'ref_text': None}).encode()
+                req2 = urllib.request.Request(TTS_SERVER + '/tts', data=body2,
+                                              headers={'Content-Type': 'application/json'})
+
+                def _job2():
+                    with urllib.request.urlopen(req2, timeout=900) as resp:
+                        return resp.read()
+
+                try:
+                    audio = await asyncio.to_thread(_job2)
+                    voice = ''
+                except Exception as exc2:
+                    return f'Dubbing failed (styled attempt: {detail}; fallback: {str(exc2)[:200]})'
+            else:
+                return 'Dubbing failed: ' + detail
         from open_webui.models.users import UserModel
         user_model = UserModel(**__user__) if __user__ else None
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, 'audio/wav', '.wav')
-        mode = 'cloned from the reference clip' if ref_audio_url else ('designed voice: ' + voice if voice else 'auto voice')
-        return f'Dubbed speech generated ({mode}; {len(audio)} bytes, {url}) and attached to the chat.'
+        mode = 'cloned from the reference clip' if ref_audio_url else ('designed voice: ' + voice if voice else 'auto voice; requested style unsupported by OmniVoice')
+        return f'Dubbed speech generated ({mode}; {len(audio)} bytes, {url}) and attached to the chat. Tell the user in one short sentence that the audio is attached.'
 
     async def compose_music(self, style: str, lyrics: str = '', duration: float = 20.0,
                             __request__=None, __user__=None, __event_emitter__=None,
