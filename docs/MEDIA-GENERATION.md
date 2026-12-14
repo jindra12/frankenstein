@@ -392,3 +392,40 @@ Evidence dir: `benchmarks/2026-12-13-chat-media-e2e/` (results-audio-2026-12-14.
   `chat.history.messages` as an **id-keyed dict** (not a list).
 - The DOM settle heuristic never fires here; media steps poll the real probe.
 - `speak` sometimes returns mp3, not just wav — filters accept wav|mpeg|mp3.
+
+## Inline audio links + combine_av (2026-12-14, oracle_models v1.5.3)
+
+Owner review of the live chat surfaced two issues, both fixed in
+`config/webui-tools/oracle_models.py` (deployed via
+`scripts/configure-webui-chat-media.py`):
+
+1. **Audio attachments have no inline player.** Open WebUI 0.14.0
+   (`ResponseMessage.svelte`) renders message-file strips only for types
+   `image|video|file`; `audio` falls through to a bare download chip. The
+   HTML-token players (`<audio>URL</audio>` via `HTMLToken.svelte`) render as
+   raw text in this build's message flow. Final behaviour: `speak`,
+   `dub_voice` and `compose_music` now return a markdown playback link
+   (`[▶ Play / download audio](/api/v1/files/<id>/content)`) for the model to
+   echo — verified clickable in the production chat.
+2. **Nonsense filenames** (`generated-None`): `upload_audio` derives the
+   extension from `mimetypes.guess_extension`, which returns None in the
+   container. Attachments now go through `upload_file_handler` directly with
+   explicit names `oracle-audio.wav|mp3` / `oracle-combined.mp4`.
+
+### New tool: `combine_av`
+
+Muxes one video file with one or more audio tracks into a single mp4 with
+separate selectable audio streams (ffmpeg inside the WebUI container; inputs
+resolved from WebUI file URLs/ids via `Files.get_file_by_id`, trying
+`fm.path`, `<path>_<filename>` and dir/filename layouts). Verified E2E in the
+production chat: Wan2.2 bouncing-ball video + YuE2 ukulele song (aac) + OmniVoice
+speech (aac) → `oracle-combined.mp4`, ffprobe: `h264 video + 2× aac audio`,
+12.0 s, 621 KB, delivered with a working play/download link.
+
+### Singing proof (YuE2 is a real singing model)
+
+Whisper ASR (new isolated runtime `.oracle/runtimes/whisper-asr`,
+faster-whisper base.en int8, weights in `.oracle/cache/whisper`) transcribed
+the YuE2 output "cheerful ukulele song about a happy robot": *"I'm a little
+rolled out with a heart of gold, my circuits are humming, I'm brave and bold…"*
+— genuine sung vocals matching generated lyrics, lang confidence 1.0.

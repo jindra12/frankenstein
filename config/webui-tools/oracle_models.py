@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg).
-version: 1.4.3
+version: 1.5.3
 """
 
 import asyncio
@@ -108,13 +108,65 @@ def _run(cmd: list[str], env_extra: dict[str, str] | None = None, timeout: int =
 
 async def attach_audio(request, user_model, chat_id, message_id, emitter, audio_bytes: bytes, content_type: str, filename_ext: str):
     """Register generated audio as a WebUI file and attach it to the current chat message."""
-    from open_webui.utils.files import upload_audio
+    import io
+    from fastapi import UploadFile
+    from open_webui.utils.files import upload_file_handler
+    from open_webui.models.chats import Chats
+    from open_webui.utils.chat_id import is_saved_chat_id
+
+    filename = f'oracle-audio{filename_ext}'
+    metadata = {'chat_id': chat_id, 'message_id': message_id} if chat_id and message_id else {}
+    upload = UploadFile(file=io.BytesIO(audio_bytes), filename=filename,
+                        headers={'content-type': content_type})
+    file_item = await upload_file_handler(request, file=upload, metadata=metadata, process=False, user=user_model)
+    url = request.app.url_path_for('get_file_content_by_id', id=file_item.id)
+    files = [{'type': 'audio', 'url': url, 'name': filename}]
+    if is_saved_chat_id(chat_id) and message_id:
+        db_files = await Chats.add_message_files_by_id_and_message_id(chat_id, message_id, files)
+        if db_files is not None:
+            files = db_files
+    if emitter and files:
+        await emitter({'type': 'chat:message:files', 'data': {'files': files}})
+    return url
+
+
+def _inline_media(tag: str, url: str) -> str:
+    """Return a markdown playback/download link for the model to include verbatim in its reply."""
+    label = {'audio': '▶ Play / download audio', 'video': '▶ Play / download video'}[tag]
+    return f'Include exactly this markdown link verbatim in your reply:\n[{label}]({url})'
+
+
+async def _resolve_upload_path(ref: str) -> str:
+    """Resolve a chat file reference (WebUI file URL or bare id) to its stored path in the container."""
+    from open_webui.models.files import Files
+
+    m = re.search(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', ref or '')
+    if not m:
+        raise ValueError(f'not a WebUI file reference: {ref}')
+    fm = await Files.get_file_by_id(m.group(0))
+    if not fm:
+        raise ValueError(f'file not found: {m.group(0)}')
+    for candidate in (fm.path, f'{fm.path}_{fm.filename}',
+                      os.path.join(os.path.dirname(fm.path), fm.filename)):
+        if os.path.exists(candidate):
+            return candidate
+    raise FileNotFoundError(f'stored file missing for {fm.id} ({fm.path})')
+
+
+async def _attach_video(request, user_model, chat_id, message_id, emitter, video_bytes: bytes, filename: str):
+    """Register a generated video as a WebUI file and attach it to the current chat message."""
+    import io
+    from fastapi import UploadFile
+    from open_webui.utils.files import upload_file_handler
     from open_webui.models.chats import Chats
     from open_webui.utils.chat_id import is_saved_chat_id
 
     metadata = {'chat_id': chat_id, 'message_id': message_id} if chat_id and message_id else {}
-    url = await upload_audio(request, audio_bytes, content_type, metadata, user_model)
-    files = [{'type': 'audio', 'url': url, 'name': f'oracle-audio{filename_ext}'}]
+    upload = UploadFile(file=io.BytesIO(video_bytes), filename=filename,
+                        headers={'content-type': 'video/mp4'})
+    file_item = await upload_file_handler(request, file=upload, metadata=metadata, process=False, user=user_model)
+    url = request.app.url_path_for('get_file_content_by_id', id=file_item.id)
+    files = [{'type': 'video', 'url': url, 'name': filename}]
     if is_saved_chat_id(chat_id) and message_id:
         db_files = await Chats.add_message_files_by_id_and_message_id(chat_id, message_id, files)
         if db_files is not None:
@@ -140,7 +192,8 @@ class Tools:
             'unlimited-svg: draws editable SVG images on CPU (use draw_svg).\n'
             'Media generation: for raster images use the built-in generate_image tool; for video the built-in '
             'generate_video tool; speak() produces speech audio, dub_voice() dubs/clones a voice (OmniVoice), '
-            'compose_music() produces songs (YuE2), draw_svg() only for vector SVG art. '
+            'compose_music() produces songs (YuE2), combine_av() muxes a video with one or more audio tracks '
+            'into a single multi-audio mp4, draw_svg() only for vector SVG art. '
             'Attached audio/images/videos render in chat automatically.\n' + names)
 
     async def chat_model(self, model: str, prompt: str) -> str:
@@ -210,7 +263,7 @@ class Tools:
         user_model = UserModel(**__user__) if __user__ else None
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, 'audio/wav', '.wav')
-        return f'Speech generated and attached to the chat ({len(audio)} bytes, {url}). The user can play it inline.'
+        return (f'Speech generated ({len(audio)} bytes). ' + _inline_media('audio', url))
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', __request__=None, __user__=None, __event_emitter__=None,
@@ -253,7 +306,8 @@ class Tools:
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, 'audio/wav', '.wav')
         mode = 'cloned from the reference clip' if ref_audio_url else ('designed voice: ' + voice if voice else 'auto voice; requested style unsupported by OmniVoice')
-        return f'Dubbed speech generated ({mode}; {len(audio)} bytes, {url}) and attached to the chat. Tell the user in one short sentence that the audio is attached.'
+        return (f'Dubbed speech generated ({mode}; {len(audio)} bytes). Tell the user in one short sentence, then '
+                + _inline_media('audio', url))
 
     async def compose_music(self, style: str, lyrics: str = '', duration: float = 20.0,
                             __request__=None, __user__=None, __event_emitter__=None,
@@ -303,4 +357,46 @@ class Tools:
         ext = '.mp3' if locals().get('content_type') == 'audio/mpeg' else '.wav'
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, locals().get('content_type', 'audio/mpeg'), ext)
-        return f'Music track generated and attached to the chat ({len(audio)} bytes, {url}). The user can play it inline.'
+        return (f'Music track generated ({len(audio)} bytes). ' + _inline_media('audio', url))
+
+    async def combine_av(self, video_url: str, audio_urls: str,
+                         __request__=None, __user__=None, __event_emitter__=None,
+                         __chat_id__=None, __message_id__=None) -> str:
+        """Combine one video clip with one or more audio tracks into a single mp4 file carrying multiple selectable audio streams (e.g. speech narration plus a music bed as separate tracks). video_url: WebUI file URL or id of the video (from generate_video or an uploaded file). audio_urls: comma-separated WebUI file URLs or ids of two or more audio tracks (from speak/dub_voice/compose_music/uploaded files); track order is preserved."""
+        refs = [r.strip() for r in re.split(r'[,\s]+', audio_urls or '') if r.strip()]
+        if not refs:
+            return 'combine_av needs at least one audio track in audio_urls.'
+        try:
+            paths = [await _resolve_upload_path(video_url)] + [await _resolve_upload_path(r) for r in refs]
+        except Exception as exc:
+            return f'combine_av failed to resolve inputs: {exc}. Pass file URLs/ids exactly as returned by generate_video/speak/dub_voice/compose_music.'
+
+        def _mux():
+            import tempfile
+            import uuid as _uuid
+            out = f'/tmp/oracle-combined-{_uuid.uuid4().hex[:8]}.mp4'
+            cmd = ['ffmpeg', '-y']
+            for p in paths:
+                cmd += ['-i', p]
+            cmd += ['-map', '0:v:0']
+            for i in range(1, len(paths)):
+                cmd += ['-map', f'{i}:a:0']
+            cmd += ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]
+            r = subprocess.run(cmd, capture_output=True, timeout=600)
+            if r.returncode != 0:
+                raise RuntimeError((r.stderr or b'').decode(errors='replace')[-300:])
+            with open(out, 'rb') as fh:
+                data = fh.read()
+            os.unlink(out)
+            return data
+
+        try:
+            combined = await asyncio.to_thread(_mux)
+        except Exception as exc:
+            return f'combine_av muxing failed: {exc}'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_video(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
+                                  combined, 'oracle-combined.mp4')
+        return (f'Combined mp4 ready ({len(combined)} bytes, video + {len(refs)} separate audio streams). '
+                f'Tell the user the tracks are selectable in the player, then ' + _inline_media('video', url))
