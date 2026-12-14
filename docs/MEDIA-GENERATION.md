@@ -372,3 +372,23 @@ Record the diagnosis only; defer decisions.
 - Official docs: Open WebUI "Images & Videos" / ComfyUI connection guides.
 - Live DB/config inspection and real-browser conversation testing (evidence in
   benchmarks/2026-12-13-media-generation-diagnosis.json).
+
+## Audio E2E re-validation (2026-12-14)
+
+All three chat-level audio paths PASS in the production chat (qwen4), verified
+with Playwright + ffmpeg volumedetect on the WebUI-served files:
+
+| step | tool/backend | result | evidence |
+|---|---|---|---|
+| tts | `speak` → OmniVoice :8086 | wav 4.32 s, mean −19.2 dB | `audio-tts.wav`, `tts.png` |
+| dub | `dub_voice` (female British) | wav 2.84 s, mean −22.0 dB | `audio-dub.wav`, `dub.png` |
+| music | `compose_music` → YuE2 :8087 | mp3 15.0 s stereo, mean −16.8 dB | `audio-music.mp3`, `music.png` |
+
+Evidence dir: `benchmarks/2026-12-13-chat-media-e2e/` (results-audio-2026-12-14.json).
+
+### Harness gotchas fixed in e2e-chat-media.mjs
+- This WebUI build renders attached audio with **empty `<audio>` srcs** —
+  verification must fall back to the chat API. `GET /api/v1/chats/{id}` returns
+  `chat.history.messages` as an **id-keyed dict** (not a list).
+- The DOM settle heuristic never fires here; media steps poll the real probe.
+- `speak` sometimes returns mp3, not just wav — filters accept wav|mpeg|mp3.
