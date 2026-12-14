@@ -1,0 +1,30 @@
+{
+  "tts": {
+    "ok": false,
+    "audios": []
+  },
+  "dub": {
+    "ok": true,
+    "audios": [
+      {
+        "via": "api",
+        "name": "oracle-audio.wav",
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/files/f6e93adb-4eea-4168-97fd-72c8cbcde8ab/content",
+        "type": "audio/wav",
+        "len": 136364
+      }
+    ]
+  },
+  "music": {
+    "ok": true,
+    "audios": [
+      {
+        "via": "api",
+        "name": "oracle-audio.mp3",
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/files/713e91da-bf68-4cdf-b99b-071793f568e1/content",
+        "type": "audio/mpeg",
+        "len": 240000
+      }
+    ]
+  }
+}

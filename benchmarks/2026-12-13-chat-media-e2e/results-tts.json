@@ -1,0 +1,14 @@
+{
+  "tts": {
+    "ok": true,
+    "audios": [
+      {
+        "via": "api",
+        "name": "oracle-audio.wav",
+        "src": "https://oracle-prague.tail07fa76.ts.net/api/v1/files/eb8290a3-9369-45c3-bbcc-7de3b043ce7c/content",
+        "type": "audio/wav",
+        "len": 207404
+      }
+    ]
+  }
+}

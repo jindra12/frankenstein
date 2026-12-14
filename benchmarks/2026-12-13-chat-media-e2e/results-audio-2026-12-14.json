@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "date": "2026-12-14",
+  "harness": "scripts/e2e-chat-media.mjs tts dub music (Playwright, production chat on qwen4)",
+  "tts": {
+    "ok": true, "tool": "speak (oracle_models -> OmniVoice 8086)",
+    "file": "audio-tts.wav", "duration_s": 4.32, "format": "pcm_s16le 24kHz mono",
+    "mean_volume_db": -19.2, "max_volume_db": -6.0
+  },
+  "dub": {
+    "ok": true, "tool": "dub_voice (female British accent)",
+    "file": "audio-dub.wav", "duration_s": 2.84, "format": "pcm_s16le 24kHz mono",
+    "mean_volume_db": -22.0, "max_volume_db": -6.0
+  },
+  "music": {
+    "ok": true, "tool": "compose_music (YuE2 -> oracle-yue.service)",
+    "file": "audio-music.mp3", "duration_s": 15.0, "format": "mp3 48kHz stereo 128kbit",
+    "mean_volume_db": -16.8, "max_volume_db": -0.0,
+    "prompt": "cheerful ukulele song about server racks"
+  },
+  "harness_fixes": [
+    "DOM <audio> elements render with empty src in this WebUI build; probe now falls back to chat-API attachment verification (history.messages is an id-keyed dict)",
+    "ask() media steps poll the real probe instead of the broken DOM settle heuristic",
+    "tts/dub filters accept wav|mpeg|mp3 (qwen4 sometimes returns mp3 from speak)"
+  ]
+}

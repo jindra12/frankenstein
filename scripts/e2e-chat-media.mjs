@@ -43,6 +43,7 @@ async function openFreshChat() {
     const j = await r.json();
     return j && j.id ? j.id : null;
   }, token);
+  currentChatId = chatId;
   if (chatId) {
     await page.goto(BASE + '/c/' + chatId, { waitUntil: 'domcontentloaded' });
   }
@@ -85,7 +86,7 @@ async function waitResponseDone(timeoutMs = 1500000) {
   return false;
 }
 
-async function ask(prompt) {
+async function ask(prompt, mediaSel) {
   const bar = page.locator('[contenteditable="true"]').first();
   for (let attempt = 0; attempt < 3; attempt++) {
     await bar.waitFor({ state: 'visible', timeout: 60000 });
@@ -100,9 +101,23 @@ async function ask(prompt) {
     if (sent) break;
     console.log('send not confirmed, retrying', attempt);
   }
-  const ok = await waitResponseDone();
-  if (!ok) console.log('WARNING: response settle timed out');
-  await page.waitForTimeout(3000);
+  if (mediaSel === 'probe-audio') {
+    // Poll the real probe until an audio attachment verifies (DOM <audio> srcs
+    // are often empty in this WebUI build; the API fallback checks chat files).
+    const start = Date.now();
+    let found = [];
+    while (Date.now() - start < 900000) {
+      found = await probeAudios(/audio\/(wav|mpeg|mp3)/);
+      if (found.length) break;
+      await page.waitForTimeout(15000);
+    }
+    if (!found.length) console.log('WARNING: no verified audio attachment after 15 min');
+    await page.waitForTimeout(8000); // let the turn finish and metadata settle
+  } else {
+    const ok = await waitResponseDone();
+    if (!ok) console.log('WARNING: response settle timed out');
+    await page.waitForTimeout(3000);
+  }
 }
 
 async function waitForMedia(sel, timeoutMs = 420000) {
@@ -134,22 +149,52 @@ async function probeImages(expectSvg) {
   }, expectSvg);
 }
 
+let currentChatId = null;
+
 async function probeAudios(expectType) {
-  return page.evaluate(async (want) => {
-    const audios = [...document.querySelectorAll('audio')];
+  // Primary: DOM <audio> elements. This WebUI build often renders them with an
+  // empty src, so also verify every audio attachment recorded on the chat via
+  // the API (the same files the chat message carries).
+  return page.evaluate(async ({ wantSrc, t, chatId, base }) => {
+    const want = new RegExp(wantSrc);
     const out = [];
-    for (const a of audios) {
+    const seen = new Set();
+    for (const a of document.querySelectorAll('audio')) {
       const src = a.currentSrc || a.src || '';
+      if (!src) continue;
       let type = '', len = 0;
       try {
-        const r = await fetch(src, { method: 'HEAD' });
+        const r = await fetch(src, { headers: { Authorization: 'Bearer ' + t } });
         type = r.headers.get('content-type') || '';
-        len = parseInt(r.headers.get('content-length') || '0', 10);
+        len = (await r.arrayBuffer()).byteLength;
       } catch (e) { /* ignore */ }
-      out.push({ src: src.slice(0, 140), dur: a.duration, ready: a.readyState, type, len });
+      seen.add(src.split('?')[0]);
+      out.push({ via: 'dom', src: src.slice(0, 140), dur: a.duration, type, len });
+    }
+    if (chatId) {
+      try {
+        const r = await fetch(`${base}/api/v1/chats/${chatId}`, { headers: { Authorization: 'Bearer ' + t } });
+        const j = await r.json();
+        const raw = (j.chat && j.chat.history && j.chat.history.messages) || {};
+        const msgs = Array.isArray(raw) ? raw : Object.values(raw); // id-keyed map in this build
+        for (const m of msgs) {
+          for (const f of (m.files || [])) {
+            if (f.type !== 'audio') continue;
+            const url = `${base}${f.url}`;
+            if (seen.has(url)) continue;
+            let type = '', len = 0;
+            try {
+              const fr = await fetch(url, { headers: { Authorization: 'Bearer ' + t } });
+              type = fr.headers.get('content-type') || '';
+              len = (await fr.arrayBuffer()).byteLength;
+            } catch (e) { /* ignore */ }
+            out.push({ via: 'api', name: f.name, src: url.slice(0, 140), type, len });
+          }
+        }
+      } catch (e) { /* ignore */ }
     }
     return out.filter(a => want.test(a.type) && a.len > 20000);
-  }, expectType);
+  }, { wantSrc: expectType.source, t: token, chatId: currentChatId, base: BASE });
 }
 
 async function probeVideos() {
@@ -192,23 +237,23 @@ if (want('svg')) {
 
 if (want('tts')) {
   await openFreshChat();
-  await ask('Please use the speak function to generate speech audio saying: Hello from the Oracle server, this is end to end voice verification.');
-  const info = await probeAudios(/audio\/wav/);
+  await ask('Please use the speak function to generate speech audio saying: Hello from the Oracle server, this is end to end voice verification.', 'probe-audio');
+  const info = await probeAudios(/audio\/(wav|mpeg|mp3)/);
   results.tts = { ok: info.length > 0, audios: info };
   await shot('tts');
 }
 
 if (want('dub')) {
   await openFreshChat();
-  await ask('Please use the dub_voice function to dub this line in a female British accent voice: The Oracle server is online and all systems are nominal.');
-  const info = await probeAudios(/audio\/wav/);
+  await ask('Please use the dub_voice function to dub this line in a female British accent voice: The Oracle server is online and all systems are nominal.', 'probe-audio');
+  const info = await probeAudios(/audio\/(wav|mpeg|mp3)/);
   results.dub = { ok: info.length > 0, audios: info };
   await shot('dub');
 }
 
 if (want('music')) {
   await openFreshChat();
-  await ask('Please compose a short cheerful ukulele song about server racks using the compose_music function, about 15 seconds long.');
+  await ask('Please compose a short cheerful ukulele song about server racks using the compose_music function, about 15 seconds long.', 'probe-audio');
   const info = await probeAudios(/audio\/(mpeg|wav)/);
   results.music = { ok: info.length > 0, audios: info };
   await shot('music');
