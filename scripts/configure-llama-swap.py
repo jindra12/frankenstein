@@ -49,6 +49,7 @@ qwen_registry=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text(
 qwen=qwen_registry['runtime_model_id']
 if qwen_registry['runtime'].startswith('gufo-'):
     add('qwen4','run-qwen-gufo.sh',10107,'qwen4',36,524288,['text','image'],gpu=True,engine='gufo')
+    models['qwen4']['env'].append('ORACLE_QWEN_SESSIONS=3')
 else:
     add('qwen4','run-magnitude.sh',10100,qwen,22,65536,['text','image'],gpu=True)
 add('minicpm5','run-minicpm5.sh',10101,'MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf',23,524288)

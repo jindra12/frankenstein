@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "slots": [
+    {
+      "id": 0,
+      "n_ctx": 524288,
+      "speculative": true
+    },
+    {
+      "id": 1,
+      "n_ctx": 524288,
+      "speculative": true
+    },
+    {
+      "id": 2,
+      "n_ctx": 524288,
+      "speculative": true
+    }
+  ],
+  "available_ram_bytes": 79611473920,
+  "reply": "391",
+  "full_context_occupancy_tested": false,
+  "reload_note": "First preload exited during reload; subsequent routed request started the three-slot container successfully."
+}

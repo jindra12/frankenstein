@@ -12,7 +12,7 @@
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
     "startup": "Enabled oracle-gateway and Docker; router startup hook preloads Gufo Qwen; launcher waits for Docker. Configuration reload demonstrated preload. Physical cold boot not tested.",
     "api": "Chat completions validated; responses pending",
-    "qwen4": "Official 0.42.0 digest-pinned container on gfx1151. Swift Heretic Q4_K_XL + DFlash2 passed direct/routed chat, automatic tools + roundtrip, strict JSON, streaming and BF16 vision. Coding benchmark 153 tok/s, 388/483 drafts accepted; two 512K slots configured, full occupancy not tested. docs/QWEN4.md",
+    "qwen4": "Official 0.42.0 digest-pinned container on gfx1151. Swift Heretic Q4_K_XL + DFlash2 passed direct/routed chat, automatic tools + roundtrip, strict JSON, streaming and BF16 vision. Coding benchmark 153 tok/s, 388/483 drafts accepted; three 512K slots configured, full occupancy not tested. docs/QWEN4.md",
     "embeddings": "BGE-M3 Q8 dense CPU; Unicode indexing and owner WebUI upload confirmed",
     "opencode": "Local CLI validated on server",
     "search": "Pinned official SearXNG returned 27 public results in 0.583s; native WebUI connection enabled",
@@ -57,7 +57,7 @@
     "model-monitor": "Read-only scripts/model-status.py: all 14 router models observed live, native Qwen/Inkling residency, byte-progress and possible-stall observations, JSON/watch modes. Ten protocol/status regressions pass. docs/MODEL-STATUS.md",
     "media-generation-webui": "IMPLEMENTED & VALIDATED end-to-end 2026-12-13 (owner E2E via Playwright): chat-level image (FLUX-3), SVG (draw_svg: FLUX raster -> unlimited-svg redraw, attached inline as editable SVG file), TTS (OmniVoice speak), music (YuE2 compose_music), URL-image inline display and Wan2.2 video all render in the production chat. oracle_models tool v1.3.0 (config/webui-tools/oracle_models.py, applied via scripts/configure-webui-chat-media.py). Wan2.2 connection: TI2V-5B + ModelSamplingSD3 shift=5 fix; A14B dual-expert GGUF (QuantStack Q4_K_M) + LightX2V 4-step LoRAs installed, native WebUI video connection 'wan-a14b-distill' active. Evidence: benchmarks/2026-12-13-chat-media-e2e/results.json | 2026-12-14: fixed wan-a14b-distill dual-sampler latent chaining (low sampler now consumes high sampler output per official ComfyUI template; previous flat-blob root cause); chat e2e PASS with real-content stats. Added wan-a14b-alpha connection (BiRefNet-v2 COD matte -> InvertMask -> JoinImageWithAlpha -> SaveWEBM vp9) producing genuine per-pixel alpha transparency (75% clear bg verified via libvpx-vp9 decode). docs/MEDIA-GENERATION.md | 2026-12-14: audio E2E re-validated \u2014 TTS speak (wav 4.3s), dub_voice British accent (wav 2.8s), compose_music YuE2 ukulele song (mp3 15s stereo) all PASS in production chat with ffmpeg volume verification; harness fixed (API attachment fallback for empty DOM audio srcs, id-keyed history.messages, wav|mpeg filters). benchmarks/2026-12-13-chat-media-e2e/results-audio-2026-12-14.json",
     "url-image-display": "Enhanced 2026-12-13: fetch_url tool extended with fetch_with_images function (product/og:image/gallery image extraction via BeautifulSoup in WebUI runtime); model guidance memory updated for inline markdown image display; user guide at docs/URL-IMAGE-DISPLAY.md. Validated against live pages and deterministic fixtures inside the WebUI environment.",
-    "gufo": "Official 0.42.0 digest-pinned container on gfx1151. Swift Heretic Q4_K_XL + DFlash2 passed direct/routed chat, automatic tools + roundtrip, strict JSON, streaming and BF16 vision. Coding benchmark 153 tok/s, 388/483 drafts accepted; two 512K slots configured, full occupancy not tested. docs/QWEN4.md"
+    "gufo": "Official 0.42.0 digest-pinned container on gfx1151. Swift Heretic Q4_K_XL + DFlash2 passed direct/routed chat, automatic tools + roundtrip, strict JSON, streaming and BF16 vision. Coding benchmark 153 tok/s, 388/483 drafts accepted; three 512K slots configured, full occupancy not tested. docs/QWEN4.md"
   },
   "pending": {
     "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending"
@@ -70,7 +70,7 @@
   },
   "priority": {
     "first": "Inkling and Qwen4 GPU residency, each with 64K conversation plus 512K deep context, actual allocation/inference and throughput validation",
-    "current_gap": "Gufo reserves two 512K Qwen slots; full-depth performance/retention remains unvalidated. Inkling residency protection intentionally removed by owner.",
+    "current_gap": "Gufo reserves three 512K Qwen slots; full-depth performance/retention remains unvalidated. Inkling residency protection intentionally removed by owner.",
     "cpu": "CPU models are secondary to the primary GPU models."
   },
   "owner_handoff": "Qwen is Swift Heretic UD-Q4_K_XL on Gufo 0.42.0 with DFlash2. Inkling retains its original model on Magnitude but now unloads like ordinary on-demand models. Old Qwen folders detached/hidden from Magnitude; model files and private histories preserved."

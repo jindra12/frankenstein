@@ -32,8 +32,8 @@ continue to send `qwen4`.
 
 ## Contexts, caching and sampling
 
-The launcher configures **two sessions, each with a 524,288-token maximum**.
-This is allocated/configured capacity, not proof of two fully filled contexts.
+The launcher configures **three sessions, each with a 524,288-token maximum**.
+This is allocated/configured capacity, not proof of three fully filled contexts.
 Full 512K throughput and simultaneous full occupancy have not been tested.
 
 Gufo owns its native KV/recurrent-state representation. Its CLI does not offer
@@ -62,7 +62,9 @@ Evidence: `benchmarks/2026-12-14-gufo-qwen/`.
   This is one short-context greedy coding sample, not average chat or deep-context speed.
 - A synthetic conversation follow-up reused **565 cached tokens**, answered
   `OrderedDict`, and completed through the production router in **0.158 s**.
-- `/props` reports two slots and context 524288; live native health and router
+- Initial migration used two slots. The owner subsequently requested three;
+  `three-slots.json` records three 512K slots, a routed arithmetic reply and RAM headroom.
+- `/props` reports three slots and context 524288; live native health and router
   readiness both pass. GPU utilization was observed during functional checks.
 
 ## Startup and ordinary Inkling eviction

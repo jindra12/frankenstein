@@ -109,7 +109,8 @@
       "cmd": "/home/jan/frankenstein/scripts/run-qwen-gufo.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
-        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664"
+        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664",
+        "ORACLE_QWEN_SESSIONS=3"
       ],
       "proxy": "http://127.0.0.1:10107",
       "checkEndpoint": "/health",

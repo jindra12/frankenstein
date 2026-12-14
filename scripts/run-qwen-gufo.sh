@@ -30,6 +30,6 @@ exec docker run --rm --name oracle-qwen-gufo --network host \
   --model "/models/${pin[2]}" --served-model-name qwen4 \
   --mmproj "/models/${pin[3]}" --speculative dflash2 --dflash-model "/models/${pin[4]}" \
   --min-p 0.01 --presence-penalty 1.5 \
-  --context "${ORACLE_QWEN_CONTEXT:-524288}" --sessions "${ORACLE_QWEN_SESSIONS:-2}" \
+  --context "${ORACLE_QWEN_CONTEXT:-524288}" --sessions "${ORACLE_QWEN_SESSIONS:-3}" \
   --cache-ram-reserve-bytes 20000000000 --cache-disk /cache/contexts \
   --cache-disk-bytes 68719476736
