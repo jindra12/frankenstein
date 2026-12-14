@@ -164,7 +164,10 @@ wan_a14b_workflow = {
            "class_type": "KSamplerAdvanced", "_meta": {"title": "High Noise Sampler"}},
     "13": {"inputs": {"seed": 0, "steps": 4, "cfg": 1.0, "sampler_name": "uni_pc", "scheduler": "simple",
                       "denoise": 1.0, "model": ["6", 0], "positive": ["9", 0], "negative": ["10", 0],
-                      "latent_image": ["11", 0], "add_noise": "disable", "noise_seed": 0,
+                      # Chain from the High Noise Sampler output (official ComfyUI
+                      # Wan2.2 14B T2V pattern); sampling from the empty latent
+                      # discards the high pass and yields a flat dark blob.
+                      "latent_image": ["12", 0], "add_noise": "disable", "noise_seed": 0,
                       "start_at_step": 2, "end_at_step": 4, "return_with_leftover_noise": "disable"},
            "class_type": "KSamplerAdvanced", "_meta": {"title": "Low Noise Sampler"}},
     "14": {"inputs": {"samples": ["13", 0], "vae": ["8", 0]},
@@ -184,6 +187,31 @@ wan_a14b_nodes = [
     {"type": "length", "key": "length", "node_ids": ["11"]},
     {"type": "seed", "key": "noise_seed", "node_ids": ["12", "13"]}
 ]
+
+# ============================================================================
+# VIDEO GENERATION: Wan2.2 A14B + BiRefNet matte -> transparent webm (vp9)
+# Same dual-expert sampling as above; instead of SaveVideo(mp4), the decoded
+# frames go through background removal and are encoded with a real alpha
+# channel. ComfyUI mask convention is white=transparent, so the BiRefNet
+# foreground mask is inverted before JoinImageWithAlpha (same chain as the
+# official "Remove Background (BiRefNet)" blueprint).
+# ============================================================================
+wan_a14b_alpha_workflow = {k: v for k, v in wan_a14b_workflow.items() if k not in ("15", "16")}
+wan_a14b_alpha_workflow.update({
+    "17": {"inputs": {"bg_removal_name": "birefnet_v2_cod_bf16.safetensors"},
+           "class_type": "LoadBackgroundRemovalModel", "_meta": {"title": "Load BiRefNet v2"}},
+    "18": {"inputs": {"bg_removal_model": ["17", 0], "image": ["14", 0]},
+           "class_type": "RemoveBackground", "_meta": {"title": "Matte Foreground"}},
+    "19": {"inputs": {"mask": ["18", 0]},
+           "class_type": "InvertMask", "_meta": {"title": "Invert To Alpha"}},
+    "20": {"inputs": {"image": ["14", 0], "alpha": ["19", 0]},
+           "class_type": "JoinImageWithAlpha", "_meta": {"title": "RGBA Frames"}},
+    "21": {"inputs": {"images": ["20", 0], "codec": "vp9", "fps": 24.0, "crf": 30.0,
+                      "filename_prefix": "wan-a14b-alpha"},
+           "class_type": "SaveWEBM", "_meta": {"title": "Save Transparent WebM"}}
+})
+
+wan_a14b_alpha_nodes = wan_a14b_nodes
 
 # Node mappings for video generation
 # ============================================================================
@@ -255,6 +283,26 @@ wan_a14b_connection = upsert(existing_videos, 'wan-a14b-distill', lambda cid: {
         "params": {}
     }})
 
+wan_a14b_alpha_connection = upsert(existing_videos, 'wan-a14b-alpha', lambda cid: {
+    "id": cid,
+    "name": "wan-a14b-alpha",
+    "type": "comfyui",
+    "url": COMFYUI_URL,
+    "key": COMFYUI_KEY,
+    "config": {
+        "enable": True,
+        "model_ids": ["Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf"],
+        "access_grants": [{"principal_type": "user", "principal_id": "*", "permission": "read"}],
+        "auth_type": "none",
+        "headers": {},
+        "size": "704x480",
+        "seconds": 2,
+        "fps": 24.0,
+        "workflow": json.dumps(wan_a14b_alpha_workflow),
+        "nodes": wan_a14b_alpha_nodes,
+        "params": {}
+    }})
+
 # Update database
 updates = [
     ('images.connections', json.dumps(existing_images)),
@@ -280,7 +328,7 @@ conn.close()
 print("✓ WebUI media generation configured successfully")
 print(f"  - Image generation: FLUX-3 via ComfyUI ({COMFYUI_URL})")
 print(f"  - Video generation (default): wan-a14b-distill (A14B dual-expert + LightX2V)")
-print("  - Video generation: single comfyui connection wan-a14b-distill")
+print(f"  - Video generation (alpha): wan-a14b-alpha (A14B + BiRefNet matte -> transparent webm/vp9)")
 print(f"  - Default image model: {image_connection['id']}:FLUX-3-Image-Klein-Q8_0.gguf")
 print(f"  - Default video model: {wan_a14b_connection['id']}:Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf")
 print(f"  - Previous configuration backed up to: {backup_file}")

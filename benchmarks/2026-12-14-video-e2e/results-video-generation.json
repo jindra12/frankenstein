@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "chatId": "31373845-3fc8-4449-ab35-2d46459af459",
+  "prompt": "Please create a short video of an orange tabby cat walking across a wooden floor toward the camera, with sunlight from a window. Use the built-in generate_video tool (Wan2.2 A14B) to produce an mp4 — do NOT use draw_svg.",
+  "videoPath": "/home/jan/frankenstein/benchmarks/2026-12-14-video-e2e/video.mp4",
+  "codec": "h264",
+  "resolution": "704x480",
+  "duration": 5.04,
+  "bytes": 931700,
+  "frames": [
+    {
+      "std": 69.83,
+      "madRatio": 0.052,
+      "entropy": 4.84,
+      "chanDiffAvg": 40.68
+    },
+    {
+      "std": 60.08,
+      "madRatio": 0.054,
+      "entropy": 4.7,
+      "chanDiffAvg": 37.15
+    },
+    {
+      "std": 59.64,
+      "madRatio": 0.047,
+      "entropy": 4.7,
+      "chanDiffAvg": 35.6
+    }
+  ],
+  "motion": {
+    "startMid": 0.0453,
+    "midEnd": 0.0488,
+    "startEnd": 0.0588
+  },
+  "noisy": false,
+  "verdict": "REAL CONTENT",
+  "replyExcerpt": ""
+}

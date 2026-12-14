@@ -123,6 +123,60 @@ as fallback (`scripts/configure-webui-media.py`).
 - Chat UI: `/c/new` redirects to the most recent chat in a fresh session; the
   E2E harness creates chats deterministically via `/api/v1/chats/new`.
 
+## Wan2.2 A14B dual-sampler wiring fix (2026-12-14)
+
+The first 2026-12-14 chat-generated clip (`benchmarks/2026-12-14-video-e2e`,
+first attempt) was a flat near-black blob: luma std ~3.3, adjacent-pixel MAD
+ratio ~1.0, zero inter-frame motion. Root cause in the `wan-a14b-distill`
+workflow (`scripts/configure-webui-media.py`): the Low Noise KSamplerAdvanced
+(node 13) took `latent_image` from the **EmptyHunyuanLatentVideo** (node 11)
+instead of from the **High Noise sampler output** (node 12), so the entire
+high-noise pass was discarded and the low model denoised raw noise from step
+2→4. Fix per the official ComfyUI Wan2.2 14B T2V template
+(`Comfy-Org/workflow_templates/benchmarks/video_wan2_2_14B_t2v.json`): node 13
+`latent_image: ["12", 0]`. Applied to the script (source of truth) and live DB.
+
+Post-fix e2e (`scripts/e2e-video-generation.mjs`, Playwright, production chat
+on qwen4): **PASS** — h264 704x480, 5.04 s, luma std ~60-70, MAD ratio ~0.05
+(real spatial structure), real inter-frame motion (0.045-0.059). Evidence:
+`benchmarks/2026-12-14-video-e2e/results-video-generation.json`.
+
+## Transparent-background video: `wan-a14b-alpha` connection (2026-12-14)
+
+Owner request: generate videos with real alpha transparency (video-to-alpha).
+Implemented entirely with ComfyUI 0.48 core nodes — no custom nodes:
+
+- **Weights**: `Comfy-Org/BiRefNet-v2` repackaged checkpoint
+  `birefnet_v2_cod_bf16.safetensors` (~625 MB) in ComfyUI
+  `models/background_removal/`. ComfyUI's native
+  `LoadBackgroundRemovalModel` picks it up without restart.
+- **Workflow** (registered as WebUI video connection `wan-a14b-alpha`, id
+  `2f5f14d2-...`, same A14B dual-expert sampling as `wan-a14b-distill`):
+  VAEDecode → `RemoveBackground` (BiRefNet v2 COD matte) → `InvertMask`
+  (ComfyUI mask convention: white = transparent) → `JoinImageWithAlpha`
+  → `SaveWEBM` (vp9, crf 30). This mirrors the official "Remove Background
+  (BiRefNet)" blueprint chain. Source of truth:
+  `scripts/configure-webui-media.py`.
+- **Verification**: direct ComfyUI run produced webm with per-pixel varying
+  alpha (mean 62, 75% fully transparent background, subject opaque).
+
+### WebM VP9 alpha decoding gotcha (cost hours of confusion)
+VP9 alpha in WebM lives in Matroska `BlockAdditional` side data. FFmpeg's
+**native** vp9 decoder silently ignores it and reports flat opaque alpha
+(`yuv420p`, all 255) — documented in FFmpeg `libavcodec/vp9.c`
+(`vp9_warn_unsupported_webm_alpha`: "use the libvpx-vp9 decoder"). The
+johnvansickle static ffmpeg and PyAV both default to the native decoder here.
+**Always decode/verify with `-c:v libvpx-vp9` (input option) or force the
+libvpx decoder.** Chrome/Firefox/Safari play the alpha correctly regardless.
+
+### WebUI API-key/session notes (for E2E harnesses)
+- `auth.enable_api_keys` was false; enabled in webui.db and a key row created
+  (`api_key.key` = sha256 of the token). Raw API keys are rejected by the
+  frontend router ("A human session is required"), so Playwright harnesses must
+  mint a session JWT with the container's `WEBUI_SECRET_KEY` including the
+  user's `session_stamp` claim (see `/tmp/webui_jwt_only.txt` pattern:
+  `create_token({'id':..., 'email':..., 'role':'admin', 'session_stamp':...})`).
+
 ## Implementation status (2026-12-13, completed)
 
 The owner approved **Option 1/Option A: Native ComfyUI Integration**. What

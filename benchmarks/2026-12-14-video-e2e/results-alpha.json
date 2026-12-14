@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "date": "2026-12-14",
+  "connection": "wan-a14b-alpha (2f5f14d2-1539-4cfd-86be-aee5b5719899)",
+  "chain": "VAEDecode -> RemoveBackground(BiRefNet-v2-COD-bf16) -> InvertMask -> JoinImageWithAlpha -> SaveWEBM(vp9, crf30)",
+  "webui_api_generation": {
+    "endpoint": "POST /api/v1/videos/generations",
+    "http_status": 200,
+    "attached_file": "generated-video.webm (video/webm)",
+    "served_file_alpha": {"min": 0, "max": 255, "mean": 53, "clear_fraction": 0.787},
+    "prompt": "A golden retriever puppy running through green grass toward the camera, sunny day"
+  },
+  "direct_comfyui_generation": {
+    "prompt_id": "f643a312-509c-4b29-b2b1-8e11b49695c5",
+    "file": "wan-a14b-alpha_00001_.webm",
+    "alpha": {"min": 0, "max": 255, "mean": 62, "clear_fraction": 0.751},
+    "prompt": "An orange tabby cat sitting upright on a plain studio floor"
+  },
+  "decoder_note": "VP9 WebM alpha requires the libvpx-vp9 decoder; FFmpeg native vp9 silently ignores BlockAdditional (flat 255). Verified with -c:v libvpx-vp9."
+}

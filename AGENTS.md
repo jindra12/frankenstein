@@ -139,3 +139,12 @@ job is fully done. Never stop after finishing only a portion of the work — not
 after a batch, a round or any sub-goal. Continue through every remaining task
 (claims renewals, reviews, adjudications, integration) until nothing pending
 remains; only pause if genuinely blocked or owner approval is mandatory.
+
+## Investigation discipline (owner, 2026-12-14)
+- When in doubt, ALWAYS go online and read the authoritative documentation/source
+  FIRST, then implement exactly the recommended way. Only after the documented
+  approach demonstrably fails, fall back to own experimentation.
+- Use the dedicated search tools for code/GitHub (lexical_code_search,
+  semantic_code_search) and the research agent / web_fetch for docs — do not
+  blindly hit Google/DuckDuckGo HTML endpoints; go straight to canonical sources
+  (FFmpeg/ComfyUI/etc. repos, official docs, GitHub issues).

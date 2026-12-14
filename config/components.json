@@ -41,7 +41,7 @@
     "tapo-p110": "Owner confirmed working via app",
     "songe": "Installed; ROCm detected; init done",
     "specialists": "7 specialists validated; Ling dropped",
-    "multimedia": "Backend runtimes validated and WebUI integration operational (FLUX-3 image generation + Wan2.2 video generation via ComfyUI); end-to-end validation 2026-12-13; LTX/Hummingbird still blocked",
+    "multimedia": "Backend runtimes validated and WebUI integration operational (FLUX-3 image generation + Wan2.2 video generation via ComfyUI); end-to-end validation 2026-12-13; LTX/Hummingbird still blocked | 2026-12-14: transparent-background video (wan-a14b-alpha webm/vp9) validated; e2e harness scripts/e2e-video-generation.mjs",
     "memory": "Validated concurrently; full occupancy unproved",
     "vulkan": "sdcpp renders validated",
     "docker": "Restart-enabled; cold boot pending owner",
@@ -55,7 +55,7 @@
     "recovery": "Tapo owner-confirmed; watchdog/WoL pending sudo",
     "gpu-runtime": "Launch-row fix patched and deployed",
     "model-monitor": "Read-only scripts/model-status.py: all 14 router models observed live, native Qwen/Inkling residency, byte-progress and possible-stall observations, JSON/watch modes. Ten protocol/status regressions pass. docs/MODEL-STATUS.md",
-    "media-generation-webui": "IMPLEMENTED & VALIDATED end-to-end 2026-12-13 (owner E2E via Playwright): chat-level image (FLUX-3), SVG (draw_svg: FLUX raster -> unlimited-svg redraw, attached inline as editable SVG file), TTS (OmniVoice speak), music (YuE2 compose_music), URL-image inline display and Wan2.2 video all render in the production chat. oracle_models tool v1.3.0 (config/webui-tools/oracle_models.py, applied via scripts/configure-webui-chat-media.py). Wan2.2 connection: TI2V-5B + ModelSamplingSD3 shift=5 fix; A14B dual-expert GGUF (QuantStack Q4_K_M) + LightX2V 4-step LoRAs installed, native WebUI video connection 'wan-a14b-distill' active. Evidence: benchmarks/2026-12-13-chat-media-e2e/results.json",
+    "media-generation-webui": "IMPLEMENTED & VALIDATED end-to-end 2026-12-13 (owner E2E via Playwright): chat-level image (FLUX-3), SVG (draw_svg: FLUX raster -> unlimited-svg redraw, attached inline as editable SVG file), TTS (OmniVoice speak), music (YuE2 compose_music), URL-image inline display and Wan2.2 video all render in the production chat. oracle_models tool v1.3.0 (config/webui-tools/oracle_models.py, applied via scripts/configure-webui-chat-media.py). Wan2.2 connection: TI2V-5B + ModelSamplingSD3 shift=5 fix; A14B dual-expert GGUF (QuantStack Q4_K_M) + LightX2V 4-step LoRAs installed, native WebUI video connection 'wan-a14b-distill' active. Evidence: benchmarks/2026-12-13-chat-media-e2e/results.json | 2026-12-14: fixed wan-a14b-distill dual-sampler latent chaining (low sampler now consumes high sampler output per official ComfyUI template; previous flat-blob root cause); chat e2e PASS with real-content stats. Added wan-a14b-alpha connection (BiRefNet-v2 COD matte -> InvertMask -> JoinImageWithAlpha -> SaveWEBM vp9) producing genuine per-pixel alpha transparency (75% clear bg verified via libvpx-vp9 decode). docs/MEDIA-GENERATION.md",
     "url-image-display": "Enhanced 2026-12-13: fetch_url tool extended with fetch_with_images function (product/og:image/gallery image extraction via BeautifulSoup in WebUI runtime); model guidance memory updated for inline markdown image display; user guide at docs/URL-IMAGE-DISPLAY.md. Validated against live pages and deterministic fixtures inside the WebUI environment."
   },
   "pending": {
