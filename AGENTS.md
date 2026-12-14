@@ -148,3 +148,7 @@ remains; only pause if genuinely blocked or owner approval is mandatory.
   semantic_code_search) and the research agent / web_fetch for docs — do not
   blindly hit Google/DuckDuckGo HTML endpoints; go straight to canonical sources
   (FFmpeg/ComfyUI/etc. repos, official docs, GitHub issues).
+
+## Commit trailers (owner, 2026-12-14)
+Do NOT use the "Co-authored-by: Copilot" trailer — sessions run on Qwen.
+Use `Co-authored-by: Qwen 256K <noreply@oracle-prague.tail07fa76.ts.net>`.
