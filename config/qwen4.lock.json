@@ -1,9 +1,9 @@
 {
-  "id": "swift-heretic-q5",
-  "requested": "Swift Qwen4 35B A3B Uncensored Heretic UD-Q5_K_XL (owner-directed checkpoint update, 2026-12-13)",
+  "id": "swift-heretic-q4-gufo",
+  "requested": "Swift Qwen4 Heretic UD-Q4_K_XL with Gufo DFlash2; owner approved 2026-12-14",
   "license": "apache-2.0",
   "processor": "gpu",
-  "runtime_target": "Magnitude",
+  "runtime_target": "Gufo 0.42.0",
   "source": {
     "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
     "revision": "6e756eda6afacf513878395e435ba72364288f1d"
@@ -13,33 +13,39 @@
       "role": "weights",
       "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
       "revision": "6e756eda6afacf513878395e435ba72364288f1d",
-      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00001-of-00002.gguf",
-      "source_filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00001-of-00002.gguf",
-      "bytes": 27838636640,
-      "sha256": "d10925d65771c3a5ad151ae09ff7f4e4c1a913dc142c9b845e82bbc45d3498c4"
+      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf",
+      "bytes": 24719106144,
+      "sha256": "0b027aaa6adf3c015488d9199819711db9c1d7cc72dd400d848fcf10c11ac6d6"
     },
     {
       "role": "weights_shard2",
       "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
       "revision": "6e756eda6afacf513878395e435ba72364288f1d",
-      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00002-of-00002.gguf",
-      "source_filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q5_K_XL-00002-of-00002.gguf",
-      "bytes": 15360344256,
-      "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+      "filename": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00002-of-00002.gguf",
+      "bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
     },
     {
       "role": "vision_projector",
       "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
       "revision": "6e756eda6afacf513878395e435ba72364288f1d",
       "filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
-      "source_filename": "mmproj-Qwen4-35B-A3B-BF16.gguf",
       "bytes": 902822144,
       "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
+    },
+    {
+      "role": "dflash2",
+      "repository": "gufo-org/Qwen4-35B-A3B-DFlash2-GGUF",
+      "revision": "66d7eb473e4a26ce6331e7cf78a2551b439e341a",
+      "filename": "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf",
+      "bytes": 240356608,
+      "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac"
     }
   ],
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
-  "quantization": "UD-Q5_K_XL",
-  "inference_validated": false,
-  "compatibility_status": "Checkpoint replacement directed by owner 2026-12-13; UD-Q5_K_XL sharded GGUF with built-in MTP tensors and unchanged BF16 vision projector. Registration and functional validation pending."
+  "quantization": "UD-Q4_K_XL",
+  "inference_validated": true,
+  "compatibility_status": "Gufo 0.42.0: chat, automatic tools + roundtrip, strict JSON, streaming, BF16 vision passed; DFlash2 accepted 388/483 drafts in a 512-token coding reply. Two 512K slots configured; full occupancy unvalidated.",
+  "storage_class": "specialists"
 }

@@ -1,0 +1,21 @@
+{
+  "runtime": "Gufo 0.42.0 (4c07096)",
+  "image": "ghcr.io/gufo-org/toolboxes/gufo-runtime@sha256:da68a18fa6e9253d8ca1f1543c1a64fbcb3163004b234aff6e08d902399368cc",
+  "context_per_session": 524288,
+  "sessions": 2,
+  "startup_preload": [
+    "qwen4"
+  ],
+  "docker_enabled": true,
+  "gateway_enabled": true,
+  "physical_cold_boot_tested": false,
+  "headroom_cache_reserve_bytes": 20000000000,
+  "loopback_port": 10107,
+  "models_modified_in_place": false,
+  "old_hon6_service_disabled": true,
+  "inkling_policy": {
+    "ttl": 900,
+    "special_group": false,
+    "special_priority": false
+  }
+}

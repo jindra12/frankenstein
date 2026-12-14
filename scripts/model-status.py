@@ -103,7 +103,17 @@ def native_states():
                            ('inkling', ROOT/'.oracle/magnitude-isolation/inkling/logs/inference.log')]:
         registry = ROOT/f'.oracle/registry/{model}-runtime.json'
         try:
-            target = json.loads(registry.read_text())['runtime_model_id']
+            registration = json.loads(registry.read_text())
+            target = registration['runtime_model_id']
+            if registration.get('runtime', '').startswith('gufo-'):
+                try:
+                    with urllib.request.urlopen('http://127.0.0.1:10107/health', timeout=2) as response:
+                        if json.load(response).get('status') == 'ok':
+                            result[model] = 'ready'
+                except urllib.error.HTTPError as error:
+                    if error.code == 503:
+                        result[model] = 'loading'
+                continue
             with logfile.open('rb') as stream:
                 stream.seek(max(0, logfile.stat().st_size - 262144))
                 lines = stream.read().decode('utf-8', errors='replace').splitlines()

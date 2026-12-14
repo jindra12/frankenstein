@@ -1,0 +1,48 @@
+{
+  "inkling_ttl": 900,
+  "inkling_special_eviction_cost": null,
+  "groups": {
+    "gpu-primary": {
+      "persistent": true,
+      "swap": true,
+      "exclusive": false,
+      "members": [
+        "qwen4",
+        "flash-next"
+      ]
+    },
+    "bonus": {
+      "persistent": false,
+      "swap": true,
+      "exclusive": false,
+      "members": [
+        "inkling",
+        "minicpm5",
+        "minicpm-v",
+        "nanbeige",
+        "mirothinker",
+        "hy-mt2",
+        "gemma4",
+        "flux3",
+        "paddleocr",
+        "molmo3",
+        "unlimited-svg"
+      ]
+    },
+    "support": {
+      "persistent": true,
+      "swap": false,
+      "exclusive": false,
+      "members": [
+        "oracle-embedding"
+      ]
+    }
+  },
+  "hooks": {
+    "on_startup": {
+      "preload": [
+        "qwen4"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "removed_from_magnitude": [
+    "local:hf-snapshot-q5_k_m:5976a23cc767",
+    "local:qwen4-35b-a3b-q5_k_m:9b57dbf2fa32"
+  ],
+  "detached_folders": [
+    "/home/jan/frankenstein/.oracle/models/swift-heretic-q5",
+    "/home/jan/frankenstein/.oracle/models/tenet-v3"
+  ],
+  "weights_deleted": false
+}

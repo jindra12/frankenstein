@@ -4,7 +4,6 @@
   "hooks": {
     "on_startup": {
       "preload": [
-        "inkling",
         "qwen4"
       ]
     }
@@ -29,14 +28,6 @@
       "use": "group",
       "settings": {
         "groups": {
-          "gpu-inkling": {
-            "persistent": true,
-            "swap": false,
-            "exclusive": false,
-            "members": [
-              "inkling"
-            ]
-          },
           "gpu-primary": {
             "persistent": true,
             "swap": true,
@@ -51,6 +42,7 @@
             "swap": true,
             "exclusive": false,
             "members": [
+              "inkling",
               "minicpm5",
               "minicpm-v",
               "nanbeige",
@@ -81,14 +73,12 @@
       "cmd": "/home/jan/frankenstein/scripts/run-magnitude-inkling.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
-        "ORACLE_GPU_HOST_BUDGET_BYTES=10737418240",
-        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
-        "ORACLE_MAGNITUDE_CONTEXT=512k"
+        "ORACLE_GPU_HOST_BUDGET_BYTES=10737418240"
       ],
       "proxy": "http://127.0.0.1:10106/inference",
       "checkEndpoint": "/v1/models",
       "useModelName": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
-      "ttl": 0,
+      "ttl": 900,
       "unloadTimeout": 45,
       "capacities": {
         "ram_gib": 10,
@@ -112,27 +102,23 @@
       },
       "aliases": [
         "inkling-deep"
-      ],
-      "evict_cost": 1000
+      ]
     },
     "qwen4": {
-      "name": "Qwen",
-      "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+      "name": "Qwen 64K",
+      "cmd": "/home/jan/frankenstein/scripts/run-qwen-gufo.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
-        "ORACLE_GPU_HOST_BUDGET_BYTES=23622320128",
-        "ORACLE_MAGNITUDE_PRELOAD_MODEL=local:qwen4-35b-a3b-q5_k_m:9b57dbf2fa32",
-        "ORACLE_MAGNITUDE_CONTEXT=512k"
+        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664"
       ],
-      "proxy": "http://127.0.0.1:10100/inference",
-      "checkEndpoint": "/v1/models",
-      "useModelName": "local:qwen4-35b-a3b-q5_k_m:9b57dbf2fa32",
+      "proxy": "http://127.0.0.1:10107",
+      "checkEndpoint": "/health",
+      "useModelName": "qwen4",
       "ttl": 0,
       "unloadTimeout": 45,
       "capacities": {
-        "ram_gib": 22,
-        "gpu_slots": 1,
-        "magnitude_primary_slots": 1
+        "ram_gib": 36,
+        "gpu_slots": 1
       },
       "capabilities": {
         "in": [
@@ -150,7 +136,6 @@
         "processor": "gpu",
         "context_length": 524288
       },
-      "evict_cost": 1000,
       "filters": {
         "setParams": {
           "min_p": 0.01,

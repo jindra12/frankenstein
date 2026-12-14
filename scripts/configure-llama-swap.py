@@ -20,33 +20,37 @@ ram_gib=(mem_total-4_000_000_000)//(1024**3)
 assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
 models={}
 display_names={'inkling':'Inkling','qwen4':'Qwen 64K','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4','paddleocr':'PaddleOCR-VL','molmo3':'Molmo3','unlimited-svg':'Unlimited-SVG'}
-def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False):
+def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False,engine='magnitude'):
     m={'name':display_names.get(name,name),'cmd':shlex.quote(str(ROOT/'scripts'/script)),
        'env':['ORACLE_MANAGED_PROXY=1'],
-       'proxy':f'http://127.0.0.1:{port}'+('/inference' if gpu else ''),
-       'checkEndpoint':'/v1/models' if gpu else '/health',
+       'proxy':f'http://127.0.0.1:{port}'+('/inference' if gpu and engine=='magnitude' else ''),
+       'checkEndpoint':'/v1/models' if gpu and engine=='magnitude' else '/health',
        'useModelName':native,'ttl':900 if not embedding else 0,
        'unloadTimeout':45,'capacities':{'ram_gib':ram},
        'capabilities':{'in':modalities or ['text'],'out':['text'],'tools':not embedding,'context':context,'disableAuto':True},
        'metadata':{'processor':'gpu' if gpu else 'cpu','context_length':context}}
     if gpu:
         m['capacities']['gpu_slots']=1
-        if name!='inkling':m['capacities']['magnitude_primary_slots']=1
+        if name!='inkling' and engine=='magnitude':m['capacities']['magnitude_primary_slots']=1
         m['env'].append('ORACLE_GPU_HOST_BUDGET_BYTES='+str(ram*1024**3))
-        if name in ('inkling','qwen4'):
-            m['env'].append('ORACLE_MAGNITUDE_PRELOAD_MODEL='+native)
-            m['env'].append('ORACLE_MAGNITUDE_CONTEXT=512k')
-            if name=='inkling':m['aliases']=[name+'-deep']
+        if name=='inkling':m['aliases']=[name+'-deep']
+        if name=='qwen4':
+            if engine=='magnitude':
+                m['env'].append('ORACLE_MAGNITUDE_PRELOAD_MODEL='+native)
+                m['env'].append('ORACLE_MAGNITUDE_CONTEXT=512k')
             m['ttl']=0
-            m['evict_cost']=1000
     if name in ['minicpm5','minicpm-v']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
     if name == 'qwen4':m['filters']={'setParams':{'min_p':0.01,'presence_penalty':1.5}}
     if embedding:m['evict_cost']=100
     models[name]=m
 inkling=json.loads((ROOT/'.oracle/registry/inkling-runtime.json').read_text())['runtime_model_id']
 add('inkling','run-magnitude-inkling.sh',10106,inkling,10,65536,['text','image'],gpu=True)
-qwen=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text())['runtime_model_id']
-add('qwen4','run-magnitude.sh',10100,qwen,22,65536,['text','image'],gpu=True)
+qwen_registry=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text())
+qwen=qwen_registry['runtime_model_id']
+if qwen_registry['runtime'].startswith('gufo-'):
+    add('qwen4','run-qwen-gufo.sh',10107,'qwen4',36,524288,['text','image'],gpu=True,engine='gufo')
+else:
+    add('qwen4','run-magnitude.sh',10100,qwen,22,65536,['text','image'],gpu=True)
 add('minicpm5','run-minicpm5.sh',10101,'MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf',23,524288)
 add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embedding=True)
 minicpmv_registry=ROOT/'.oracle/registry/minicpmv-runtime.json'
@@ -84,19 +88,17 @@ if status.exists():
 # Owner-selected authentication: loopback listener behind private Tailscale
 # Serve. Tailscale device/SSO access is the boundary; no second client secret.
 groups={
-    'gpu-inkling':{'persistent':True,'swap':False,'exclusive':False,'members':['inkling']},
     'gpu-primary':{'persistent':True,'swap':True,'exclusive':False,'members':[n for n in ('qwen4','flash-next') if n in models]},
-    'bonus':{'persistent':False,'swap':True,'exclusive':False,'members':[n for n in models if n not in ('inkling','qwen4','flash-next','oracle-embedding')]},
+    'bonus':{'persistent':False,'swap':True,'exclusive':False,'members':[n for n in models if n not in ('qwen4','flash-next','oracle-embedding')]},
     'support':{'persistent':True,'swap':False,'exclusive':False,'members':['oracle-embedding']},
 }
 configuration={'apiKeys':[],'healthCheckTimeout':180,
-    'hooks':{'on_startup':{'preload':['inkling','qwen4']}},
+    'hooks':{'on_startup':{'preload':['qwen4']}},
     'logToStdout':'proxy','captureBuffer':0,'maxRequestBodyMB':32,
     'store':{'path':str(ROOT/'.oracle/state/llama-swap.sqlite'),'persistCaptures':False},
     'security':{'cors':{'allowedOrigins':origins}},
-    # Native persistent groups prevent bonus work from evicting either GPU
-    # owner. Existing real-RAM launcher guards enforce the operational reserve;
-    # evict_cost in the former capacity router was only a preference, not a pin.
+    # Qwen starts at boot. Inkling has the ordinary TTL and joins the same
+    # evictable group as on-demand models; no special eviction cost or preload.
     'routing':{'router':{'use':'group','settings':{'groups':groups}}},'models':models}
 (ROOT/'.oracle/state').mkdir(parents=True,exist_ok=True)
 target=args.output

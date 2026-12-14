@@ -13,6 +13,9 @@ sys.path.insert(0,str(ROOT/'oracle'))
 from control import atomic_json
 from artifacts import matches
 lock=json.loads((ROOT/'config/qwen4.lock.json').read_text())
+if lock['runtime_target'].startswith('Gufo'):
+    subprocess.run([sys.executable,str(ROOT/'scripts/configure-qwen-gufo.py')],check=True)
+    raise SystemExit(0)
 folder=ROOT/'.oracle/models'/lock['id']
 for artifact in lock['artifacts']:
     assert matches(folder/artifact['filename'],artifact),'Verify qwen4-artifacts before registering'

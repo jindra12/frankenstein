@@ -38,7 +38,7 @@ for name in selected:
     executable=services[name][0]
     assert executable.is_file(),executable
     command=quote(executable)
-    user_manager=(f'Requires=user@{uid}.service\nAfter=user@{uid}.service\n' if name=='gateway' else '')
+    user_manager=(f'Requires=user@{uid}.service\nAfter=user@{uid}.service docker.service\nWants=docker.service\n' if name=='gateway' else '')
     user_environment=(f'Environment=XDG_RUNTIME_DIR=/run/user/{uid}\nEnvironment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus\n' if name=='gateway' else '')
     content=f'''[Unit]
 Description=Oracle {name} inference

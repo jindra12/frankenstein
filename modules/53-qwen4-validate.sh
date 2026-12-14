@@ -6,8 +6,11 @@ import json,sys
 print(json.load(open(sys.argv[1]))['runtime_model_id'])
 PY
 )
-python3 "$ROOT/scripts/validate-endpoint.py" --base-url http://127.0.0.1:10100/inference/v1 \
-    --model "$model" --output "$ROOT/.oracle/benchmarks/qwen4-functional.json" --vision
+base=http://127.0.0.1:10100/inference/v1
+controls=()
+if [[ $model == qwen4 ]]; then base=http://127.0.0.1:10107/v1; controls+=(--automatic-tools); fi
+python3 "$ROOT/scripts/validate-endpoint.py" --base-url "$base" \
+    --model "$model" --output "$ROOT/.oracle/benchmarks/qwen4-functional.json" --vision "${controls[@]}"
 python3 - "$ROOT" "$model" <<'PY'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);report=root/'.oracle/benchmarks/qwen4-functional.json'
