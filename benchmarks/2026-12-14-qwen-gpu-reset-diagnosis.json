@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-14T01:27:33.182170+00:00",
+  "runtime": "Magnitude 0.3.29 stock native build 0.1.0+src.24be303943739d971b3e0b89",
+  "kernel": "7.0.0-48-generic",
+  "vulkan_driver": "Mesa RADV 26.2.4",
+  "confirmed": [
+    {
+      "utc": "2026-12-14T01:18:51Z",
+      "event": "AMDGPU gfx_0.0.0 ring timeout attributed to magnitude-infer PID 16421; driver reset; Vulkan device_lost; worker subsequently exited status 11."
+    },
+    {
+      "utc": "2026-12-14T01:19:11Z",
+      "event": "Second gfx ring timeout attributed to reload worker PID 80541; load later failed during routed_combine qualification."
+    },
+    {
+      "utc": "2026-12-14T01:21:58Z",
+      "event": "Replacement worker reached native Ready."
+    },
+    {
+      "utc": "2026-12-14T01:22:41Z",
+      "event": "13,319-token request completed; 39.5s prompt processing after reload."
+    },
+    {
+      "utc": "2026-12-14T01:24:38Z",
+      "event": "47,415-token request completed; 157.6s prompt processing after reload."
+    }
+  ],
+  "workload_before_failure": "Overlapping model requests; completed inputs included 200,165, 47,312 and 13,096 tokens. Concurrency is observed, not proven to cause the GPU hang.",
+  "no_logged_evidence": [
+    "No OOM-killer message or GPU memory-fault message in the examined kernel window.",
+    "Inkling was already unloaded by IdleTimeout before this failure."
+  ],
+  "unknown": [
+    "The original hung shader/dispatch is not identified in existing logs.",
+    "Cannot distinguish a Magnitude kernel bug from a RADV/amdgpu driver fault without further targeted diagnostics."
+  ],
+  "actions": "Read-only log and status inspection; no settings, model files, services or serving-stack changes."
+}
