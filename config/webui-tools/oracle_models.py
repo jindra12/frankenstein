@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.21
+version: 1.9.20
 """
 
 import asyncio
@@ -1001,7 +1001,7 @@ class Tools:
                                  size: str = '', quality: str = 'fast',
                                  __request__=None, __user__=None,
                                  __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
-        """Image-to-video: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output. quality: 'fast' = TI2V-5B (~minutes, less stable) or 'hq' = Wan2.2-I2V-A14B distilled dual-expert (better clothing/background/eye consistency, still minutes) — prefer 'hq' when fidelity matters. Motion control: prompt verbs drive speed and stability — match motion words to the subject's real demeanor. Avoid stacking energy words (energetic/expressive/exaggerated/fast mouth movement) — the model overdrives them and the face degenerates into janky flickering chomping; one or two subtle motion cues beat a list of adjectives. Match the seconds param to the length of any audio that will be muxed over the clip (probe it with probe_media first) so playback stays aligned. Motion-damping stack for faces (verified against Wan2.2/ComfyUI sources): stillness language belongs in the POSITIVE prompt ('locked-off static camera, subject holds still, only subtle blink and micro-expressions'); never put 'static' in the negative — it instructs the model TO move. Shorter clips accumulate less drift. Seed variance is large on 4-step distills — a fresh render often tames a wandering head before deeper changes are needed. Calibrated failure modes on A14B: (a) energy words → hyper chomping, flickering face; (b) 'almost no movement' with dubbed speech on top → frozen mouth + aggressive head-nod substitution; (c) vague single-word motion cues → erratic subject drift. For talking heads WITH dubbed/muxed speech: quote the actual spoken words inside the prompt — e.g. 'calm relaxed delivery, lips moving gently in time with the speech, saying slowly: "<exact dub text>", occasional blink, small natural head movements, body and background still' — the model shapes visemes from quoted text; without it the mouth flaps generically. For silent ambience clips keep mouth words out entirely ('subtle life-like micro-movements, occasional blink'). If the rendered clip's jaw moves faster than the dub, stretch the video stream (setpts) to the dub's length during mux instead of re-rendering. State what moves and what stays still explicitly; never leave motion unqualified."""
+        """Image-to-video: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output. quality: 'fast' = TI2V-5B (~minutes, less stable) or 'hq' = Wan2.2-I2V-A14B distilled dual-expert (better clothing/background/eye consistency, still minutes) — prefer 'hq' when fidelity matters. Motion control: prompt verbs drive speed and stability — match motion words to the subject's real demeanor. Calm subjects: 'composed, minimal facial movement, small natural lip movements'. Avoid stacking energy words (energetic/expressive/exaggerated/fast mouth movement) — the model overdrives them and the face degenerates into janky flickering chomping; one or two subtle motion cues beat a list of adjectives. Match the seconds param to the length of any audio that will be muxed over the clip (probe the wav first) so playback stays aligned. Calibrated motion recipes by use case — observed failure modes on A14B: (a) energy words (energetic/expressive/exaggerated/fast mouth movement) → hyper chomping, flickering face; (b) 'almost no movement, subtle micro-movements' with speech dubbed on top → mouth frozen completely AND the model substitutes an aggressive head-nod loop for the missing motion; (c) vague single-word motion cues → erratic subject drift. Audio-first ordering for talking heads: call dub_voice FIRST, note the returned clip duration (or estimate ~3.5 words/sec for slowed speech), THEN render the video with seconds set to that duration so they are never parallel guesses. Target a relaxed meme-clip length of ~12s for a short punchline: if F5 delivers faster than that (its speed param often barely slows things), post-process the wav (atempo ~0.68) and use THAT length for the video. Quote the actual spoken words inside the prompt — e.g. 'calm relaxed delivery, lips moving gently in time with the speech, saying slowly: "<the exact dub text>", occasional blink, small natural head movements, body and background still' — the model shapes visemes from the quoted text; without it the mouth flaps generically. If the rendered clip still comes out faster-jawed than the dub, stretch the video stream (setpts) to the dub's length during mux instead of re-rendering. For silent ambience clips keep mouth words out entirely ('subtle life-like micro-movements, occasional blink'). State what moves and what stays still explicitly; never leave motion unqualified."""
         w, h = (704, 480)
         if size and 'x' in size:
             try:
@@ -1012,9 +1012,7 @@ class Tools:
             w, h = 512, 352
         length = max(9, int(round(seconds * 24 / 4)) * 4 + 1)
         seed = int(time.time()) % 10**9
-        # 'static' as a negative token fights stillness — Wan's stock negatives
-        # penalize it; keep motion-descriptive words out of the negative.
-        neg = 'blurry, low quality, distorted'
+        neg = 'blurry, low quality, distorted, static'
         if quality.strip().lower() == 'hq':
             wf = {
                 "1": {"inputs": {"unet_name": "wan2.2_i2v_A14b_high_noise_lightx2v_4step-Q4_K_M.gguf",
@@ -1030,8 +1028,7 @@ class Tools:
                 "9": {"inputs": {"vae_name": "wan_2.1_vae.safetensors"}, "class_type": "VAELoader"},
                 "10": {"inputs": {"positive": ["7", 0], "negative": ["8", 0], "vae": ["9", 0],
                                   "width": w, "height": h, "length": length, "batch_size": 1,
-                                  "start_image": ["6", 0], "ref_pad_image": ["6", 0]},
-                       "class_type": "WanImageToVideo"},
+                                  "start_image": ["6", 0]}, "class_type": "WanImageToVideo"},
                 "11": {"inputs": {"model": ["2", 0], "positive": ["10", 0], "negative": ["10", 1],
                                   "latent_image": ["10", 2], "seed": 0, "steps": 4, "cfg": 1.0,
                                   "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0,
@@ -1057,7 +1054,7 @@ class Tools:
             "3": {"inputs": {"vae_name": "wan2.2-vae.safetensors"}, "class_type": "VAELoader"},
             "4": {"inputs": {"image": "input_reference"}, "class_type": "LoadImage"},
             "5": {"inputs": {"text": prompt, "clip": ["2", 0]}, "class_type": "CLIPTextEncode"},
-            "6": {"inputs": {"text": "blurry, low quality, distorted", "clip": ["2", 0]},
+            "6": {"inputs": {"text": "blurry, low quality, distorted, static", "clip": ["2", 0]},
                   "class_type": "CLIPTextEncode"},
             "7": {"inputs": {"vae": ["3", 0], "width": w, "height": h,
                              "length": max(9, int(round(seconds * 24 / 4)) * 4 + 1), "batch_size": 1,

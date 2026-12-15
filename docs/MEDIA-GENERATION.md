@@ -574,17 +574,3 @@ on loopback :8090 (scripts/chatterbox-tts-server.py + run-chatterbox-server.sh).
 CPU generation ~7s audio in ~1min. dub_voice order: Chatterbox -> F5 -> OmniVoice;
 exaggeration param (~0.6) controls emotion. ASR-verified clean single-pass output
 with no dropped syllables from a 17s reference.
-
-### Face-motion damping for Wan2.2 I2V (2026-12-15, v1.9.21)
-
-Research-backed fixes (ComfyUI/Wan2.2 sources):
-- 'static'/'静止' in the NEGATIVE prompt tells the model to MOVE — stock Wan
-  negatives include it; removed from tool negatives.
-- `WanImageToVideo.ref_pad_image` (SVI-style anti-drift padding) now wired to
-  the same still image as start_image in the hq workflow.
-- Keep cfg 1.0 for distill experts (official LightX2V config); shift stays 5.0
-  (official value; community notes lower shift = tighter face).
-- Seed variance is large on 4-step distills — re-roll before structural changes.
-- Harder options if still loose: Wan2.2-Fun-Control-Camera all-Static poses,
-  VACE mouth-only mask, or audio-driven InfiniteTalk/S2V (lip motion follows
-  audio energy, framing locked) — none installed yet.
