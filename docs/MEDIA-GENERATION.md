@@ -553,3 +553,13 @@ punchline meme clips. F5's native speed param barely slows output (~7.8s for
 this line); post-process with atempo ~0.68 to reach 11.5s, then render the i2v
 clip at that measured length. Clean-chat run confirmed the audio-first flow works
 through WebUI untouched.
+
+Spread-pacing recipe (owner feedback 2026-12-15): heavy single-pass atempo (0.68)
+sounds smeared with dropped syllables ("spread" not slow). Correct approach:
+generate the raw fast take, ASR word timings, cut segments at word boundaries,
+insert silence at punctuation pauses, then TWO gentle atempo passes (~0.88x0.88
+= 1.30x total) — clean and natural. Long refs (>20s) make F5 hallucinate and
+garble the first words; ~17s is the sweet spot. Video side: render native
+(~length*0.65), then PTS-stretch the video stream to the final audio length so
+the jaw physically moves slower. Source assets persisted in .oracle/media-work
+(tmpfs wipes /tmp/opencode between reboots).
