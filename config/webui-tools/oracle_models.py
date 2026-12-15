@@ -1,7 +1,7 @@
 """
 title: Oracle Models
-description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg).
-version: 1.9.2
+description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
+version: 1.9.4
 """
 
 import asyncio
@@ -10,6 +10,8 @@ import json
 import os
 import re
 import subprocess
+import time
+import urllib.parse
 import urllib.request
 
 ROUTER = 'http://127.0.0.1:10110/v1'
@@ -876,3 +878,93 @@ class Tools:
                                  audio, 'audio/mpeg', '.mp3')
         return (f'Sound effect "{prompt}" generated ({seconds:g}s, {len(audio)} bytes). '
                 + _inline_media('audio', url))
+
+    async def generate_video_i2v(self, prompt: str, image_url: str, seconds: float = 5.0,
+                                 size: str = '', __request__=None, __user__=None,
+                                 __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
+        """Image-to-video via Wan2.2 TI2V-5B: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output."""
+        w, h = (704, 480)
+        if size and 'x' in size:
+            try:
+                w, h = (int(v) for v in size.lower().split('x', 1))
+            except ValueError:
+                pass
+        elif seconds > 5:
+            w, h = 512, 352
+        wf = {
+            "1": {"inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"},
+                  "class_type": "UNETLoader"},
+            "2": {"inputs": {"clip_name": "umt5-xxl-wan.gguf", "type": "wan"}, "class_type": "CLIPLoaderGGUF"},
+            "3": {"inputs": {"vae_name": "wan2.2-vae.safetensors"}, "class_type": "VAELoader"},
+            "4": {"inputs": {"image": "input_reference"}, "class_type": "LoadImage"},
+            "5": {"inputs": {"text": prompt, "clip": ["2", 0]}, "class_type": "CLIPTextEncode"},
+            "6": {"inputs": {"text": "blurry, low quality, distorted, static", "clip": ["2", 0]},
+                  "class_type": "CLIPTextEncode"},
+            "7": {"inputs": {"vae": ["3", 0], "width": w, "height": h,
+                             "length": max(9, int(round(seconds * 24 / 4)) * 4 + 1), "batch_size": 1,
+                             "start_image": ["4", 0]}, "class_type": "Wan22ImageToVideoLatent"},
+            "8": {"inputs": {"shift": 5.0, "model": ["1", 0]}, "class_type": "ModelSamplingSD3"},
+            "9": {"inputs": {"model": ["8", 0], "positive": ["5", 0], "negative": ["6", 0],
+                             "latent_image": ["7", 0], "seed": int(time.time()) % 10**9, "steps": 25,
+                             "cfg": 5.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0},
+                  "class_type": "KSampler"},
+            "10": {"inputs": {"samples": ["9", 0], "vae": ["3", 0]}, "class_type": "VAEDecode"},
+            "11": {"inputs": {"fps": 24, "images": ["10", 0]}, "class_type": "CreateVideo"},
+            "12": {"inputs": {"filename_prefix": "oracle-i2v", "format": "auto", "codec": "auto",
+                              "video": ["11", 0]}, "class_type": "SaveVideo"},
+        }
+
+        def _work(data):
+            import io as _io
+            import mimetypes
+            ext = mimetypes.guess_extension(mimetypes.guess_type(name)[0] or 'image/png') or '.png'
+            boundary = 'oraclei2v'
+            body = _io.BytesIO()
+            body.write(('--%s\r\nContent-Disposition: form-data; name="image"; filename="ref%s"\r\n'
+                        'Content-Type: image/png\r\n\r\n' % (boundary, ext)).encode())
+            body.write(data + ('\r\n--%s--\r\n' % boundary).encode())
+            req = urllib.request.Request(COMFYUI + '/upload/image', data=body.getvalue(),
+                                         headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                upname = json.load(r)['name']
+            wf['4']['inputs']['image'] = upname
+            req = urllib.request.Request(COMFYUI + '/prompt',
+                                         data=json.dumps({'prompt': wf}).encode(),
+                                         headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                pid = json.load(r)['prompt_id']
+            deadline = time.time() + 1800
+            out_file = sub = ''
+            while time.time() < deadline:
+                time.sleep(5)
+                with urllib.request.urlopen(f'{COMFYUI}/history/{pid}', timeout=30) as r:
+                    entry = json.load(r).get(pid)
+                if not entry:
+                    continue
+                status = entry.get('status', {})
+                if status.get('status_str') == 'error':
+                    errs = [m[1] for m in status.get('messages', []) if m[0] == 'execution_error']
+                    raise RuntimeError(errs[0].get('exception_message', 'unknown')[:300])
+                for node_out in entry.get('outputs', {}).values():
+                    vids = node_out.get('images') or node_out.get('videos') or node_out.get('gifs') or []
+                    if vids:
+                        out_file, sub = vids[0]['filename'], vids[0].get('subfolder', '')
+                if out_file:
+                    break
+            if not out_file:
+                raise TimeoutError('i2v job timed out')
+            qs = urllib.parse.urlencode({'filename': out_file, 'subfolder': sub, 'type': 'output'})
+            with urllib.request.urlopen(f'{COMFYUI}/view?{qs}', timeout=120) as r:
+                return r.read()
+
+        try:
+            data, name = await _resolve_media_bytes(image_url)
+            video = await asyncio.to_thread(_work, data)
+        except Exception as exc:
+            return f'generate_video_i2v failed: {exc}'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_video(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
+                                  video, 'oracle-i2v.mp4')
+        return (f'Animated the image into a {seconds:g}s talking-head clip (TI2V, first frame is your picture). '
+                'The video renders inline in the chat.')

@@ -456,3 +456,16 @@ with multiple video connections active the model may otherwise pick the
 image-less wan-a14b-distill T2V workflow. Verified E2E in "Theo Von Meme
 Video" chat: cloned dub (6.1s wav, healthy levels), ti2v I2V clip from photo,
 combine_av mux (h264+aac).
+
+### i2v tooling hardening (2026-12-15, v1.9.3/1.9.4)
+
+- New oracle_models `generate_video_i2v`: direct ComfyUI TI2V-5B job with the
+  image uploaded as LoadImage first frame — deterministic image ingestion,
+  independent of WebUI's video-model pick (`features.video_generation.model`,
+  which silently fell back to the image-less wan-a14b-distill default).
+- Gotchas learned: SaveVideo reports outputs under the `images` key (pollers
+  checking only videos/gifs false-timeout); WebUI picks the comfy connection
+  from the composer's video-model pick, not prose; clips >5s auto-render at
+  512x352 for VRAM headroom, pair with upscale_video afterwards (owner pref).
+- Verified E2E "Theo Von Meme Video": cloned dub of verbatim line, i2v clip
+  from photo, combine_av mux with speech as separate track.
