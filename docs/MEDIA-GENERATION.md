@@ -563,3 +563,14 @@ garble the first words; ~17s is the sweet spot. Video side: render native
 (~length*0.65), then PTS-stretch the video stream to the final audio length so
 the jaw physically moves slower. Source assets persisted in .oracle/media-work
 (tmpfs wipes /tmp/opencode between reboots).
+
+### Chatterbox clone engine (2026-12-15, v1.9.19)
+
+Resemble AI Chatterbox installed as the primary clone engine after F5's accent
+transfer and stretch-chain choppy artifacts failed owner verification repeatedly.
+Runtime .oracle/runtimes/chatterbox (uv venv py3.12, chatterbox-tts pkg); needs
+setuptools<81 for perth's pkg_resources import. Service oracle-chatterbox.service
+on loopback :8090 (scripts/chatterbox-tts-server.py + run-chatterbox-server.sh).
+CPU generation ~7s audio in ~1min. dub_voice order: Chatterbox -> F5 -> OmniVoice;
+exaggeration param (~0.6) controls emotion. ASR-verified clean single-pass output
+with no dropped syllables from a 17s reference.

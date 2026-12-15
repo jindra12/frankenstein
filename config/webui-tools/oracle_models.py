@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.18
+version: 1.9.19
 """
 
 import asyncio
@@ -19,6 +19,7 @@ YUE_SERVER = 'http://127.0.0.1:8087'
 COMFYUI = 'http://127.0.0.1:8188'
 TTS_SERVER = 'http://127.0.0.1:8086'
 F5_SERVER = 'http://127.0.0.1:8089'
+CHATTERBOX_SERVER = 'http://127.0.0.1:8090'
 
 # FLUX-3 raster workflow (same nodes as the WebUI ComfyUI image connection).
 FLUX_WORKFLOW = {
@@ -384,15 +385,24 @@ class Tools:
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,
                         __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
-        """Dub/voice-over text in a chosen or cloned voice and attach it as playable audio. Cloned dubs (ref_audio_url set) run on F5-TTS, which transfers timbre AND cadence from the reference; speed follows the tempo param natively (no time-stretch artifacts). OmniVoice handles non-cloned designed voices. ref_audio_url: URL of a reference speech clip to clone that exact voice (dubbing); ref_text: transcript of the reference clip (improves cloning). voice (OmniVoice path only): comma-separated items from the FIXED instruct vocabulary — accents (american/british/australian/canadian/chinese/indian/japanese/korean/portuguese/russian), pitch (very high/high/moderate/low/very low pitch), age (child/teenager/young adult/middle-aged/elderly), gender (male/female), whisper; at most ONE per category. tempo: delivery speed factor; for clones 0.9-1.0 sounds natural, go lower for an exaggerated drawl. Punctuation (ellipses, commas, short sentences) adds natural pauses on top. Accent/dialect transfer: F5-TTS cloning transfers timbre+cadence but weakly transfers REGIONAL ACCENTS from short references — a ~6s clip yields flat neutral English even for a heavy drawl. To pin a dialect, use the longest possible reference clip (10-20s+) of naturally accented speech and set ref_text to its exact transcript; slower tempo exaggerates vowel length a bit but never creates the accent itself. If the reference lacks the accent, no downstream knob can add it. Clone dubs are automatically post-processed server-side: reference-tail bleed-through is trimmed via word-level ASR, punctuation pauses are stretched, and delivery gets a mild slowdown — expect a relaxed cadence with clear gaps between sentences."""
+        """Dub/voice-over text in a chosen or cloned voice and attach it as playable audio. Cloned dubs (ref_audio_url set) run on Chatterbox (Resemble AI), which transfers timbre AND regional accent well even from short (~10-20s) references; exaggeration ~0.6 gives natural emotion. F5-TTS is the fallback clone engine, OmniVoice handles non-cloned designed voices. ref_audio_url: URL of a reference speech clip to clone that exact voice (dubbing); ref_text: transcript of the reference clip (improves F5 cloning). voice (OmniVoice path only): comma-separated items from the FIXED instruct vocabulary — accents (american/british/australian/canadian/chinese/indian/japanese/korean/portuguese/russian), pitch (very high/high/moderate/low/very low pitch), age (child/teenager/young adult/middle-aged/elderly), gender (male/female), whisper; at most ONE per category. tempo: delivery speed factor for the OmniVoice path (atempo post-stretch); Chatterbox ignores it — slow the delivery with punctuation instead. Punctuation (ellipses, commas, short sentences) adds natural pauses."""
         if ref_audio_url:
-            # Clone via F5-TTS first; fall through to OmniVoice if it's down.
+            # Clone via Chatterbox first (best accent/timbre transfer on short refs);
+            # F5-TTS and OmniVoice are fallbacks.
             import uuid as _uuid
             data, name = await _resolve_media_bytes(ref_audio_url)
             staged = f'dubref-{_uuid.uuid4().hex[:8]}' + _sniff_ext(data)
             with open('/app/backend/data/uploads/' + staged, 'wb') as fh:
                 fh.write(data)
             host_path = '/home/jan/frankenstein/.oracle/webui-data/uploads/' + staged
+
+            def _cb_job():
+                payload = json.dumps({'text': text, 'ref_audio_path': host_path,
+                                      'exaggeration': 0.6}).encode()
+                req = urllib.request.Request(CHATTERBOX_SERVER + '/tts', data=payload,
+                                             headers={'Content-Type': 'application/json'})
+                with urllib.request.urlopen(req, timeout=900) as resp:
+                    return resp.read()
 
             def _f5_job():
                 payload = json.dumps({'text': text, 'ref_audio_path': host_path,
@@ -403,6 +413,17 @@ class Tools:
                 with urllib.request.urlopen(req, timeout=900) as resp:
                     return resp.read()
 
+            try:
+                audio = await asyncio.to_thread(_cb_job)
+                from open_webui.models.users import UserModel
+                user_model = UserModel(**__user__) if __user__ else None
+                url = await attach_audio(__request__, user_model, __chat_id__, __message_id__,
+                                         __event_emitter__, audio, 'audio/wav', '.wav')
+                return (f'Dubbed speech generated (Chatterbox, cloned from the reference clip; '
+                        f'{len(audio)} bytes). Tell the user in one short sentence, then '
+                        + _inline_media('audio', url))
+            except Exception:
+                pass  # fall back to F5-TTS, then OmniVoice below
             try:
                 audio = await asyncio.to_thread(_f5_job)
                 from open_webui.models.users import UserModel
