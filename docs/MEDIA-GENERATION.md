@@ -117,6 +117,29 @@ KSamplerAdvanced split at step 2 of 4 (high→low noise), shift 5.0, 704×480,
 49 frames @24fps. This is now the default video path; TI2V-5B connection kept
 as fallback (`scripts/configure-webui-media.py`).
 
+### Wan2.2 Fun-Control-Camera + S2V (owner: 2026-12-15)
+Face-motion damping on the stock i2v path failed twice (frozen face +
+psychedelic colors when ref_pad_image froze the subject; reverted commit
+3a7e794). Replaced with two purpose-built models, both Q3_K_M GGUF after
+the owner refused to run heavy quants alongside resident Qwen4:
+- **Fun-Control-Camera** (`Wan2.2-Fun-A14B-Control-Camera-{High,Low}Noise-Q3_K_M`,
+  `.oracle/models/wan22-fun-cc-q3/`): camera pose is an explicit Plücker
+  embedding via `WanCameraEmbedding` ("Static" pose = zero camera motion),
+  so face movement comes from the prompt alone, not camera drift. Workflow:
+  dual UnetLoaderGGUF → ModelSamplingSD3 shift 8 → CLIPVisionEncode
+  (clip_vision_h.safetensors) + LoadImage → WanCameraImageToVideo(Static) →
+  KSamplerAdvanced high 0-6 / low 6-10 of 10 steps, cfg 6 uni_pc.
+- **S2V** (`Wan2.2-S2V-14B-Q3_K_M`, `/home/jan/frankenstein/wan22-s2v-new/`):
+  audio-driven lip-sync — wav2vec2_large_english_fp16 encoder
+  (`models/audio_encoders/`) + `WanSoundImageToVideo` (ref_image = photo) →
+  KSampler 30 steps cfg 4.5 euler shift 8 @16fps. Hard-won recipe from
+  loveGlow1/V10: 0.25s silence pad in front eats the settling glitch; cut
+  picture at last word; FPS is 16 here, NOT 24.
+
+Serial-render rule enforced in oracle_models v1.9.22 (`_ComfySlot`): one
+render at a time, empty queue + >20GB MemAvailable before submit, kill all
+pollers after. Emergency shutdown: `scripts/comfyui-kill.sh`.
+
 ### Known limitations
 - sd-server flux3 backend (router `flux3`, port 10129) cold start exceeds the
   3-minute health check under load; ComfyUI is the proven raster path.
