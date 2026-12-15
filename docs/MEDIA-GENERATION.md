@@ -469,3 +469,19 @@ combine_av mux (h264+aac).
   512x352 for VRAM headroom, pair with upscale_video afterwards (owner pref).
 - Verified E2E "Theo Von Meme Video": cloned dub of verbatim line, i2v clip
   from photo, combine_av mux with speech as separate track.
+
+### F5-TTS cloning engine (2026-12-15, v1.9.13)
+
+Cloned dubs now run on F5-TTS (scripts/f5tts-tts-server.py, oracle-f5tts.service,
+loopback :8089, pinned .oracle/runtimes/f5tts venv; OmniVoice remains the
+designed-voice/fallback path). Gotchas: torchaudio 2.x routes decoding through
+torchcodec whose shared libs don't resolve in the venv — patch
+torchaudio.load with soundfile and feed WAV refs; infer(file_wave=BytesIO)
+fails, write to a temp .wav instead; cross_fade_duration=0.0 drops the
+reference clip's speech bleeding into the output intro; cfg_strength ~2.75 for
+expressive delivery (default 2.0 sounds flat); speed param gives native
+cadence control (no atempo roboticism). Static ffprobe/ffmpeg installed at
+~/.local/bin for pydub. dub_voice(tempo=...) also has an OmniVoice atempo
+fallback path. generate_video_i2v: match seconds to muxed audio length;
+A14B over-chomps when prompts stack talk/mouth words — prefer
+'minimal movement, occasional blink' style cues.

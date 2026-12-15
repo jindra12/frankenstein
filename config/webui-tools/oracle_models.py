@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.4
+version: 1.9.13
 """
 
 import asyncio
@@ -18,6 +18,7 @@ ROUTER = 'http://127.0.0.1:10110/v1'
 YUE_SERVER = 'http://127.0.0.1:8087'
 COMFYUI = 'http://127.0.0.1:8188'
 TTS_SERVER = 'http://127.0.0.1:8086'
+F5_SERVER = 'http://127.0.0.1:8089'
 
 # FLUX-3 raster workflow (same nodes as the WebUI ComfyUI image connection).
 FLUX_WORKFLOW = {
@@ -381,9 +382,39 @@ class Tools:
         return (f'Speech generated ({len(audio)} bytes). ' + _inline_media('audio', url))
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
-                        ref_text: str = '', __request__=None, __user__=None, __event_emitter__=None,
-                        __chat_id__=None, __message_id__=None) -> str:
-        """Dub/voice-over text in a chosen or cloned voice with OmniVoice and attach it as playable audio. voice: comma-separated style items from the speak() instruct vocabulary (e.g. 'female, british accent'). ref_audio_url: URL of a reference speech clip to clone that exact voice (dubbing); ref_text: transcript of the reference clip (improves cloning)."""
+                        ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,
+                        __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
+        """Dub/voice-over text in a chosen or cloned voice and attach it as playable audio. Cloned dubs (ref_audio_url set) run on F5-TTS, which transfers timbre AND cadence from the reference; speed follows the tempo param natively (no time-stretch artifacts). OmniVoice handles non-cloned designed voices. ref_audio_url: URL of a reference speech clip to clone that exact voice (dubbing); ref_text: transcript of the reference clip (improves cloning). voice (OmniVoice path only): comma-separated items from the FIXED instruct vocabulary — accents (american/british/australian/canadian/chinese/indian/japanese/korean/portuguese/russian), pitch (very high/high/moderate/low/very low pitch), age (child/teenager/young adult/middle-aged/elderly), gender (male/female), whisper; at most ONE per category. tempo: delivery speed factor; for clones 0.9-1.0 sounds natural, go lower for an exaggerated drawl. Punctuation (ellipses, commas, short sentences) adds natural pauses on top."""
+        if ref_audio_url:
+            # Clone via F5-TTS first; fall through to OmniVoice if it's down.
+            import uuid as _uuid
+            data, name = await _resolve_media_bytes(ref_audio_url)
+            staged = f'dubref-{_uuid.uuid4().hex[:8]}' + _sniff_ext(data)
+            with open('/app/backend/data/uploads/' + staged, 'wb') as fh:
+                fh.write(data)
+            host_path = '/home/jan/frankenstein/.oracle/webui-data/uploads/' + staged
+
+            def _f5_job():
+                payload = json.dumps({'text': text, 'ref_audio_path': host_path,
+                                      'ref_text': ref_text or '',
+                                      'speed': max(0.5, min(2.0, tempo)) if tempo else 1.0}).encode()
+                req = urllib.request.Request(F5_SERVER + '/tts', data=payload,
+                                             headers={'Content-Type': 'application/json'})
+                with urllib.request.urlopen(req, timeout=900) as resp:
+                    return resp.read()
+
+            try:
+                audio = await asyncio.to_thread(_f5_job)
+                from open_webui.models.users import UserModel
+                user_model = UserModel(**__user__) if __user__ else None
+                url = await attach_audio(__request__, user_model, __chat_id__, __message_id__,
+                                         __event_emitter__, audio, 'audio/wav', '.wav')
+                spd = f', speed x{tempo:g}' if tempo and abs(tempo - 1.0) > 0.01 else ''
+                return (f'Dubbed speech generated (F5-TTS, cloned from the reference clip{spd}; '
+                        f'{len(audio)} bytes). Tell the user in one short sentence, then '
+                        + _inline_media('audio', url))
+            except Exception:
+                pass  # fall back to the OmniVoice path below
         body = {'text': text, 'instruct': voice or None}
         if ref_audio_url:
             # OmniVoice can't fetch auth'd WebUI URLs; stage the reference in
@@ -410,9 +441,13 @@ class Tools:
             # OmniVoice 500s on unsupported style combos (e.g. echo/reverb instructs).
             # Retry once with the auto voice before giving up so a dub always lands.
             detail = str(exc)[:200]
-            if voice and not ref_audio_url:
-                body2 = json.dumps({'text': text, 'instruct': None,
-                                    'ref_audio_url': None, 'ref_text': None}).encode()
+            if voice or ref_audio_url:
+                # Retry once without instruct (keep the cloned reference if any)
+                body2 = {'text': text, 'instruct': None,
+                         'ref_text': None}
+                if ref_audio_path_body := body.get('ref_audio_path'):
+                    body2['ref_audio_path'] = ref_audio_path_body
+                body2 = json.dumps(body2).encode()
                 req2 = urllib.request.Request(TTS_SERVER + '/tts', data=body2,
                                               headers={'Content-Type': 'application/json'})
 
@@ -429,10 +464,27 @@ class Tools:
                 return 'Dubbing failed: ' + detail
         from open_webui.models.users import UserModel
         user_model = UserModel(**__user__) if __user__ else None
+        if tempo and abs(tempo - 1.0) > 0.01:
+            def _stretch():
+                import subprocess as _sp, tempfile as _tf
+                src = _tf.NamedTemporaryFile(suffix='.wav', delete=False)
+                src.write(audio); src.close()
+                out = src.name + '-slow.wav'
+                r = _sp.run(['ffmpeg', '-y', '-i', src.name, '-filter:a', f'atempo={max(0.5, min(2.0, tempo))}',
+                             '-ar', '24000', out], capture_output=True, timeout=300)
+                os.unlink(src.name)
+                if r.returncode != 0:
+                    raise RuntimeError((r.stderr or b'').decode(errors='replace')[-200:])
+                with open(out, 'rb') as fh:
+                    data = fh.read()
+                os.unlink(out)
+                return data
+            audio = await asyncio.to_thread(_stretch)
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, 'audio/wav', '.wav')
         mode = 'cloned from the reference clip' if ref_audio_url else ('designed voice: ' + voice if voice else 'auto voice; requested style unsupported by OmniVoice')
-        return (f'Dubbed speech generated ({mode}; {len(audio)} bytes). Tell the user in one short sentence, then '
+        spd = f', tempo x{tempo:g}' if tempo and abs(tempo - 1.0) > 0.01 else ''
+        return (f'Dubbed speech generated ({mode}{spd}; {len(audio)} bytes). Tell the user in one short sentence, then '
                 + _inline_media('audio', url))
 
     async def compose_music(self, style: str, lyrics: str = '', duration: float = 20.0,
@@ -880,9 +932,10 @@ class Tools:
                 + _inline_media('audio', url))
 
     async def generate_video_i2v(self, prompt: str, image_url: str, seconds: float = 5.0,
-                                 size: str = '', __request__=None, __user__=None,
+                                 size: str = '', quality: str = 'fast',
+                                 __request__=None, __user__=None,
                                  __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
-        """Image-to-video via Wan2.2 TI2V-5B: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output."""
+        """Image-to-video: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output. quality: 'fast' = TI2V-5B (~minutes, less stable) or 'hq' = Wan2.2-I2V-A14B distilled dual-expert (better clothing/background/eye consistency, still minutes) — prefer 'hq' when fidelity matters. Motion control: prompt verbs drive speed and stability — match motion words to the subject's real demeanor. Calm subjects: 'composed, minimal facial movement, small natural lip movements'. Avoid stacking energy words (energetic/expressive/exaggerated/fast mouth movement) — the model overdrives them and the face degenerates into janky flickering chomping; one or two subtle motion cues beat a list of adjectives. Match the seconds param to the length of any audio that will be muxed over the clip (probe the wav first) so playback stays aligned. For lip-free ambience prefer prompts with almost no mouth words ('subtle life-like micro-movements, occasional blink'); stacking talk/mouth descriptors makes A14B chomp wildly."""
         w, h = (704, 480)
         if size and 'x' in size:
             try:
@@ -891,7 +944,44 @@ class Tools:
                 pass
         elif seconds > 5:
             w, h = 512, 352
-        wf = {
+        length = max(9, int(round(seconds * 24 / 4)) * 4 + 1)
+        seed = int(time.time()) % 10**9
+        neg = 'blurry, low quality, distorted, static'
+        if quality.strip().lower() == 'hq':
+            wf = {
+                "1": {"inputs": {"unet_name": "wan2.2_i2v_A14b_high_noise_lightx2v_4step-Q4_K_M.gguf",
+                                 "weight_dtype": "default"}, "class_type": "UnetLoaderGGUF"},
+                "2": {"inputs": {"shift": 5.0, "model": ["1", 0]}, "class_type": "ModelSamplingSD3"},
+                "3": {"inputs": {"unet_name": "wan2.2_i2v_A14b_low_noise_lightx2v_4step-Q4_K_M.gguf",
+                                 "weight_dtype": "default"}, "class_type": "UnetLoaderGGUF"},
+                "4": {"inputs": {"shift": 5.0, "model": ["3", 0]}, "class_type": "ModelSamplingSD3"},
+                "5": {"inputs": {"clip_name": "umt5-xxl-wan.gguf", "type": "wan"}, "class_type": "CLIPLoaderGGUF"},
+                "6": {"inputs": {"image": "input_reference"}, "class_type": "LoadImage"},
+                "7": {"inputs": {"text": prompt, "clip": ["5", 0]}, "class_type": "CLIPTextEncode"},
+                "8": {"inputs": {"text": neg, "clip": ["5", 0]}, "class_type": "CLIPTextEncode"},
+                "9": {"inputs": {"vae_name": "wan_2.1_vae.safetensors"}, "class_type": "VAELoader"},
+                "10": {"inputs": {"positive": ["7", 0], "negative": ["8", 0], "vae": ["9", 0],
+                                  "width": w, "height": h, "length": length, "batch_size": 1,
+                                  "start_image": ["6", 0]}, "class_type": "WanImageToVideo"},
+                "11": {"inputs": {"model": ["2", 0], "positive": ["10", 0], "negative": ["10", 1],
+                                  "latent_image": ["10", 2], "seed": 0, "steps": 4, "cfg": 1.0,
+                                  "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0,
+                                  "add_noise": "enable", "noise_seed": seed, "start_at_step": 0,
+                                  "end_at_step": 2, "return_with_leftover_noise": "enable"},
+                       "class_type": "KSamplerAdvanced"},
+                "12": {"inputs": {"model": ["4", 0], "positive": ["10", 0], "negative": ["10", 1],
+                                  "latent_image": ["11", 0], "seed": 0, "steps": 4, "cfg": 1.0,
+                                  "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0,
+                                  "add_noise": "disable", "noise_seed": seed, "start_at_step": 2,
+                                  "end_at_step": 4, "return_with_leftover_noise": "disable"},
+                       "class_type": "KSamplerAdvanced"},
+                "13": {"inputs": {"samples": ["12", 0], "vae": ["9", 0]}, "class_type": "VAEDecode"},
+                "14": {"inputs": {"fps": 24, "images": ["13", 0]}, "class_type": "CreateVideo"},
+                "15": {"inputs": {"filename_prefix": "oracle-i2v-hq", "format": "auto", "codec": "auto",
+                                  "video": ["14", 0]}, "class_type": "SaveVideo"},
+            }
+        else:
+            wf = {
             "1": {"inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"},
                   "class_type": "UNETLoader"},
             "2": {"inputs": {"clip_name": "umt5-xxl-wan.gguf", "type": "wan"}, "class_type": "CLIPLoaderGGUF"},
@@ -927,7 +1017,8 @@ class Tools:
                                          headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
             with urllib.request.urlopen(req, timeout=120) as r:
                 upname = json.load(r)['name']
-            wf['4']['inputs']['image'] = upname
+            li = next(nid for nid, n in wf.items() if n.get('class_type') == 'LoadImage')
+            wf[li]['inputs']['image'] = upname
             req = urllib.request.Request(COMFYUI + '/prompt',
                                          data=json.dumps({'prompt': wf}).encode(),
                                          headers={'Content-Type': 'application/json'})
@@ -966,5 +1057,5 @@ class Tools:
         user_model = UserModel(**__user__) if __user__ else None
         url = await _attach_video(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                   video, 'oracle-i2v.mp4')
-        return (f'Animated the image into a {seconds:g}s talking-head clip (TI2V, first frame is your picture). '
-                'The video renders inline in the chat.')
+        return (f'Animated the image into a {seconds:g}s clip ({quality} quality); first frame is your picture. '
+                + 'For further processing (combine_av etc.) use exactly this file ref: ' + url)
