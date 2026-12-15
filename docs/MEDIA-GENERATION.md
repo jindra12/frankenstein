@@ -508,3 +508,13 @@ Owner-tested failures from the Theo Von meme thread, recorded generically:
 
 Rule of thumb: always state what moves and what stays still; one motion level
 per prompt; positive lip-sync cue whenever audio will be muxed.
+
+Long-reference dub retake findings: F5-TTS accepts refs up to ~30s but a
+32.5s ref truncated generation mid-sentence; ~17s worked. With long refs the
+model delivers MUCH faster than with short ones (5s vs 13s for identical text)
+and bakes the reference's tail phrase into the output intro (~1-2s bleed that
+cross_fade=0 does not remove) — post-process: ASR word timestamps, trim the
+bleed, insert silence at punctuation pauses, gentle atempo (~0.8) for drawl.
+The `speed` param barely moved duration on this build; pacing edits after the
+fact are what actually control cadence. Verbatim ref_text (ASR'd from the
+actual clip) measurably reduced bleed and fixed mangled proper nouns.
