@@ -547,3 +547,9 @@ parallel guesses. combine_av additionally trims an overlong video (-t) or
 clone-freeze-pads a short one so final lengths always match the audio. If the
 rendered clip's jaw moves faster than the dub, stretch the video stream
 (setpts) to the dub length at mux time rather than re-rendering.
+
+Owner calibration (2026-12-15, v1.9.18): target ~12s relaxed length for short
+punchline meme clips. F5's native speed param barely slows output (~7.8s for
+this line); post-process with atempo ~0.68 to reach 11.5s, then render the i2v
+clip at that measured length. Clean-chat run confirmed the audio-first flow works
+through WebUI untouched.
