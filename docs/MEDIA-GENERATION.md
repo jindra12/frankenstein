@@ -485,3 +485,26 @@ cadence control (no atempo roboticism). Static ffprobe/ffmpeg installed at
 fallback path. generate_video_i2v: match seconds to muxed audio length;
 A14B over-chomps when prompts stack talk/mouth words — prefer
 'minimal movement, occasional blink' style cues.
+
+### Failure log: dubbing + talking-head calibration (2026-12-15, v1.9.14)
+
+Owner-tested failures from the Theo Von meme thread, recorded generically:
+
+1. **Accent doesn't transfer on short references.** F5-TTS zero-shot clone of a
+   ~6s reference produced flat neutral English — no Southern drawl. Timbre and
+   cadence transfer well; regional accent barely does unless the reference is
+   long (10-20s+) and richly accented throughout. tempo slows delivery but
+   cannot synthesize dialect phonetics. If the source clip lacks the accent,
+   nothing downstream adds it — get a longer/better reference or accept it.
+2. **'Minimal movement' freezes the mouth AND triggers nod loops.** With speech
+   muxed over the clip, prompts like 'almost no movement, subtle micro-movements,
+   occasional blink' rendered a completely static mouth plus an aggressive
+   head-nod loop (A14B substitutes *some* motion when starved). Calibrated recipe
+   for dubbed talking heads: name the motion explicitly —
+   'calm relaxed delivery, lips moving gently in time with the speech,
+   occasional blink, small natural head movements, body and background still'.
+3. Energy words (energetic/expressive/fast mouth movement) → hyper chomping and
+   face flicker (earlier failure, same knob).
+
+Rule of thumb: always state what moves and what stays still; one motion level
+per prompt; positive lip-sync cue whenever audio will be muxed.
