@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.16
+version: 1.9.17
 """
 
 import asyncio
@@ -552,10 +552,27 @@ class Tools:
         def _mux():
             import tempfile
             import uuid as _uuid
+
+            def _dur(p):
+                r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                    '-of', 'csv=p=0', p], capture_output=True, text=True, timeout=60)
+                try:
+                    return float(r.stdout.strip())
+                except ValueError:
+                    return 0.0
+
             out = f'/tmp/oracle-combined-{_uuid.uuid4().hex[:8]}.mp4'
             cmd = ['ffmpeg', '-y']
             for p in paths:
                 cmd += ['-i', p]
+            # Match final length to the primary audio track: trim an overlong
+            # video, or clone-freeze-pad a short one so A/V never drift apart.
+            vd, ad = _dur(paths[0]), max([_dur(p) for p in paths[1:]] or [0])
+            if vd > ad + 0.4:
+                cmd += ['-t', f'{ad:.3f}']
+            elif ad > vd + 0.4:
+                cmd += ['-vf', f'tpad=stop_mode=clone:stop_duration={ad - vd + 0.05:.3f}',
+                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20']
             cmd += ['-map', '0:v:0']
             for i in range(1, len(paths)):
                 cmd += ['-map', f'{i}:a:0']
@@ -935,7 +952,7 @@ class Tools:
                                  size: str = '', quality: str = 'fast',
                                  __request__=None, __user__=None,
                                  __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
-        """Image-to-video: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output. quality: 'fast' = TI2V-5B (~minutes, less stable) or 'hq' = Wan2.2-I2V-A14B distilled dual-expert (better clothing/background/eye consistency, still minutes) — prefer 'hq' when fidelity matters. Motion control: prompt verbs drive speed and stability — match motion words to the subject's real demeanor. Calm subjects: 'composed, minimal facial movement, small natural lip movements'. Avoid stacking energy words (energetic/expressive/exaggerated/fast mouth movement) — the model overdrives them and the face degenerates into janky flickering chomping; one or two subtle motion cues beat a list of adjectives. Match the seconds param to the length of any audio that will be muxed over the clip (probe the wav first) so playback stays aligned. Calibrated motion recipes by use case — observed failure modes on A14B: (a) energy words (energetic/expressive/exaggerated/fast mouth movement) → hyper chomping, flickering face; (b) 'almost no movement, subtle micro-movements' with speech dubbed on top → mouth frozen completely AND the model substitutes an aggressive head-nod loop for the missing motion; (c) vague single-word motion cues → erratic subject drift. For talking heads WITH dubbed/muxed speech use one calm lip-sync recipe AND quote the actual spoken words inside the prompt — e.g. 'calm relaxed delivery, lips moving gently in time with the speech, saying: "<the exact dub text>", occasional blink, small natural head movements, body and background still' — the model shapes visemes from the quoted text, so without it the mouth movement is generic flapping. For silent ambience clips keep mouth words out entirely ('subtle life-like micro-movements, occasional blink'). State what moves and what stays still explicitly; never leave motion unqualified."""
+        """Image-to-video: the given picture becomes the literal first frame, so the person/scene in it is preserved and animated. ALWAYS use this instead of generate_video whenever a starting image must appear in the video (talking heads, animating photos); plain generate_video runs text-to-video and silently ignores images. image_url: WebUI file URL/id of the image. size: 'WIDTHxHEIGHT' (e.g. 512x352); longer clips (>5s) default to 512x352 to stay fast on VRAM — pair with upscale_video afterwards for crisp output. quality: 'fast' = TI2V-5B (~minutes, less stable) or 'hq' = Wan2.2-I2V-A14B distilled dual-expert (better clothing/background/eye consistency, still minutes) — prefer 'hq' when fidelity matters. Motion control: prompt verbs drive speed and stability — match motion words to the subject's real demeanor. Calm subjects: 'composed, minimal facial movement, small natural lip movements'. Avoid stacking energy words (energetic/expressive/exaggerated/fast mouth movement) — the model overdrives them and the face degenerates into janky flickering chomping; one or two subtle motion cues beat a list of adjectives. Match the seconds param to the length of any audio that will be muxed over the clip (probe the wav first) so playback stays aligned. Calibrated motion recipes by use case — observed failure modes on A14B: (a) energy words (energetic/expressive/exaggerated/fast mouth movement) → hyper chomping, flickering face; (b) 'almost no movement, subtle micro-movements' with speech dubbed on top → mouth frozen completely AND the model substitutes an aggressive head-nod loop for the missing motion; (c) vague single-word motion cues → erratic subject drift. Audio-first ordering for talking heads: call dub_voice FIRST, note the returned clip duration (or estimate ~3.5 words/sec for slowed speech), THEN render the video with seconds set to that duration so they are never parallel guesses. Quote the actual spoken words inside the prompt — e.g. 'calm relaxed delivery, lips moving gently in time with the speech, saying slowly: "<the exact dub text>", occasional blink, small natural head movements, body and background still' — the model shapes visemes from the quoted text; without it the mouth flaps generically. If the rendered clip still comes out faster-jawed than the dub, stretch the video stream (setpts) to the dub's length during mux instead of re-rendering. For silent ambience clips keep mouth words out entirely ('subtle life-like micro-movements, occasional blink'). State what moves and what stays still explicitly; never leave motion unqualified."""
         w, h = (704, 480)
         if size and 'x' in size:
             try:

@@ -540,3 +540,10 @@ first speech pause when word-match fails; atempo is now a request param
 Owner catch (2026-12-15, v1.9.16): the i2v lip-sync prompt must QUOTE THE ACTUAL
 spoken words ("saying: <dub text>") — without the text the model has no viseme
 target and produces generic mouth flapping. Tool docstring recipe updated.
+
+Audio-first A/V ordering (owner, 2026-12-15, v1.9.17): dub/speech is generated
+FIRST; its measured duration drives the video's seconds param — they are not
+parallel guesses. combine_av additionally trims an overlong video (-t) or
+clone-freeze-pads a short one so final lengths always match the audio. If the
+rendered clip's jaw moves faster than the dub, stretch the video stream
+(setpts) to the dub length at mux time rather than re-rendering.
