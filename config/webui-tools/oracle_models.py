@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg).
-version: 1.5.3
+version: 1.8.1
 """
 
 import asyncio
@@ -174,6 +174,119 @@ async def _attach_video(request, user_model, chat_id, message_id, emitter, video
     if emitter and files:
         await emitter({'type': 'chat:message:files', 'data': {'files': files}})
     return url
+
+
+def _sniff_ext(data: bytes) -> str:
+    if data[:4] == b'RIFF':
+        return '.wav'
+    if data[:3] == b'ID3' or (data[0] == 0xFF and (data[1] & 0xE0) == 0xE0):
+        return '.mp3'
+    if data[:4] == b'OggS':
+        return '.ogg'
+    if data[4:8] == b'ftyp':
+        return '.mp4'
+    if data[:2] == b'\x1a\x45':
+        return '.webm'
+    return '.bin'
+
+
+async def _resolve_media_bytes(ref: str) -> tuple[bytes, str]:
+    """Bytes + suggested filename for a WebUI file ref (URL/id), an http(s) URL, or data."""
+    if ref.startswith(('http://', 'https://')):
+        import urllib.parse
+        with urllib.request.urlopen(ref, timeout=120) as r:
+            data = r.read()
+        name = urllib.parse.urlparse(ref).path.rsplit('/', 1)[-1] or ('ref' + _sniff_ext(data))
+        return data, name
+    path = await _resolve_upload_path(ref)
+    with open(path, 'rb') as fh:
+        data = fh.read()
+    return data, path.rsplit('/', 1)[-1]
+
+
+async def _attach_file(request, user_model, chat_id, message_id, emitter,
+                       data: bytes, content_type: str, filename: str, ftype: str):
+    """Register arbitrary generated media as a WebUI file attached to the current chat message."""
+    import io
+    from fastapi import UploadFile
+    from open_webui.utils.files import upload_file_handler
+    from open_webui.models.chats import Chats
+    from open_webui.utils.chat_id import is_saved_chat_id
+
+    metadata = {'chat_id': chat_id, 'message_id': message_id} if chat_id and message_id else {}
+    upload = UploadFile(file=io.BytesIO(data), filename=filename,
+                        headers={'content-type': content_type})
+    file_item = await upload_file_handler(request, file=upload, metadata=metadata, process=False, user=user_model)
+    url = request.app.url_path_for('get_file_content_by_id', id=file_item.id)
+    files = [{'type': ftype, 'url': url, 'name': filename}]
+    if is_saved_chat_id(chat_id) and message_id:
+        db_files = await Chats.add_message_files_by_id_and_message_id(chat_id, message_id, files)
+        if db_files is not None:
+            files = db_files
+    if emitter and files:
+        await emitter({'type': 'chat:message:files', 'data': {'files': files}})
+    return url
+
+
+def _yue_transcribe_sync(audio: bytes, filename: str) -> str:
+    """Record a YuE2 /transcribe job and return the ABC score it produced."""
+    import time
+    boundary = 'oracleYueBoundary7f3a'
+    head = (f'--{boundary}\r\nContent-Disposition: form-data; name="audio"; '
+            f'filename="{filename}"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+    body = head + audio + f'\r\n--{boundary}--\r\n'.encode()
+    req = urllib.request.Request(YUE_SERVER + '/transcribe', data=body,
+                                 headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        job_id = json.load(r)['id']
+    for _ in range(360):
+        with urllib.request.urlopen(f'{YUE_SERVER}/job?id={job_id}', timeout=30) as r2:
+            status = json.load(r2).get('status')
+        if status == 'done':
+            with urllib.request.urlopen(f'{YUE_SERVER}/job?id={job_id}&result=1', timeout=120) as r3:
+                raw = r3.read()
+            try:
+                return json.loads(raw.decode())['abc']
+            except Exception:
+                m = re.search(rb'"abc"\s*:\s*"((?:[^"\\]|\\.)*)"', raw)
+                if not m:
+                    raise RuntimeError('transcribe returned no ABC score')
+                return json.loads('"' + m.group(1).decode() + '"')
+        if status in ('failed', 'cancelled'):
+            raise RuntimeError('transcribe job ' + str(status))
+        time.sleep(3)
+    raise TimeoutError('transcribe timed out')
+
+
+def _yue_synth_sync(payload: dict) -> tuple[bytes, str]:
+    """Run a YuE2 /synth job and return (audio bytes, content_type)."""
+    import time
+    req = urllib.request.Request(YUE_SERVER + '/synth', data=json.dumps(payload).encode(),
+                                 headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        job_id = json.load(resp)['id']
+    for _ in range(720):
+        with urllib.request.urlopen(f'{YUE_SERVER}/job?id={job_id}', timeout=30) as r2:
+            status = json.load(r2).get('status')
+        if status == 'done':
+            with urllib.request.urlopen(f'{YUE_SERVER}/job?id={job_id}&result=1', timeout=300) as r3:
+                raw = r3.read()
+            break
+        if status in ('failed', 'cancelled'):
+            raise RuntimeError('music job ' + str(status))
+        time.sleep(5)
+    else:
+        raise TimeoutError('music job timed out')
+    boundary = raw.split(b'\r\n')[0].strip()
+    if raw.startswith(b'--'):
+        boundary = raw[:raw.find(b'\r\n')].strip()
+    for part in raw.split(boundary):
+        if b'audio/mpeg' in part[:2000] or b'audio/wav' in part[:2000]:
+            header_end = part.find(b'\r\n\r\n')
+            if header_end != -1:
+                ct = 'audio/mpeg' if b'audio/mpeg' in part[:2000] else 'audio/wav'
+                return part[header_end + 4:].rstrip(b'\r\n-'), ct
+    raise RuntimeError('synth reply carried no audio payload')
 
 
 class Tools:
@@ -400,3 +513,288 @@ class Tools:
                                   combined, 'oracle-combined.mp4')
         return (f'Combined mp4 ready ({len(combined)} bytes, video + {len(refs)} separate audio streams). '
                 f'Tell the user the tracks are selectable in the player, then ' + _inline_media('video', url))
+
+    async def sing_cover(self, reference_audio_url: str, lyrics: str = '', style: str = '',
+                         duration: float = 30.0,
+                         __request__=None, __user__=None, __event_emitter__=None,
+                         __chat_id__=None, __message_id__=None) -> str:
+        """Make a recording sing: transcribes the melody/score of any audio or video clip (someone's voice humming, an uploaded song, any recording) with the YuE2 SheetSage2/MERT stack, then renders a full sung cover with the given lyrics and style on that melody. reference_audio_url: WebUI file URL/id or http(s) URL of the source recording (10-120 s works best). lyrics: lines to sing; style: genre/mood tags; empty lyrics keeps the original words where transcribable."""
+        try:
+            data, name = await _resolve_media_bytes(reference_audio_url)
+        except Exception as exc:
+            return f'sing_cover could not read the reference audio: {exc}'
+        if len(data) < 20000:
+            return 'sing_cover reference too small to contain audio.'
+        try:
+            abc = await asyncio.to_thread(_yue_transcribe_sync, data, name)
+        except Exception as exc:
+            return f'sing_cover transcription failed: {exc}'
+        payload = {'style': style, 'lyrics': lyrics or '[verse]\nla la la', 'abc': abc,
+                   'cot': 'full', 'duration': duration, 'output_format': 'mp3'}
+        try:
+            audio, ct = await asyncio.to_thread(_yue_synth_sync, payload)
+        except Exception as exc:
+            return f'sing_cover rendering failed: {exc}'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        ext = '.mp3' if ct == 'audio/mpeg' else '.wav'
+        url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
+                                 audio, ct, ext)
+        return (f'Sung cover rendered from the reference recording ({len(audio)} bytes, score transcribed OK). '
+                + _inline_media('audio', url))
+
+    async def split_av(self, video_url: str,
+                       __request__=None, __user__=None, __event_emitter__=None,
+                       __chat_id__=None, __message_id__=None) -> str:
+        """Split a media file into its separately editable pieces: every audio track extracted as its own audio file plus the silent video-only file. Use to re-edit audio and picture independently, then join them back with combine_av. Accepts video, audio and webm files (WebUI file URL/id)."""
+        path = await _resolve_upload_path(video_url)
+
+        def _probe():
+            r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries',
+                                'stream=index,codec_type,codec_name:format=format_name,format=duration',
+                                '-of', 'json', path], capture_output=True, text=True, timeout=120)
+            return json.loads(r.stdout or '{}')
+
+        def _extract(specs: list[tuple[list[str], str]]) -> list[tuple[bytes, str]]:
+            import tempfile
+            out_files = []
+            for args, suffix in specs:
+                with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+                    out = tf.name
+                cmd = ['ffmpeg', '-y', '-i', path] + args + [out]
+                r = subprocess.run(cmd, capture_output=True, timeout=600)
+                if r.returncode != 0:
+                    os.unlink(out)
+                    raise RuntimeError((r.stderr or b'').decode(errors='replace')[-300:])
+                with open(out, 'rb') as fh:
+                    out_files.append((fh.read(), suffix.lstrip('.')))
+                os.unlink(out)
+            return out_files
+
+        try:
+            info = _probe()
+            streams = info.get('streams', [])
+            videos = [s for s in streams if s.get('codec_type') == 'video']
+            audios = [s for s in streams if s.get('codec_type') == 'audio']
+            if not videos and not audios:
+                return 'split_av found no audio or video streams in that file.'
+            vcodec = (videos[0].get('codec_name') or '') if videos else ''
+            vsuffix = {'.mp4': 'h264', '.hevc': 'h265', '.vp9': '.webm'}
+            vidspec = (['-map', '0:v:0', '-c:v', 'copy'],
+                       '.mp4' if vcodec in ('h264', 'hevc', 'mpeg4') else ('.webm' if vcodec == 'vp9' else '.mkv'))
+            specs = []
+            names = []
+            for i, a in enumerate(audios):
+                codec = a.get('codec_name') or ''
+                label = f'track{i + 1}-{codec}'
+                if codec in ('aac', 'mp3'):
+                    specs.append((['-map', f'0:a:{i}', '-c:a', 'copy'], '.m4a' if codec == 'aac' else '.mp3'))
+                else:
+                    specs.append((['-map', f'0:a:{i}', '-c:a', 'libmp3lame', '-b:a', '192k'], '.mp3'))
+                names.append(label)
+            results = _extract(specs + ([vidspec] if videos else []))
+        except Exception as exc:
+            return f'split_av failed: {exc}'
+
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        links = []
+        for (data, fmt), label in zip(results, names + (['video-only'] if videos else [])):
+            if fmt in ('mp4', 'webm', 'mkv'):
+                url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                         __event_emitter__, data, 'video/' + ('webm' if fmt == 'webm' else fmt),
+                                         f'oracle-split-{label}.{fmt}', 'video')
+            else:
+                url = await attach_audio(__request__, user_model, __chat_id__, __message_id__,
+                                         __event_emitter__, data, 'audio/mpeg', '.' + fmt)
+            links.append(f'- {label}: {_inline_media("video" if fmt in ("mp4","webm","mkv") else "audio", url)}')
+        summary = (f'Split into {len(audios)} audio track(s)' + (f' + silent video ({vcodec})' if videos else '') + '.')
+        return summary + '\nInclude these lines verbatim in your reply:\n' + '\n'.join(links)
+
+    async def sample_frames(self, video_url: str, count: int = 10,
+                            __request__=None, __user__=None, __event_emitter__=None,
+                            __chat_id__=None, __message_id__=None) -> str:
+        """Extract evenly spaced screenshots (samples) from a video clip as images attached to the chat — e.g. ~10 frames so you can see what the clip contains and create your own version of it. Returns each frame as a markdown image link; describe them from the URLs with your vision, then recreate with generate_image/generate_video."""
+        path = await _resolve_upload_path(video_url)
+
+        def _frames():
+            import tempfile
+            dur = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                  '-of', 'csv=p=0', path], capture_output=True, text=True, timeout=60).stdout.strip()
+            try:
+                seconds = float(dur)
+            except ValueError:
+                seconds = 0.0
+            n = max(1, min(int(count or 10), 64))
+            fps = f'{n / seconds:.6f}' if seconds > 1 else '2'
+            outs = []
+            for i in range(n):
+                fd, out = tempfile.mkstemp(suffix='.jpg')
+                os.close(fd)
+                ts = f'{(i + 0.5) * seconds / n:.3f}' if seconds > 0 else str(i / 2)
+                r = subprocess.run(['ffmpeg', '-y', '-ss', ts, '-i', path, '-frames:v', '1',
+                                    '-q:v', '3', out], capture_output=True, timeout=120)
+                if r.returncode == 0 and os.path.getsize(out) > 0:
+                    with open(out, 'rb') as fh:
+                        outs.append(fh.read())
+                os.unlink(out)
+            return outs
+
+        try:
+            frames = await asyncio.to_thread(_frames)
+        except Exception as exc:
+            return f'sample_frames failed: {exc}'
+        if not frames:
+            return 'sample_frames extracted no frames — is the input actually a video?'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        urls = []
+        for i, data in enumerate(frames):
+            url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                     __event_emitter__, data, 'image/jpeg', f'oracle-frame-{i + 1:02d}.jpg', 'image')
+            urls.append(f'![frame {i + 1}]({url})')
+        return (f'Extracted {len(frames)} sample frames from the clip, attached inline above. '
+                'They are also listed here as markdown images:\n' + '\n'.join(urls))
+
+    async def concat_av(self, video_urls: str,
+                        __request__=None, __user__=None, __event_emitter__=None,
+                        __chat_id__=None, __message_id__=None) -> str:
+        """Join several video clips end-to-end into one file (e.g. two mp4s into one). Order follows the given list. Identical clips concatenate losslessly; mixed codecs/sizes are re-encoded to a uniform h264/aac mp4."""
+        refs = [r.strip() for r in re.split(r'[,\s]+', video_urls or '') if r.strip()]
+        if len(refs) < 2:
+            return 'concat_av needs at least two video URLs.'
+        try:
+            paths = [await _resolve_upload_path(r) for r in refs]
+        except Exception as exc:
+            return f'concat_av could not resolve inputs: {exc}'
+
+        def _join():
+            import tempfile
+            infos = []
+            for pth in paths:
+                r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
+                                    '-show_entries', 'stream=codec_name,width,height,r_frame_rate',
+                                    '-of', 'csv=p=0', pth], capture_output=True, text=True, timeout=60)
+                infos.append(r.stdout.strip())
+            uniform = len(set(infos)) == 1
+            listing = tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False)
+            for pth in paths:
+                listing.write(f"file '{pth}'\n")
+            listing.close()
+            out = listing.name + '.mp4'
+            if uniform:
+                cmd = ['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', listing.name, '-c', 'copy', out]
+            else:
+                cmd = ['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', listing.name,
+                       '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p',
+                       '-c:a', 'aac', '-b:a', '192k', out]
+            r = subprocess.run(cmd, capture_output=True, timeout=1800)
+            os.unlink(listing.name)
+            if r.returncode != 0:
+                raise RuntimeError((r.stderr or b'').decode(errors='replace')[-300:])
+            with open(out, 'rb') as fh:
+                data = fh.read()
+            os.unlink(out)
+            return data, uniform
+
+        try:
+            combined, uniform = await asyncio.to_thread(_join)
+        except Exception as exc:
+            return f'concat_av failed: {exc}'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
+                                 combined, 'video/mp4', 'oracle-concat.mp4', 'video')
+        mode = 'lossless stream copy' if uniform else 're-encoded (inputs differed)'
+        return (f'Concatenated {len(paths)} clips into one mp4 ({len(combined)} bytes, {mode}). '
+                + _inline_media('video', url))
+
+    async def upscale_video(self, video_url: str, scale: int = 2,
+                            __request__=None, __user__=None, __event_emitter__=None,
+                            __chat_id__=None, __message_id__=None) -> str:
+        """Upscale a video clip with the RealESRGAN neural super-resolution model running on the GPU via ComfyUI (scale 2 or 4 of the original resolution). Feed it any mp4/webm (WebUI file URL/id); frames go through x4 RealESRGAN then resize to the requested scale."""
+        try:
+            data, name = await _resolve_media_bytes(video_url)
+        except Exception as exc:
+            return f'upscale_video could not read the input: {exc}'
+        import tempfile
+
+        def _work():
+            # Runs off the event loop: Open WebUI is single-worker, any inline
+            # urlopen/poll here would freeze every request for ~10 minutes.
+            with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as tf:
+                tf.write(data)
+                src = tf.name
+            try:
+                r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
+                                    '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', src],
+                                   capture_output=True, text=True, timeout=60)
+                ow, oh = (int(v) for v in r.stdout.strip().split('x')[:2])
+                factor = 4 if scale >= 4 else 2
+                boundary = 'oracleUpscaleBoundary9x2'
+                body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; '
+                        f'filename="oracle-upscale-src.mp4"\r\nContent-Type: video/mp4\r\n\r\n').encode() + data \
+                       + f'\r\n--{boundary}--\r\n'.encode()
+                req = urllib.request.Request(COMFYUI + '/upload/image', data=body,
+                                             headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    upname = json.load(r)['name']
+                wf = {
+                    "1": {"inputs": {"video": upname, "force_rate": 0, "force_size": "Disabled",
+                                     "custom_width": ow, "custom_height": oh, "frame_load_cap": 0,
+                                     "skip_first_frames": 0, "select_every_nth": 1},
+                          "class_type": "VHS_LoadVideo"},
+                    "2": {"inputs": {"model_name": "RealESRGAN_x4plus.pth"}, "class_type": "UpscaleModelLoader"},
+                    "3": {"inputs": {"upscale_model": ["2", 0], "image": ["1", 0]},
+                          "class_type": "ImageUpscaleWithModel"},
+                }
+                last = "3"
+                if factor == 2:
+                    wf["5"] = {"inputs": {"image": ["3", 0], "upscale_method": "lanczos", "scale_by": 0.5},
+                               "class_type": "ImageScaleBy"}
+                    last = "5"
+                wf["4"] = {"inputs": {"images": [last, 0], "frame_rate": ["1", 1], "loop_count": 0,
+                                      "filename_prefix": "oracle-upscaled", "format": "video/h264-mp4",
+                                      "pingpong": False, "save_output": True},
+                           "class_type": "VHS_VideoCombine"}
+                req = urllib.request.Request(COMFYUI + '/prompt', data=json.dumps({'prompt': wf}).encode(),
+                                             headers={'Content-Type': 'application/json'})
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    prompt_id = json.load(resp)['prompt_id']
+                import time
+                out_file, sub = None, ''
+                for _ in range(720):
+                    time.sleep(10)
+                    with urllib.request.urlopen(f'{COMFYUI}/history/{prompt_id}', timeout=30) as resp:
+                        history = json.load(resp)
+                    if prompt_id in history:
+                        entry = history[prompt_id]
+                        errs = [m for m in entry.get('messages', []) if m[0] == 'execution_error']
+                        if errs:
+                            raise RuntimeError(errs[0][1].get('exception_message', 'unknown')[:300])
+                        for node_out in entry.get('outputs', {}).values():
+                            cand = node_out.get('videos') or node_out.get('gifs') or node_out.get('images') or []
+                            if cand:
+                                out_file = cand[0]['filename']
+                                sub = cand[0].get('subfolder', '')
+                        if out_file:
+                            break
+                if not out_file:
+                    raise TimeoutError('upscale job timed out')
+                qs = urllib.parse.urlencode({'filename': out_file, 'subfolder': sub, 'type': 'output'})
+                with urllib.request.urlopen(f'{COMFYUI}/view?{qs}', timeout=300) as r:
+                    combined = r.read()
+                return combined, ow, oh, factor
+            finally:
+                os.unlink(src)
+
+        try:
+            combined, ow, oh, factor = await asyncio.to_thread(_work)
+        except Exception as exc:
+            return f'upscale_video failed: {exc}'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
+                                 combined, 'video/mp4', f'oracle-upscaled-x{factor}.mp4', 'video')
+        return (f'Upscaled {ow}x{oh} → {ow * factor}x{oh * factor} with RealESRGAN x4 '
+                f'({len(combined)} bytes). ' + _inline_media('video', url))
