@@ -429,3 +429,18 @@ faster-whisper base.en int8, weights in `.oracle/cache/whisper`) transcribed
 the YuE2 output "cheerful ukulele song about a happy robot": *"I'm a little
 rolled out with a heart of gold, my circuits are humming, I'm brave and bold…"*
 — genuine sung vocals matching generated lyrics, lang confidence 1.0.
+
+## Media suite expansion (2026-12-15, oracle_models v1.9.x)
+
+Owner-directed additions, all tested live in production chat:
+
+- `sing_cover` — takes a reference voice recording; YuE2 transcriber (MERT-v2-FullSong-F32 + realaudio-tokenizer, wired into scripts/run-yue-server.sh) → ABC → synth cover. Singing objectively verified via faster-whisper ASR of vocals.
+- `split_av` — ffmpeg demux of audio and/or video streams from one upload.
+- `sample_frames` — extracts ~N evenly spaced screenshots from a video so the model can see its content (vision round-trip).
+- `concat_av` — joins clips (stream copy when codecs uniform, else re-encode h264+aac). Verified: 2 clips → 4.08s mp4.
+- `upscale_video` — RealESRGAN x4plus through VideoHelperSuite (x2 = two-pass); 704×480→1408×960 ≈ 11.5 min for 49 frames. First version froze WebUI because Open WebUI runs a single uvicorn worker; long jobs now run via asyncio.to_thread.
+- `sound_effect` — Stable Audio Open 1.0 checkpoint + t5-base text encoder (CLIPLoader type=stable_audio, per official ComfyUI template; the repackaged ckpt ships no CLIP). Owner-listened verification PASS (police siren, dog bark), then muxed under video with combine_av.
+
+Video input: wan-ti2v-i2v connection registered via scripts/configure-webui-video-i2v.py (wan2.2_ti2v_5B_fp16 safetensors + core UNETLoader — GGUF ti2v breaks UnetLoaderGGUF on patch_embedding; umt5-xxl-wan CLIPLoaderGGUF; ~2 min/clip I2V).
+
+Deploy: python3 scripts/configure-webui-chat-media.py (WEBUI_TOKEN env). Perf notes: ffmpeg lives in the open-webui container; whisper ASR proof runtime at .oracle/runtimes/whisper-asr.
