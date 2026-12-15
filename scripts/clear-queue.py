@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,21 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def stop_comfyui():
+    """Stop the render unit and all its children using systemd's control group."""
+    unit = 'oracle-comfyui.service'
+    subprocess.run(['systemctl', '--user', '--no-ask-password', 'stop', unit],
+                   check=True, timeout=105)
+    result = subprocess.run(['systemctl', '--user', 'show', unit,
+                             '-p', 'ActiveState', '-p', 'MainPID'],
+                            capture_output=True, text=True, check=True, timeout=5)
+    state = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
+    if state.get('ActiveState') not in ('inactive', 'failed') or state.get('MainPID') != '0':
+        raise RuntimeError('ComfyUI shutdown is unconfirmed: '+str(state))
+    print('ComfyUI stopped, including its render workers.', flush=True)
+    return state
 
 
 class Router:
@@ -129,6 +145,7 @@ def interrupt_webui():
 
 
 def clear(router, wait_seconds, stop_sources=True, reset=False):
+    comfyui = stop_comfyui()
     initial, paused = router.snapshot()
     warnings = []
     sources = {}
@@ -179,7 +196,7 @@ def clear(router, wait_seconds, stop_sources=True, reset=False):
         if not paused:
             router.post('/api/models/resume')
         requests, _ = router.snapshot()
-    result = {'canceled_router_requests': len(canceled), 'interrupted_sources': sources,
+    result = {'comfyui': comfyui, 'canceled_router_requests': len(canceled), 'interrupted_sources': sources,
               'remaining_requests': len(requests), 'runtime_reset': reset,
               'warnings': warnings,
               'scope': 'Tracked router requests; normal cancellation does not prove native GPU kernels have stopped'}
@@ -206,7 +223,8 @@ def main():
     try:
         if args.status:
             requests, paused = router.snapshot()
-            print(json.dumps({'paused': paused, 'requests': [
+            comfyui = runpy.run_path(str(ROOT/'scripts/model-status.py'))['comfy_status']({}, 0)
+            print(json.dumps({'paused': paused, 'comfyui': comfyui, 'requests': [
                 {'id': r['id'], 'model': r.get('model'),
                  'seconds': round(r.get('elapsed_ms', 0) / 1000, 1),
                  'response_bytes': r.get('resp_bytes', 0)} for r in requests]}, indent=2))

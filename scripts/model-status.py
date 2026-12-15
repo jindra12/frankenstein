@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -14,6 +15,62 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def comfy_process():
+    for proc in Path('/proc').glob('[0-9]*'):
+        try:
+            command = (proc/'cmdline').read_bytes().split(b'\0')
+            if not any(b'/ComfyUI-' in part and part.endswith(b'/main.py') for part in command):
+                continue
+            stat = (proc/'stat').read_text().rsplit(')', 1)[1].split()
+            gpu_bytes = 0
+            clients = set()
+            for path in (proc/'fdinfo').iterdir():
+                try:
+                    fields = dict(line.split(':', 1) for line in path.read_text().splitlines() if ':' in line)
+                    client = fields.get('drm-client-id')
+                    if client is None or client in clients:
+                        continue
+                    clients.add(client)
+                    for kind in ('gtt', 'vram'):
+                        if fields.get('drm-resident-'+kind):
+                            value, unit = fields['drm-resident-'+kind].split()
+                            gpu_bytes += int(value)*{'KiB':1024, 'MiB':1024**2, 'bytes':1}[unit]
+                except (OSError, ValueError, KeyError):
+                    continue
+            return {'pid':int(proc.name), 'ticks':int(stat[11])+int(stat[12]),
+                    'rss_gib':round(int(stat[21])*os.sysconf('SC_PAGE_SIZE')/1024**3, 2),
+                    'gpu_mapped_gib':round(gpu_bytes/1024**3, 2)}
+        except (OSError, ValueError, IndexError):
+            continue
+    return {}
+
+
+def comfy_status(before, elapsed):
+    process = comfy_process()
+    cpu = None
+    if process and process.get('pid') == before.get('pid') and elapsed > 0:
+        cpu = round(100*(process['ticks']-before['ticks'])/os.sysconf('SC_CLK_TCK')/elapsed, 1)
+    row = {'id':'comfyui', 'name':'ComfyUI', 'condition':'inactive',
+           'router_state':'external', 'native_state':None, 'active_requests':0,
+           'oldest_request_seconds':0, 'response_bytes':0, 'sample_response_bytes':0,
+           'possibly_stalled_requests':0, 'cpu_percent':cpu,
+           **{k:v for k,v in process.items() if k != 'ticks'}}
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open('http://127.0.0.1:8188/queue', timeout=2) as response:
+            queue = json.load(response)
+        row['active_requests'] = len(queue.get('queue_running', []))
+        row['pending_requests'] = len(queue.get('queue_pending', []))
+        row['condition'] = 'rendering' if row['active_requests'] else 'queued' if row['pending_requests'] else 'idle / ready'
+        row['detail'] = f"{row['active_requests']} running render(s), {row['pending_requests']} queued. Queue presence does not prove render progress."
+    except (OSError, ValueError):
+        row['condition'] = 'unresponsive' if process else 'inactive'
+        row['detail'] = 'ComfyUI queue API unavailable.'
+    if process:
+        row['detail'] += f" PID {process['pid']}; CPU {cpu if cpu is not None else 'unknown'}%; process RAM {process['rss_gib']} GiB; GPU-mapped RAM {process['gpu_mapped_gib']} GiB (may overlap process RAM)."
+    return row
 
 
 def consume_event(event, models, requests, history, now):
@@ -215,10 +272,17 @@ def main():
     try:
         while True:
             started = time.monotonic()
+            render_before = comfy_process()
             try:
-                models, requests = sample(args.url, args.sample_seconds, history, api_key)
+                router_error = None
+                try:
+                    models, requests = sample(args.url, args.sample_seconds, history, api_key)
+                except (OSError, ValueError, RuntimeError) as error:
+                    models, requests = {}, {}
+                    router_error = str(error)
                 now = time.time()
                 rows = summarize(models, requests, now, args.stalled_after, args.sample_seconds, native_states())
+                rows.append(comfy_status(render_before, time.monotonic()-started))
                 history = {key: value for key, value in history.items() if key in requests}
                 args.state_file.parent.mkdir(parents=True, exist_ok=True)
                 with tempfile.NamedTemporaryFile(mode='w', dir=args.state_file.parent, prefix='.model-status-', delete=False) as stream:
@@ -227,7 +291,7 @@ def main():
                 temporary.replace(args.state_file)
                 report = {'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(),
                           'sample_seconds': round(time.monotonic()-started, 2),
-                          'resources': system_resources(), 'models': rows}
+                          'resources': system_resources(), 'models': rows, 'router_error': router_error}
                 if args.json:
                     print(json.dumps(report), flush=True)
                 else:
@@ -237,8 +301,10 @@ def main():
                     print(f"{'MODEL':<23} {'CONDITION':<19} {'REQ':>3} {'AGE':>8} {'BYTES':>10} {'+BYTES':>8} {'STALL?':>6}")
                     for row in rows:
                         print(f"{row['name'][:23]:<23} {row['condition']:<19} {row['active_requests']:>3} {row['oldest_request_seconds']:>7.0f}s {row['response_bytes']:>10} {row['sample_response_bytes']:>8} {row['possibly_stalled_requests']:>6}")
-                        if row['condition'] in ('possibly stalled', 'waiting / quiet', 'low-byte activity'):
+                        if row['id'] == 'comfyui' or row['condition'] in ('possibly stalled', 'waiting / quiet', 'low-byte activity'):
                             print('  '+row['detail'])
+                    if router_error:
+                        print('Router unavailable: '+router_error, file=sys.stderr)
                     print('Streaming = increasing response bytes; not proof of useful tokens. Possible stalls are observational, not confirmed deadlocks.', flush=True)
             except (OSError, ValueError, RuntimeError) as error:
                 if args.json:

@@ -65,7 +65,9 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Another restart helper is already running.')
-        Router = runpy.run_path(str(ROOT/'scripts/clear-queue.py'))['Router']
+        queue_tools = runpy.run_path(str(ROOT/'scripts/clear-queue.py'))
+        queue_tools['stop_comfyui']()
+        Router = queue_tools['Router']
         router = Router('http://127.0.0.1:10110')
         try:
             requests, paused = router.snapshot()
@@ -88,6 +90,9 @@ def main():
         expected = configuration.get('hooks', {}).get('on_startup', {}).get('preload', [])
         logs = {'qwen4': Path.home()/'.magnitude/logs/inference.log',
                 'inkling': ROOT/'.oracle/magnitude-isolation/inkling/logs/inference.log'}
+        registry = ROOT/'.oracle/registry/qwen4-runtime.json'
+        if registry.exists() and json.loads(registry.read_text()).get('runtime', '').startswith('gufo-'):
+            logs.pop('qwen4', None)
         positions = {name: path.stat().st_size if path.exists() else 0 for name, path in logs.items()}
         observed = {name: '' for name in logs}
         print('Restarting inference once; live model contexts will be discarded. Stop remote client retries separately.', flush=True)

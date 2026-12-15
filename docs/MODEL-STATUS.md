@@ -17,6 +17,10 @@ is available with `--json`; watch mode emits one JSON object per sample. Optiona
 `--stalled-after 120` changes the observed quiet-time threshold in seconds.
 
 Every model registered with llama-swap is listed, including inactive specialists.
+ComfyUI is listed in the same table automatically. Its row shows running and
+queued renders, sampled CPU use, process RAM and GPU-mapped RAM. Those memory
+figures may overlap. A running queue item is not proof of render progress.
+ComfyUI remains visible if the model router is unavailable.
 The table shows active request counts, oldest request age, total response bytes,
 bytes added during the sample, and the number of possibly stalled requests.
 RAM availability and GPU busy percentage are system-wide observations.
@@ -47,3 +51,25 @@ Run protocol/status regressions with:
 ```bash
 python3 tests/test_model_status.py
 ```
+
+## Shutdown and reset
+
+Run the existing shutdown/reset command without arguments:
+
+```bash
+./scripts/clear-queue.sh
+```
+
+It stops ComfyUI and its workers, cancels client/model requests, and unloads
+router-managed model runtimes. Live model contexts and unfinished renders are
+discarded; saved conversations and completed files remain. ComfyUI stays stopped
+until explicitly started or the next boot. It uses the service control group;
+there are no broad process-name kills or background pollers.
+
+The existing inference restart helper also stops ComfyUI automatically when
+performing a restart. Its status mode includes ComfyUI through the same watcher.
+Read-only status/help commands do not stop anything. Qwen readiness after restart
+uses Gufo health instead of waiting for obsolete Magnitude log markers.
+
+Owner correction, 2026-12-15: ComfyUI belongs in these existing commands by
+default. No separate ComfyUI-only command or extra opt-in parameter is required.
