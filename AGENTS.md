@@ -90,6 +90,10 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
   When the owner says shut down, run these and kill any process eating RAM
   that belongs to my work — gufo/Qwen4 (the serving path) excepted unless
   explicitly ordered.
+- NEVER restart a stopped service/process without explicit owner approval
+  (owner directive 2026-12-15). Killed means stays killed until the owner
+  says bring it back. This includes ComfyUI after an emergency shutdown,
+  crashed services, anything. State the situation and wait.
 - OS load averages can look idle while the serving queue is saturated; judge
   health by actual generation latency and tools/model-status.py signals, not
   uptime.
