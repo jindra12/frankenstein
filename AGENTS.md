@@ -78,6 +78,18 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
   context; bloated prompts slow every turn on the shared backend.
 
 ### Capacity and parallelism rules
+- **"Clear/shut down the GPU/RAM" means CLEAN IT UP, immediately** (owner
+  directive 2026-12-15): no ComfyUI runs left "to finish", nothing "just
+  waiting". Kill it all and free the memory. Use the repo scripts:
+  - `scripts/model-status.py` — read-only state of every runtime.
+  - `scripts/clear-queue.sh` — owner shutdown/reset for all models
+    (no args = full `--reset-runtime`).
+  - `scripts/restart-inference.py` — restart the inference stack.
+  - `scripts/comfyui-kill.sh` — emergency button: stops oracle-comfyui,
+    kills every render/poller/orphan, wipes the queue, releases GPU RAM.
+  When the owner says shut down, run these and kill any process eating RAM
+  that belongs to my work — gufo/Qwen4 (the serving path) excepted unless
+  explicitly ordered.
 - OS load averages can look idle while the serving queue is saturated; judge
   health by actual generation latency and tools/model-status.py signals, not
   uptime.
