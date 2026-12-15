@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.20
+version: 1.9.22
 """
 
 import asyncio
@@ -20,6 +20,58 @@ COMFYUI = 'http://127.0.0.1:8188'
 TTS_SERVER = 'http://127.0.0.1:8086'
 F5_SERVER = 'http://127.0.0.1:8089'
 CHATTERBOX_SERVER = 'http://127.0.0.1:8090'
+
+# ABSOLUTE serial-render rule (owner directive 2026-12-15): the iGPU takes VRAM
+# out of system RAM; one ComfyUI render at a time, and never start a video
+# job unless there is real memory headroom. _comfy_submit() enforces both.
+import threading as _threading
+_comfy_gpu_lock = _threading.Lock()
+
+
+def _mem_available_gb() -> float:
+    """MemAvailable from /proc/meminfo in GB."""
+    try:
+        with open('/proc/meminfo') as fh:
+            for line in fh:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) / 1048576
+    except OSError:
+        pass
+    return 99.0
+
+
+def _queue_busy() -> bool:
+    try:
+        with urllib.request.urlopen(COMFYUI + '/queue', timeout=10) as resp:
+            q = json.load(resp)
+        return bool(q.get('queue_running')) or bool(q.get('queue_pending'))
+    except Exception:
+        return True  # unreachable ComfyUI = treat as busy, fail safe
+
+
+def _comfy_wait_for_slot(min_mem_gb: float = 20.0, max_wait_s: float = 3600.0):
+    """Block until this box can take exactly ONE render: the lock is held by
+    no other oracle render, ComfyUI's queue is empty, and enough RAM is free.
+    The iGPU carves VRAM from system RAM, so overloading crashes the serving
+    stack — never bypass this."""
+    _comfy_gpu_lock.acquire()
+    deadline = time.time() + max_wait_s
+    while time.time() < deadline:
+        if not _queue_busy() and _mem_available_gb() >= min_mem_gb:
+            return
+        time.sleep(15)
+
+
+class _ComfySlot:
+    """Context manager pairing _comfy_wait_for_slot with lock release."""
+
+    def __enter__(self):
+        _comfy_wait_for_slot()
+        return self
+
+    def __exit__(self, *exc):
+        _comfy_gpu_lock.release()
+        return False
 
 # FLUX-3 raster workflow (same nodes as the WebUI ComfyUI image connection).
 FLUX_WORKFLOW = {
@@ -41,6 +93,11 @@ FLUX_WORKFLOW = {
 
 def _flux_raster(prompt: str) -> bytes:
     """Render a small raster through ComfyUI and return PNG bytes. Hard-fails if the render is empty or degenerate."""
+    with _ComfySlot():
+        return _flux_raster_inner(prompt)
+
+
+def _flux_raster_inner(prompt: str) -> bytes:
     import copy
     import time as _time
     import urllib.parse
@@ -920,7 +977,8 @@ class Tools:
                 os.unlink(src)
 
         try:
-            combined, ow, oh, factor = await asyncio.to_thread(_work)
+            with _ComfySlot():
+                combined, ow, oh, factor = await asyncio.to_thread(_work)
         except Exception as exc:
             return f'upscale_video failed: {exc}'
         from open_webui.models.users import UserModel
@@ -987,7 +1045,8 @@ class Tools:
                 return r.read()
 
         try:
-            audio = await asyncio.to_thread(_work)
+            with _ComfySlot():
+                audio = await asyncio.to_thread(_work)
         except Exception as exc:
             return f'sound_effect failed: {exc}'
         from open_webui.models.users import UserModel
@@ -1116,7 +1175,8 @@ class Tools:
 
         try:
             data, name = await _resolve_media_bytes(image_url)
-            video = await asyncio.to_thread(_work, data)
+            with _ComfySlot():
+                video = await asyncio.to_thread(_work, data)
         except Exception as exc:
             return f'generate_video_i2v failed: {exc}'
         from open_webui.models.users import UserModel

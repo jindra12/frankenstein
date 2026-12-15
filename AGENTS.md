@@ -90,6 +90,15 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
 - Default to sequential or at most two concurrent lightweight/CPU-model
   workers. Ramp up in stages: launch one worker, observe its generation speed
   and error rate, then scale only if the backend stays healthy.
+- ComfyUI/video rendering is ABSOLUTELY SERIAL on this box (owner directive
+  2026-12-15): exactly ONE render job at a time, never a second one until the
+  first has produced its output file. The iGPU takes VRAM out of system RAM —
+  `free` showing ~100GB "used" with low process RSS is normal GPU pinning;
+  a dual-expert Wan pass + resident Qwen4 leaves almost nothing for anything
+  else, and overloading crashes ComfyUI/gufo. Before submitting any render:
+  check `/queue` is empty AND MemAvailable is sane (>20GB). After the job
+  finishes: kill every poller/wrapper/nohup process it spawned — no orphans,
+  ever.
 - Long sessions snowball: contexts grow, each turn gets slower, and failures
   compound. Prefer fresh, focused sessions with concise briefs over resuming
   very large ones; offload findings to disk as work progresses.
