@@ -87,6 +87,7 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
   - `scripts/restart-inference.py` — restart the inference stack.
   - `scripts/comfyui-kill.sh` — emergency button: stops oracle-comfyui,
     kills every render/poller/orphan, wipes the queue, releases GPU RAM.
+    Bring it back with `scripts/comfyui-start.sh` (waits for API readiness).
   When the owner says shut down, run these and kill any process eating RAM
   that belongs to my work — gufo/Qwen4 (the serving path) excepted unless
   explicitly ordered.
