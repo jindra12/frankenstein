@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.19
+version: 1.9.20
 """
 
 import asyncio
@@ -645,6 +645,34 @@ class Tools:
                                  audio, ct, ext)
         return (f'Sung cover rendered from the reference recording ({len(audio)} bytes, score transcribed OK). '
                 + _inline_media('audio', url))
+
+    async def probe_media(self, file_url: str) -> str:
+        """Measure a media file (video, audio or image-as-video): returns duration in seconds, resolution, fps and each stream's codec. Use BEFORE combining audio with video to match lengths exactly, before choosing generate_video_i2v seconds, and whenever you need the real length of a generated dub/clip instead of guessing. file_url: WebUI file URL/id or http(s) URL."""
+        try:
+            path = await _resolve_upload_path(file_url)
+        except Exception as exc:
+            return f'probe_media could not resolve {file_url}: {exc}'
+
+        def _probe():
+            r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries',
+                                'format=duration:stream=index,codec_type,codec_name,width,height,r_frame_rate,nb_frames',
+                                '-of', 'json', path], capture_output=True, text=True, timeout=120)
+            return json.loads(r.stdout or '{}')
+
+        try:
+            info = await asyncio.to_thread(_probe)
+        except Exception as exc:
+            return f'probe_media failed: {exc}'
+        dur = (info.get('format') or {}).get('duration')
+        lines = []
+        for st in info.get('streams', []):
+            if st.get('codec_type') == 'video':
+                res = f"{st.get('width')}x{st.get('height')}" if st.get('width') else ''
+                lines.append(f"video: {st.get('codec_name')} {res} {st.get('r_frame_rate')} fps, {st.get('nb_frames')} frames")
+            elif st.get('codec_type') == 'audio':
+                lines.append(f"audio: {st.get('codec_name')}")
+        head = f'duration: {float(dur):.3f}s' if dur else 'duration: unknown'
+        return f'{head}\n' + '\n'.join(lines)
 
     async def split_av(self, video_url: str,
                        __request__=None, __user__=None, __event_emitter__=None,
