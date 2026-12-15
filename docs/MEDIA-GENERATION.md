@@ -518,3 +518,10 @@ bleed, insert silence at punctuation pauses, gentle atempo (~0.8) for drawl.
 The `speed` param barely moved duration on this build; pacing edits after the
 fact are what actually control cadence. Verbatim ref_text (ASR'd from the
 actual clip) measurably reduced bleed and fixed mangled proper nouns.
+
+Server-side clone pacing (2026-12-15, F5 server + tool v1.9.15): f5tts-tts-server.py
+now auto post-processes every clone dub — word-level ASR (whisper-asr runtime
+subprocess) trims the reference tail bleed, inserts stretched silence at sentence/
+ellipsis boundaries, and applies a mild atempo (~0.85). Verified: 5.2s rushed raw
+take -> 7.1-7.8s relaxed take with no bleed. Caveat gotcha that bit once: read the
+raw wav BEFORE overwriting `data` with the paced result in the handler.

@@ -36,6 +36,103 @@ print('Loading F5-TTS on', DEVICE, flush=True)
 MODEL = F5TTS(device=DEVICE)
 print('F5 ready', flush=True)
 
+WHISPER_PY = '/home/jan/frankenstein/.oracle/runtimes/whisper-asr/bin/python'
+
+# Word-timestamped ASR via the dedicated whisper runtime; returns [{w,s,e}].
+_ASR_SCRIPT = r'''
+import sys, json, numpy as np
+pcm, out = sys.argv[1], sys.argv[2]
+audio = np.fromfile(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+from faster_whisper import WhisperModel
+m = WhisperModel("base.en", device="cpu", compute_type="int8")
+segs, _ = m.transcribe(audio, word_timestamps=True)
+words = [{"w": w.word.strip(), "s": float(w.start), "e": float(w.end)}
+         for s in segs for w in s.words]
+json.dump(words, open(out, "w"))
+'''
+
+
+def _asr_words(wav_path):
+    import subprocess
+    pcm = tempfile.mktemp(suffix='.pcm')
+    outj = tempfile.mktemp(suffix='.json')
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', wav_path,
+                    '-f', 's16le', '-ar', '16000', '-ac', '1', pcm], check=True, timeout=120)
+    subprocess.run([WHISPER_PY, '-c', _ASR_SCRIPT, pcm, outj], check=True, timeout=300)
+    os.unlink(pcm)
+    words = json.load(open(outj))
+    os.unlink(outj)
+    return words
+
+
+def _norm(s):
+    return ''.join(c for c in s.lower() if c.isalnum())
+
+
+def _pace_fix(wav_in, text, atempo=0.85, lead=0.5):
+    """Remove the reference tail phrase F5 bakes into the output intro, stretch
+    punctuation pauses, and slow delivery — the observed fix for long-reference
+    clones coming out rushed with bleed-through."""
+    import re
+    import subprocess
+    words = _asr_words(wav_in)
+    data, sr = sf.read(wav_in, dtype='float32')
+    if data.ndim > 1:
+        data = data[:, 0]
+    wt = [_norm(w['w']) for w in words]
+
+    def find(tok_set, start_idx):
+        for i in range(start_idx, len(words)):
+            if wt[i] and any(t in wt[i] or wt[i] in t for t in tok_set if t):
+                return i
+        return None
+
+    toks = [_norm(t) for t in re.findall(r"[\w']+", text)]
+    first = set(toks[:3])
+    # Trim everything before the target text actually starts (reference bleed).
+    cut = 0
+    idx = find(first, 0)
+    if idx is not None and words[idx]['s'] > 0.1:
+        cut = max(0, int((words[idx]['s'] - 0.05) * sr))
+
+    # Sentence splits -> pause gaps (ellipses get extra room).
+    pieces_sents = re.split(r'\.\.\.|[.!?]+', text)
+    sents = [s for s in pieces_sents if _norm(s)]
+    bounds = []  # (start_sample, end_sample, gap_after)
+    pos = idx if idx is not None else 0
+    for si, s in enumerate(sents):
+        stoks = set(t for t in (_norm(x) for x in re.findall(r"[\w']+", s)) if t)
+        j = find(stoks, pos)
+        if j is None:
+            continue
+        k = j
+        # extend to this sentence's last matched token
+        for jj in range(j + 1, min(j + 40, len(words))):
+            if any(t in wt[jj] or wt[jj] in t for t in stoks if t):
+                k = jj
+        ell = '...' in pieces_sents[si] and si < len(pieces_sents) - 1
+        bounds.append((int(words[j]['s'] * sr), int(words[k]['e'] * sr), 0.9 if ell else 0.55))
+        pos = k + 1
+    if not bounds:
+        bounds = [(cut, len(data), 0.0)]
+
+    sil = lambda sec: np.zeros(int(sec * sr), dtype=np.float32)
+    parts = [sil(lead)]
+    for (a, b, gap) in bounds:
+        parts.append(data[a:b])
+        if gap:
+            parts.append(sil(gap))
+    stitched = tempfile.mktemp(suffix='.wav')
+    sf.write(stitched, np.concatenate(parts), sr)
+    outp = tempfile.mktemp(suffix='.wav')
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', stitched,
+                    '-af', 'atempo=%.2f' % max(0.5, min(1.5, atempo)), outp], check=True, timeout=120)
+    os.unlink(stitched)
+    with open(outp, 'rb') as fh:
+        paced = fh.read()
+    os.unlink(outp)
+    return paced
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -85,8 +182,19 @@ class Handler(BaseHTTPRequestHandler):
                         cfg_strength=float(body.get('cfg') or 2.75),
                         cross_fade_duration=0.0,
                         file_wave=out_wav, show_info=lambda *a, **k: None)
-            with open(out_wav, 'rb') as fh:
-                data = fh.read()
+            # Post-process clones: trim reference bleed, stretch pauses, slow down.
+            paced = None
+            try:
+                paced = _pace_fix(out_wav, text)
+                if paced and len(paced) <= 4000:
+                    paced = None
+            except Exception as exc:  # noqa: BLE001
+                print('pace-fix skipped: %s' % exc, flush=True)
+            if paced:
+                data = paced
+            else:
+                with open(out_wav, 'rb') as fh:
+                    data = fh.read()
             os.unlink(out_wav)
         except Exception as exc:  # noqa: BLE001
             payload = ('f5 tts failed: %s' % exc).encode()
