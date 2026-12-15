@@ -536,3 +536,7 @@ hardening: token matching must be exact-or->=4-char substring ('at' in 'that'
 caused false boundaries), keep audio after the last matched sentence, and cut at
 first speech pause when word-match fails; atempo is now a request param
 (default 0.85, pass ~0.7 for drawl).
+
+Owner catch (2026-12-15, v1.9.16): the i2v lip-sync prompt must QUOTE THE ACTUAL
+spoken words ("saying: <dub text>") — without the text the model has no viseme
+target and produces generic mouth flapping. Tool docstring recipe updated.
