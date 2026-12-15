@@ -444,3 +444,15 @@ Owner-directed additions, all tested live in production chat:
 Video input: wan-ti2v-i2v connection registered via scripts/configure-webui-video-i2v.py (wan2.2_ti2v_5B_fp16 safetensors + core UNETLoader — GGUF ti2v breaks UnetLoaderGGUF on patch_embedding; umt5-xxl-wan CLIPLoaderGGUF; ~2 min/clip I2V).
 
 Deploy: python3 scripts/configure-webui-chat-media.py (WEBUI_TOKEN env). Perf notes: ffmpeg lives in the open-webui container; whisper ASR proof runtime at .oracle/runtimes/whisper-asr.
+
+### Voice-cloned dubbing fix (2026-12-15, v1.9.2)
+
+dub_voice with ref_audio_url failed with HTTP 500 because OmniVoice fetched
+WebUI file URLs unauthenticated (401 → garbage bytes into generate()). Fix:
+the tool stages the reference clip in the WebUI uploads mount and sends a
+host-local `ref_audio_path`, which omnivoice-tts-server reads directly. Also
+for image-to-video in chat: pass connection id of wan-ti2v-i2v explicitly —
+with multiple video connections active the model may otherwise pick the
+image-less wan-a14b-distill T2V workflow. Verified E2E in "Theo Von Meme
+Video" chat: cloned dub (6.1s wav, healthy levels), ti2v I2V clip from photo,
+combine_av mux (h264+aac).

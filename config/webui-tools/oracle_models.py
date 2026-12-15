@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg).
-version: 1.9.1
+version: 1.9.2
 """
 
 import asyncio
@@ -382,9 +382,20 @@ class Tools:
                         ref_text: str = '', __request__=None, __user__=None, __event_emitter__=None,
                         __chat_id__=None, __message_id__=None) -> str:
         """Dub/voice-over text in a chosen or cloned voice with OmniVoice and attach it as playable audio. voice: comma-separated style items from the speak() instruct vocabulary (e.g. 'female, british accent'). ref_audio_url: URL of a reference speech clip to clone that exact voice (dubbing); ref_text: transcript of the reference clip (improves cloning)."""
-        body = json.dumps({'text': text, 'instruct': voice or None,
-                           'ref_audio_url': ref_audio_url or None, 'ref_text': ref_text or None}).encode()
-        req = urllib.request.Request(TTS_SERVER + '/tts', data=body,
+        body = {'text': text, 'instruct': voice or None}
+        if ref_audio_url:
+            # OmniVoice can't fetch auth'd WebUI URLs; stage the reference in
+            # the mounted uploads dir and hand the server a host-local path.
+            import uuid as _uuid
+            data, name = await _resolve_media_bytes(ref_audio_url)
+            staged = f'dubref-{_uuid.uuid4().hex[:8]}{_sniff_ext(data)}'
+            with open('/app/backend/data/uploads/' + staged, 'wb') as fh:
+                fh.write(data)
+            body['ref_audio_path'] = '/home/jan/frankenstein/.oracle/webui-data/uploads/' + staged
+        else:
+            body.update({'ref_audio_url': None, 'ref_text': None})
+        body['ref_text'] = ref_text or None
+        req = urllib.request.Request(TTS_SERVER + '/tts', data=json.dumps(body).encode(),
                                      headers={'Content-Type': 'application/json'})
 
         def _job():

@@ -50,8 +50,14 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
             text = body['text']
             ref_audio = body.get('ref_audio_url')
+            ref_path = body.get('ref_audio_path')
             tmp = None
-            if ref_audio:
+            if ref_path:
+                # Host-local file already resolved by the caller (WebUI upload
+                # lives at a predictable mount); avoids auth'd URL fetches.
+                if not os.path.isfile(ref_path):
+                    raise FileNotFoundError('ref_audio_path missing: %s' % ref_path)
+            elif ref_audio:
                 fd, tmp = tempfile.mkstemp(suffix='.bin')
                 with os.fdopen(fd, 'wb') as f:
                     with urllib.request.urlopen(ref_audio, timeout=120) as r:
