@@ -81,9 +81,14 @@ def _pace_fix(wav_in, text, atempo=0.85, lead=0.5):
         data = data[:, 0]
     wt = [_norm(w['w']) for w in words]
 
+    def _tm(a, b):
+        # Exact match, or substring only for reasonably long tokens — bare
+        # fragments ('at' in 'that') caused false boundary hits.
+        return bool(a) and bool(b) and (a == b or (min(len(a), len(b)) >= 4 and (a in b or b in a)))
+
     def find(tok_set, start_idx):
         for i in range(start_idx, len(words)):
-            if wt[i] and any(t in wt[i] or wt[i] in t for t in tok_set if t):
+            if any(_tm(wt[i], t) for t in tok_set):
                 return i
         return None
 
@@ -94,6 +99,18 @@ def _pace_fix(wav_in, text, atempo=0.85, lead=0.5):
     idx = find(first, 0)
     if idx is not None and words[idx]['s'] > 0.1:
         cut = max(0, int((words[idx]['s'] - 0.05) * sr))
+    else:
+        # Fallback: cut at the first real pause within the first 3.5s.
+        frame = int(0.05 * sr)
+        nframes = min(len(data), int(3.5 * sr)) // frame
+        rms = np.array([np.sqrt((data[i * frame:(i + 1) * frame] ** 2).mean()) for i in range(nframes)])
+        loud_thr = max(0.02, rms.max() * 0.15)
+        loud = np.where(rms >= loud_thr)[0]
+        quiet = np.where(rms < loud_thr)[0]
+        if len(loud) and len(quiet):
+            after = quiet[quiet > loud[-1]]
+            if len(after):
+                cut = int(after[0] * frame)
 
     # Sentence splits -> pause gaps (ellipses get extra room).
     pieces_sents = re.split(r'\.\.\.|[.!?]+', text)
@@ -108,7 +125,7 @@ def _pace_fix(wav_in, text, atempo=0.85, lead=0.5):
         k = j
         # extend to this sentence's last matched token
         for jj in range(j + 1, min(j + 40, len(words))):
-            if any(t in wt[jj] or wt[jj] in t for t in stoks if t):
+            if any(_tm(wt[jj], t) for t in stoks):
                 k = jj
         ell = '...' in pieces_sents[si] and si < len(pieces_sents) - 1
         bounds.append((int(words[j]['s'] * sr), int(words[k]['e'] * sr), 0.9 if ell else 0.55))
@@ -118,10 +135,14 @@ def _pace_fix(wav_in, text, atempo=0.85, lead=0.5):
 
     sil = lambda sec: np.zeros(int(sec * sr), dtype=np.float32)
     parts = [sil(lead)]
-    for (a, b, gap) in bounds:
+    for bi, (a, b, gap) in enumerate(bounds):
         parts.append(data[a:b])
-        if gap:
+        if bi < len(bounds) - 1 and gap:
             parts.append(sil(gap))
+    # Keep anything after the last matched sentence boundary.
+    tail_start = bounds[-1][1]
+    if tail_start < len(data):
+        parts.append(data[tail_start:])
     stitched = tempfile.mktemp(suffix='.wav')
     sf.write(stitched, np.concatenate(parts), sr)
     outp = tempfile.mktemp(suffix='.wav')
@@ -185,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
             # Post-process clones: trim reference bleed, stretch pauses, slow down.
             paced = None
             try:
-                paced = _pace_fix(out_wav, text)
+                paced = _pace_fix(out_wav, text, atempo=float(body.get('atempo') or 0.85))
                 if paced and len(paced) <= 4000:
                     paced = None
             except Exception as exc:  # noqa: BLE001

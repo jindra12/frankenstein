@@ -525,3 +525,14 @@ subprocess) trims the reference tail bleed, inserts stretched silence at sentenc
 ellipsis boundaries, and applies a mild atempo (~0.85). Verified: 5.2s rushed raw
 take -> 7.1-7.8s relaxed take with no bleed. Caveat gotcha that bit once: read the
 raw wav BEFORE overwriting `data` with the paced result in the handler.
+
+Audition-first rule (owner, 2026-12-15): before generating video/dubs from a
+newly sourced voice reference, upload the reference clip itself to the chat with
+a playable link so the owner can hear what will drive the clone. Also: YouTube
+TPW/clip uploads are brickwalled (~rms 0.57); whisper still decodes most of them
+but TPW podcast masters fail entirely — the clean-source trick that worked was
+the Theo Von Clips interview uploads decoded via m4a extraction. F5 pace-fix
+hardening: token matching must be exact-or->=4-char substring ('at' in 'that'
+caused false boundaries), keep audio after the last matched sentence, and cut at
+first speech pause when word-match fails; atempo is now a request param
+(default 0.85, pass ~0.7 for drawl).
