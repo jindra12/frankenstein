@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.39
+version: 1.9.40
 """
 
 import asyncio
@@ -703,6 +703,17 @@ class Tools:
         with urllib.request.urlopen(req, timeout=60) as r:
             res = _json.load(r)
         return res.get('output', '') if res.get('rc') == 0 else f'email failed: {res}'
+
+    async def brief_tasks(self, cmd: str, id: str = '', name: str = '', at: str = '', topic: str = '', disabled: bool = False, force: bool = False) -> str:
+        """Manage scheduled daily agent tasks (all times Prague local). Finished tasks email their full brief to the owner automatically. cmd: 'list' shows tasks; 'add' needs name+at(HH:MM)+topic; 'edit' needs id and optionally at/topic/disabled=true/false; 'remove' needs id; 'run' executes a task now (force=true re-runs even if already done today)."""
+        import json as _json
+        payload = _json.dumps({'cmd': cmd.strip(), 'id': id, 'name': name, 'at': at,
+                               'topic': topic, 'disabled': disabled, 'force': force}).encode()
+        req = urllib.request.Request(COMFY_CONTROL + '/tasks', data=payload,
+                                     headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=3700) as r:
+            res = _json.load(r)
+        return res.get('output', '') if res.get('rc') == 0 else f'task op failed: {res}'
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,

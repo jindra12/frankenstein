@@ -101,6 +101,32 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200 if ok else 500,
                        {'rc': proc.returncode, 'output': (proc.stdout + proc.stderr)[-2000:] or 'queued'})
             return
+        if self.path == '/tasks':
+            length = int(self.headers.get('Content-Length', 0))
+            data = json.loads(self.rfile.read(length) or b'{}')
+            cmd = (data.get('cmd') or 'list').strip()
+            argv = [str(ROOT / 'scripts' / 'brief-tasks.py'), cmd]
+            tid = str(data.get('id') or '')
+            if cmd in ('edit', 'remove', 'run') and tid:
+                argv.append(tid)
+                if data.get('force'):
+                    argv.append('--force')
+            if data.get('name'):
+                argv.append(str(data['name']))  # positional for add
+            for key in ('at', 'topic'):
+                if data.get(key):
+                    argv += [f'--{key}', str(data[key])]
+            if cmd == 'add' and tid:
+                argv += ['--id', tid]
+            if cmd == 'edit' and data.get('disabled') is not None:
+                argv.append('--disabled' if data['disabled'] else '--enabled')
+            try:
+                p = subprocess.run(argv, capture_output=True, text=True, timeout=3700)
+                self._json(200 if p.returncode == 0 else 500,
+                           {'rc': p.returncode, 'output': (p.stdout + p.stderr)[-4000:]})
+            except Exception as e:
+                self._json(500, {'rc': -1, 'output': str(e)})
+            return
         if self.path not in ('/kill', '/start'):
             self._json(404, {'error': 'not found'})
             return

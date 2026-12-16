@@ -40,6 +40,14 @@ enough: the chat model can only use what this file exposes as tools.
 Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
 for simple tasks; call Inkling for reviews. No council orchestration needed.
 
+### Scheduled agent tasks (brief-tasks)
+Daily scheduled workers live in `scripts/brief-tasks.py` (registry:
+`config/brief-tasks.json`; all times Europe/Prague local). Cron dispatches every
+10 min; finished tasks email their full brief to the owner and archive under
+~/downloads/briefs/. Manage from console (`./scripts/brief-tasks.py add|list|
+edit|remove|run`) or WebUI chat (`brief_tasks(cmd=...)` tool, oracle_models
+v1.9.40, via control bridge POST /tasks). Default task: morning-brief 09:30.
+
 ### Local mail (any session)
 Fully-local Postfix is running: **frankenstein@oracle-prague.tail07fa76.ts.net**
 (inbound from any tailnet node on :25; outbound relayed via Brevo, free tier 300 mails/day). Send notifications with `scripts/mail-send.sh <to> <subject> [body-file|-]`;
