@@ -5,7 +5,7 @@
       "name": "morning-brief",
       "at": "09:30",
       "topic": "Summarize overnight AI/LLM and GitHub developments relevant to this Oracle-of-Prague box (ollama/llama.cpp/ComfyUI/Tailscale ecosystem), plus anything notable in the jindra12/frankenstein stack. Keep it under one page.",
-      "disabled": false
+      "disabled": true
     }
   ]
 }
