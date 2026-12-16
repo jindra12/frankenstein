@@ -43,6 +43,12 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 When told "continue", proceed to the next pending task without asking, unless
 a specific question or uncertainty blocks it. Never reboot without approval.
 
+Video/image generation runs are NEVER started without explicit owner permission
+in that conversation (owner directive 2026-12-16): every ComfyUI job pins large
+amounts of GPU-mapped RAM and blocks the serial render lane. This applies to me
+directly too — no "verifying" renders on my own initiative. Before any render:
+check `/queue` is empty AND MemAvailable > 20GB; after: kill all pollers/wrappers.
+
 Before choosing a solution that changes a user-visible artifact format or adds
 a new tool/runtime outside the established stack, ask for approval first.
 

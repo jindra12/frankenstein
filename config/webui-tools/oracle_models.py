@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.29
+version: 1.9.30
 """
 
 import asyncio
@@ -1385,6 +1385,7 @@ class Tools:
             body = _io.BytesIO()
             body.write(('--%s\r\nContent-Disposition: form-data; name="image"; filename="ref%s"\r\n'
                         'Content-Type: image/png\r\n\r\n' % (boundary, ext)).encode())
+            body.write(data)
             body.write(('\r\n--%s--\r\n' % boundary).encode())
             req = urllib.request.Request(COMFYUI + '/upload/image', data=body.getvalue(),
                                          headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
