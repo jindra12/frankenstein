@@ -26,10 +26,25 @@ def _comfy_up() -> bool:
         return False
 
 
-def _run(script: str) -> tuple[int, str]:
+def _run(script: str, timeout: int = 1800) -> tuple[int, str]:
     p = subprocess.run(['bash', str(ROOT / 'scripts' / script)],
-                       capture_output=True, text=True, timeout=1800)
+                       capture_output=True, text=True, timeout=timeout)
     return p.returncode, (p.stdout + p.stderr)[-4000:]
+
+
+DEEP_RESEARCH_PROMPT = """You are the Oracle deep-research orchestrator. Research this thoroughly using GitHub/web search and your own reasoning: {topic}
+
+Local specialist models you MUST consult as the task demands (OpenAI-compatible, auto-loading):
+- Deep-research synthesis: POST http://127.0.0.1:10110/v1/chat/completions body {{"model":"mirothinker","messages":[{{"role":"user","content":"..."}}]}} — input budget 64K tokens, keep material lean.
+- Translation: same endpoint with {{"model":"hy-mt2",...}} — 32K tokens per call, chunk long texts.
+Spawn sub-research per sub-question if useful. Deliver one synthesized, sourced report at the end."""
+
+
+def _deep_research(topic: str) -> tuple[int, str]:
+    prompt = DEEP_RESEARCH_PROMPT.format(topic=topic)
+    p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt, '--allow-all'],
+                       capture_output=True, text=True, timeout=5400, cwd=str(ROOT))
+    return p.returncode, (p.stdout + ('\n' + p.stderr if p.stderr else ''))[-8000:]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -49,10 +64,26 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {'ok': True})
         elif self.path == '/status':
             self._json(200, {'running': _comfy_up()})
+        elif self.path == '/deep-research':
+            self._json(405, {'error': 'use POST with {"topic": "..."}'})
         else:
             self._json(404, {'error': 'not found'})
 
     def do_POST(self):
+        if self.path == '/deep-research':
+            length = int(self.headers.get('Content-Length', 0))
+            topic = json.loads(self.rfile.read(length) or b'{}').get('topic', '').strip()
+            if not topic:
+                self._json(400, {'rc': -1, 'output': 'missing topic'})
+                return
+            try:
+                code, out = _deep_research(topic)
+                self._json(200 if code == 0 else 500, {'rc': code, 'output': out})
+            except subprocess.TimeoutExpired:
+                self._json(500, {'rc': -1, 'output': 'deep research timed out (90min)'})
+            except Exception as e:
+                self._json(500, {'rc': -1, 'output': str(e)})
+            return
         if self.path not in ('/kill', '/start'):
             self._json(404, {'error': 'not found'})
             return

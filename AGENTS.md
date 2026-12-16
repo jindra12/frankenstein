@@ -47,9 +47,12 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 - Translation pipeline: **Hy-MT2** (`hy-mt2`, Hy-MT2-30B-A3B-uncensored-heretic
   i1-Q5_K_M, port 10122). Registered native context 262K; OPERATIONAL INPUT BUDGET
   32K tokens per call — chunk longer texts across calls.
-- WebUI exposes both via `run_specialist(task='research'|'translate')` in oracle_models,
+- WebUI exposes both via `run_specialist(task='research'|'translate'|'deep')` in oracle_models,
   which enforces these budgets by truncation; deep-research asks route there, not to a
-  single web_search hit.
+  single web_search hit. Task 'deep' spawns a headless copilot research session (via the
+  control bridge `/deep-research`) that orchestrates its own investigation and consults
+  BOTH specialists as tasks demand. Every run_specialist task kills ComfyUI first to free
+  RAM/GPU for the CPU workload.
 
 When told "continue", proceed to the next pending task without asking, unless
 a specific question or uncertainty blocks it. Never reboot without approval.

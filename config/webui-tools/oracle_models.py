@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.34
+version: 1.9.35
 """
 
 import asyncio
@@ -441,9 +441,16 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused) and 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup (and web_search alone would not cut it), call this with task='research' and the full question as text — MiroThinker returns a synthesized, sourced answer; pass its result on rather than answering from memory. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. Use speak/compose_music/draw_svg for media."""
+        # Free the render lane for every specialist run (CPU-heavy, RAM-hungry).
+        try:
+            req = urllib.request.Request(COMFY_CONTROL + '/kill', data=b'', method='POST')
+            with urllib.request.urlopen(req, timeout=120):
+                pass
+        except Exception:
+            pass  # bridge down or already dead: proceed anyway
         # Documented per-specialist input budgets (AGENTS.md): chars ~= tokens * 3.
-        budgets = {'research': 64_000 * 3, 'translate': 32_000 * 3}
+        budgets = {'research': 64_000 * 3, 'translate': 32_000 * 3, 'deep': 64_000 * 3}
         limit = budgets.get(task)
         if limit and len(text) > limit:
             text = text[:limit] + '\n\n[truncated to specialist context budget]'
@@ -451,7 +458,15 @@ class Tools:
             return await chat('hy-mt2', text)
         if task == 'research':
             return await chat('mirothinker', text)
-        return f'Unknown specialist task: {task}. Use translate (Hy-MT2), research (MiroThinker), speak, dub_voice, compose_music or draw_svg.'
+        if task == 'deep':
+            def _job():
+                body = json.dumps({'topic': text}).encode()
+                req = urllib.request.Request(COMFY_CONTROL + '/deep-research', data=body,
+                                             headers={'Content-Type': 'application/json'})
+                with urllib.request.urlopen(req, timeout=5700) as r:
+                    return json.load(r).get('output', '')
+            return await asyncio.to_thread(_job)
+        return f'Unknown specialist task: {task}. Use translate (Hy-MT2), research (MiroThinker), deep (copilot research session), speak, dub_voice, compose_music or draw_svg.'
 
     async def draw_svg(self, prompt: str, __request__=None, __user__=None, __event_emitter__=None,
                        __chat_id__=None, __message_id__=None) -> str:
