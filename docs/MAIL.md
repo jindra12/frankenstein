@@ -17,10 +17,10 @@ delivery: `tail07fa76.ts.net` is MagicDNS, not a real MX domain.
 Validated E2E: smoke-test injection delivered to Maildir; agent-sent notification
 listed and read back with decoded headers/body.
 
-## Outbound relay: Brevo (2026-12-16)
+## Outbound relay: Mailjet (2026-12-16)
 
 Gmail rejects direct MX from this residential IP, so outbound relays through
-Brevo (smtp-relay.brevo.com:587, STARTTLS + SASL; free tier 300 mails/day).
+Mailjet (smtp.mailjet.com:587, STARTTLS + SASL; free ~200 mails/day). Gotchas that cost an hour: AUTH must follow STARTTLS (set smtp_tls_security_level=encrypt), and sasl_passwd is COLON-separated user:password — space-separated silently auths with the whole string as username. Helper: scripts/smtp-relay-set.sh <host:port> <login> <pass>..
 Sender rewriting: @oracle-prague.tail07fa76.ts.net → jindra12.underdark@gmail.com.
 Credentials live in /etc/postfix/sasl_passwd (root-only), never in the repo.
 Quota discipline (owner-mandated): digest progress into single mails, hard cap

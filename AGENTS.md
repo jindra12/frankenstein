@@ -42,8 +42,7 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 
 ### Local mail (any session)
 Fully-local Postfix is running: **frankenstein@oracle-prague.tail07fa76.ts.net**
-(inbound from any tailnet node on :25; outbound relayed via Brevo, free tier
-300/day). Send notifications with `scripts/mail-send.sh <to> <subject> [body-file|-]`;
+(inbound from any tailnet node on :25; outbound relayed via Mailjet, free ~200/day). Send notifications with `scripts/mail-send.sh <to> <subject> [body-file|-]`;
 read received mail with `scripts/mail-read.py list [--unread] | show <id>`; WebUI chat
 uses the `send_email` tool. Details + quota rules: `.github/skills/email-notify/`.
 Owner directives (2026-12-16): email jindra12.underdark@gmail.com on every meaningful
