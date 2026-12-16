@@ -77,6 +77,15 @@ one backend; treat capacity as a first-class constraint, not an afterthought.
   repositories into prompts. Sufficient, precise context beats maximal
   context; bloated prompts slow every turn on the shared backend.
 
+### Owner interruption protocol (owner directive 2026-12-16)
+When the owner asks "what are you doing?" / "explain", STOP all in-flight
+work IMMEDIATELY and answer first — top priority, always, no exceptions.
+Answer with: what task, which files/processes touched, current state
+(working/broken/committed), next step. Never keep tool-calling while an
+answer is owed. Corollary learned the hard way: never fire blind bulk
+find-replaces across a live config file — edit each site individually and
+verify syntax after every batch.
+
 ### Capacity and parallelism rules
 - **"Clear/shut down the GPU/RAM" means CLEAN IT UP, immediately** (owner
   directive 2026-12-15): no ComfyUI runs left "to finish", nothing "just
