@@ -40,6 +40,12 @@ enough: the chat model can only use what this file exposes as tools.
 Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
 for simple tasks; call Inkling for reviews. No council orchestration needed.
 
+### Local mail (any session)
+Fully-local Postfix is running: **frankenstein@oracle-prague.tail07fa76.ts.net**
+(inbound from any tailnet node on :25). Send notifications with
+`scripts/mail-send.sh <to> <subject> [body-file|-]`; read received mail with
+`scripts/mail-read.py list [--unread] | show <id>`. Details: docs/MAIL.md.
+
 ### Research & translation specialists (WebUI + agent work)
 - Deep research pipeline: **MiroThinker** (`mirothinker`, MiroThinker-1.7-mini-heretic
   i1-Q5_K_M, port 10121). Registered native context 262K; OPERATIONAL INPUT BUDGET
