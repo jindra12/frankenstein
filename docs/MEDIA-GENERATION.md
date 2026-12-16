@@ -624,3 +624,15 @@ recent upload) and returns the Whisper transcript via the native engine. Applied
 with scripts/configure-webui-chat-media.py. Validated in-process: Czech speech
 auto-detected (cs, p=1.0), exact transcript. Rule recorded in AGENTS.md: any new
 chat-level capability must be added to oracle_models.py, not just wired natively.
+
+### ComfyUI power control from WebUI (2026-12-16, module 87-comfy-control)
+
+Host-side bridge oracle-comfy-control.service (loopback :8091, stdlib server)
+exposes /status, /kill and /start around scripts/comfyui-kill.sh and
+scripts/comfyui-start.sh — the WebUI container has no systemd access, so tools
+go through it. oracle_models v1.9.32 adds comfyui_power(action=status|kill|start)
+and if-dead-then-start auto-revival inside _comfy_wait_for_slot: every image/
+video/sound generation checks :8188 and POSTs /start to the bridge when ComfyUI
+is down, then waits for readiness. Wired only; kill/start cycle not yet exercised
+(owner directive). Native WebUI video connections still hit :8188 directly and
+will error while ComfyUI is down until the next tool-mediated call revives it.

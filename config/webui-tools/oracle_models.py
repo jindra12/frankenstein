@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.31
+version: 1.9.32
 """
 
 import asyncio
@@ -17,6 +17,7 @@ import urllib.request
 ROUTER = 'http://127.0.0.1:10110/v1'
 YUE_SERVER = 'http://127.0.0.1:8087'
 COMFYUI = 'http://127.0.0.1:8188'
+COMFY_CONTROL = 'http://127.0.0.1:8091'  # host-side kill/start bridge (oracle-comfy-control)
 TTS_SERVER = 'http://127.0.0.1:8086'
 F5_SERVER = 'http://127.0.0.1:8089'
 CHATTERBOX_SERVER = 'http://127.0.0.1:8090'
@@ -49,6 +50,29 @@ def _queue_busy() -> bool:
         return True  # unreachable ComfyUI = treat as busy, fail safe
 
 
+def _comfy_alive() -> bool:
+    try:
+        with urllib.request.urlopen(COMFYUI + '/system_stats', timeout=3):
+            return True
+    except Exception:
+        return False
+
+
+def _ensure_comfy_running():
+    """If-dead-then-start: when ComfyUI was killed via comfyui_power (or crashed),
+    ask the host control bridge to bring it back before rendering."""
+    if _comfy_alive():
+        return
+    req = urllib.request.Request(COMFY_CONTROL + '/start', data=b'', method='POST')
+    with urllib.request.urlopen(req, timeout=1500) as r:
+        r.read()
+    deadline = time.time() + 600
+    while time.time() < deadline and not _comfy_alive():
+        time.sleep(5)
+    if not _comfy_alive():
+        raise RuntimeError('ComfyUI control bridge could not bring the server up')
+
+
 def _comfy_wait_for_slot(min_mem_gb: float = 20.0, max_wait_s: float = 3600.0):
     """Block until this box can take exactly ONE render: the lock is held by
     no other oracle render, ComfyUI's queue is empty, and enough RAM is free.
@@ -56,7 +80,18 @@ def _comfy_wait_for_slot(min_mem_gb: float = 20.0, max_wait_s: float = 3600.0):
     stack — never bypass this."""
     _comfy_gpu_lock.acquire()
     deadline = time.time() + max_wait_s
+    started = False
     while time.time() < deadline:
+        if not _comfy_alive():
+            # Server is down (killed/crashed): bring it back once, then keep waiting.
+            if not started:
+                started = True
+                try:
+                    _ensure_comfy_running()
+                except Exception as exc:
+                    print('comfy auto-start failed:', exc, flush=True)
+            time.sleep(15)
+            continue
         if not _queue_busy() and _mem_available_gb() >= min_mem_gb:
             return
         time.sleep(15)
@@ -518,6 +553,21 @@ class Tools:
                                  __event_emitter__, data, 'video/mp4', out_file.rsplit('/', 1)[-1])
         return (f'Render complete ({len(data)} bytes). Tell the user in one short sentence, then '
                 + _inline_media('video', url))
+
+    async def comfyui_power(self, action: str = 'status') -> str:
+        """Power control for the ComfyUI media backend on the host. action: 'status' reports whether it is running; 'kill' hard-shuts it down (stops the service, frees all GPU-backed RAM, wipes the queue — nothing renders until something starts it again); 'start' brings it back and waits until the API answers. Any image/video/sound generation afterwards auto-starts it if it is dead."""
+        import json as _json
+        if action.strip().lower() == 'status':
+            with urllib.request.urlopen(COMFY_CONTROL + '/status', timeout=10) as r:
+                st = _json.load(r)
+            return 'ComfyUI is running.' if st.get('running') else 'ComfyUI is DOWN (killed or crashed). Generation calls will auto-start it, or use action="start" now.'
+        req = urllib.request.Request(f'{COMFY_CONTROL}/{action.strip().lower()}', data=b'', method='POST')
+        with urllib.request.urlopen(req, timeout=1500) as r:
+            res = _json.load(r)
+        verb = 'shut down' if action.strip().lower() == 'kill' else 'started'
+        tail = (res.get('output') or '').strip()[-400:]
+        state = 'running' if res.get('running') else 'DOWN'
+        return f'ComfyUI {verb} (state: {state}). {tail}'
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,

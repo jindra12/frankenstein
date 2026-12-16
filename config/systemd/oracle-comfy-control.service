@@ -1,0 +1,15 @@
+[Unit]
+Description=Oracle ComfyUI power-control bridge (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/frankenstein
+ExecStart=/usr/bin/python3 %h/frankenstein/scripts/comfy-control-server.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
