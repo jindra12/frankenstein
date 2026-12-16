@@ -56,9 +56,12 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 
 ### My own research-project workflow (when the owner says "do a research project")
 1. I coordinate: decompose the question, track progress on disk, make final quality calls.
-2. Concrete investigation tasks go through a spawned headless session
-   (`copilot -p "<task brief>" --allow-all`, cwd ~/frankenstein) or my /research command —
-   fresh, lean sessions per sub-question, findings written to disk incrementally.
+2. Concrete investigation tasks go through spawned headless sessions
+   (`copilot -p "<task brief>" --allow-all`, cwd ~/frankenstein) — fresh, lean,
+   SEPARATE contexts; only the final report returns here, so heavy browsing/search
+   never pollutes the coordinator's window. One session per sub-question, findings
+   written to disk incrementally. The in-session `/research` command shares this
+   conversation's context — reserve it for quick lookups.
 3. Those sessions (and I directly) consult the two CPU specialists through the router when
    the task needs them: `POST http://127.0.0.1:10110/v1/chat/completions` with model
    `mirothinker` for deep-research synthesis (64K input budget) and `hy-mt2` for translation
