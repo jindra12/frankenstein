@@ -39,7 +39,16 @@ markdown, written for a busy human reader, not a log dump:
 - Then short themed sections (releases, models/research, things worth attention).
 - Prose over bullet-spam; explain WHY each item matters to the reader.
 - NO machine telemetry, no serving-state dumps, no internal choreography.
-- One page max. Then print the full markdown as your final output."""
+- One page max. Then print the full markdown as your final output.
+
+Newsletter formatting you may use in the markdown (rendered specially):
+- Source links: under each section (or at the end) write lines like
+  - [Hugging Face](https://huggingface.co/some/page)
+  These become tappable source cards with the label prominent.
+- Images: a standalone line ![short label](direct-image-url) floats a thumbnail
+  beside the text. Prefer stable direct images, e.g. project avatars like
+  https://github.com/ggml-org.png or release banner assets — never search pages.
+- Bold key terms; keep paragraphs short."""
 
 
 def _esc(s):
@@ -51,27 +60,62 @@ def _inline(s):
     s = _esc(s)
     s = _re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = _re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
-    s = _re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', s)
+    s = _re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',
+                r'<a href="\2" style="color:#4f46e5;text-decoration:none;">\1</a>', s)
     return s
+
+
+_A = 'style="color:#4f46e5;text-decoration:none;"'
 
 
 def md_to_newsletter(md, date_str):
     """Render the brief markdown into a self-contained HTML newsletter."""
     import re as _re
+    from urllib.parse import urlparse
     html_parts, para, items = [], [], []
+    in_sources = False
 
     def flush_para():
         if para:
             html_parts.append('<p>' + '<br>'.join(_inline(x) for x in para) + '</p>')
             para.clear()
 
+    def source_card(line):
+        m = _re.match(r'^-?\s*\[([^\]]+)\]\((https?://[^)]+)\)\s*[-:]?\s*(.*)$', line.strip())
+        if m:
+            label, url, note = m.group(1), m.group(2), m.group(3)
+            host = urlparse(url).netloc
+        else:
+            m2 = _re.search(r'(https?://\S+)', line)
+            if not m2:
+                return None
+            url = m2.group(1).rstrip(')'); host = urlparse(url).netloc; label = host
+            note = _re.sub(r'https?://\S+', '', line).strip(' -:')
+        return (f'<div style="margin:6px 0;padding:8px 12px;background:#f6f6fb;border-radius:8px;">'
+                f'<a href="{url}" {_A} style="font-weight:600;">{_esc(label)}</a>'
+                f'<div style="font-size:12px;color:#888;">{host}'
+                + (f' &middot; {_esc(note)}' if note else '') + '</div></div>')
+
     def flush_list():
-        if items:
+        nonlocal in_sources
+        if not items:
+            return
+        if in_sources:
+            cards = [source_card(x) for x in items]
+            html_parts.extend(c for c in cards if c)
+        else:
             html_parts.append('<ul>' + ''.join('<li>' + _inline(x) + '</li>' for x in items) + '</ul>')
-            items.clear()
+        items.clear()
 
     for raw in md.splitlines():
         line = raw.rstrip()
+        img = _re.match(r'^!\[([^\]]*)\]\((https?://[^)]+)\)\s*$', line.strip())
+        if img:
+            flush_para(); flush_list()
+            html_parts.append(
+                f'<img src="{img.group(2)}" alt="{_esc(img.group(1))}" width="96" '
+                'style="float:right;width:96px;border-radius:10px;margin:0 0 10px 16px;">')
+            continue
         if line.startswith('- '):
             flush_para(); items.append(line[2:]); continue
         flush_list()
@@ -80,12 +124,25 @@ def md_to_newsletter(md, date_str):
         m = _re.match(r'^(#{1,4})\s+(.*)$', line)
         if m:
             flush_para()
+            title = m.group(2)
+            in_sources = 'source' in title.lower()
             lvl = min(len(m.group(1)) + 1, 4)  # h1 title added separately
-            html_parts.append(f'<h{lvl}>{_inline(m.group(2))}</h{lvl}>')
+            html_parts.append(f'<h{lvl}>{_inline(title)}</h{lvl}>')
+        elif line.strip().lstrip('*').lower().startswith(('sources', 'source links')):
+            flush_para(); in_sources = True
+            import re as _re2
+            cards = _re2.findall(r'\[([^\]]+)\]\((https?://[^)]+)\)', line)
+            if cards:  # inline "*Sources:* [a](u) · [b](u)" form -> cards directly
+                from urllib.parse import urlparse as _up
+                html_parts.extend(
+                    f'<div style="margin:6px 0;padding:8px 12px;background:#f6f6fb;border-radius:8px;">'
+                    f'<a href="{u}" {_A} style="font-weight:600;">{_esc(l)}</a>'
+                    f'<div style="font-size:12px;color:#888;">{_up(u).netloc}</div></div>'
+                    for l, u in cards)
         else:
             para.append(line)
     flush_para(); flush_list()
-    body = '\n'.join(html_parts)
+    body = '\n'.join(html_parts) + '<div style="clear:both;"></div>'
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f4f4f7;">
