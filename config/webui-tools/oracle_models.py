@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.25
+version: 1.9.26
 """
 
 import asyncio
@@ -1075,6 +1075,11 @@ class Tools:
         neg = 'blurry, low quality, distorted, static'
         q = quality.strip().lower()
         tmp_audio = None
+        # Routing guard: a prompt that QUOTES spoken words is a talking-head job.
+        if q in ('', 'fast', 'hq') and not audio_url and ('“' in prompt or '"' in prompt):
+            return ('This prompt quotes spoken dialogue — use the lip-sync engine: call dub_voice/speak '
+                    'for the line first, then generate_video_i2v again with quality="s2v" and '
+                    'audio_url set to that audio file ref.')
         if q == 'camera':
             w = max(16, (w // 16) * 16); h = max(16, (h // 16) * 16)
             poses = {'static': 'Static', 'pan up': 'Pan Up', 'pan down': 'Pan Down',
@@ -1288,6 +1293,8 @@ class Tools:
                                          headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
             with urllib.request.urlopen(req, timeout=120) as r:
                 upname = json.load(r)['name']
+            if not data or data[:4] not in (b'\x89PNG', b'\xff\xd8\xff') and not data.lstrip()[:1] == b'<':
+                raise RuntimeError(f'source image payload corrupt ({len(data)} bytes); re-upload the image for a fresh file id')
             li = next(nid for nid, n in wf.items() if n.get('class_type') == 'LoadImage')
             wf[li]['inputs']['image'] = upname
             la = [nid for nid, n in wf.items() if n.get('class_type') == 'LoadAudio']
