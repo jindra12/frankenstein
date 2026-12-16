@@ -30,3 +30,12 @@ WebUI integration: oracle_models v1.9.39 `send_email(to, subject, body)` tool vi
 the control bridge POST /email — chat agents notify the owner after deep research,
 complex tasks, and finished renders/animations; long orchestrations email per
 finished sub-task.
+
+## Sender identity (2026-12-16)
+
+Mailjet sender validation for @oracle-prague.tail07fa76.ts.net addresses is
+impossible: the zone has no public DNS (MagicDNS is tailnet-only, verified via
+dig NS/MX @8.8.8.8 = empty), so Mailjet's activation emails can never route in.
+The owner's gmail identity (jindra12.underdark@gmail.com) is Active in Mailjet;
+postfix rewrites every outbound envelope sender to it via
+/etc/postfix/generic (smtp_generic_maps). Sending needs no further validation.
