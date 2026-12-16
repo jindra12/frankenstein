@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.32
+version: 1.9.33
 """
 
 import asyncio
@@ -441,7 +441,7 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU/GPU specialist over HTTP: translate (hy-mt2) or research (mirothinker). Use speak/compose_music/draw_svg for media."""
+        """Run a CPU/GPU specialist over HTTP: translate (hy-mt2) or research (mirothinker). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup (and web_search alone would not cut it), call this with task='research' and the full question as text — MiroThinker runs the deep-research reasoning pipeline and returns a synthesized, sourced answer; pass its result on rather than answering from memory. Use speak/compose_music/draw_svg for media."""
         if task == 'translate':
             return await chat('hy-mt2', text)
         if task == 'research':
