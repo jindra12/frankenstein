@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.30
+version: 1.9.31
 """
 
 import asyncio
@@ -487,6 +487,37 @@ class Tools:
             return result['text'] or '(no speech detected)'
         finally:
             os.unlink(tmp.name)
+
+    async def check_render(self, prompt_id: str, __request__=None, __user__=None,
+                           __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
+        """Fetch the outcome of a ComfyUI render by prompt_id (returned by generate_video_i2v when its polling window expired). If the job finished, attaches the video to this chat; if still running, reports progress; on error returns the failure message."""
+        import json as _json
+        with urllib.request.urlopen(f'{COMFYUI}/history/{prompt_id}', timeout=30) as r:
+            entry = _json.load(r).get(prompt_id)
+        if not entry:
+            return f'Unknown prompt_id {prompt_id} — ComfyUI has no history for it (restart wiped it?).'
+        status = entry.get('status', {})
+        if status.get('status_str') == 'error':
+            errs = [m[1] for m in status.get('messages', []) if m[0] == 'execution_error']
+            return f'Render failed: {(errs[0].get("exception_message", "unknown") if errs else "unknown")[:300]}'
+        out_file = sub = ''
+        for node_out in entry.get('outputs', {}).values():
+            vids = node_out.get('images') or node_out.get('videos') or node_out.get('gifs') or []
+            if vids:
+                out_file, sub = vids[0]['filename'], vids[0].get('subfolder', '')
+        if not out_file:
+            msgs = status.get('messages', [])
+            last = msgs[-1][0] if msgs else '?'
+            return f'Still rendering (last event: {last}). Call check_render("{prompt_id}") again later.'
+        qs = urllib.parse.urlencode({'filename': out_file, 'subfolder': sub, 'type': 'output'})
+        with urllib.request.urlopen(f'{COMFYUI}/view?{qs}', timeout=120) as r:
+            data = r.read()
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                 __event_emitter__, data, 'video/mp4', out_file.rsplit('/', 1)[-1])
+        return (f'Render complete ({len(data)} bytes). Tell the user in one short sentence, then '
+                + _inline_media('video', url))
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,
@@ -1277,7 +1308,7 @@ class Tools:
                                   "audio_encoder_output": ["8", 0], "ref_image": ["9", 0]},
                        "class_type": "WanSoundImageToVideo"},
                 "12": {"inputs": {"model": ["10", 0], "positive": ["11", 0], "negative": ["11", 1],
-                                  "latent_image": ["11", 2], "seed": seed, "steps": 30, "cfg": 4.5,
+                                  "latent_image": ["11", 2], "seed": seed, "steps": 20, "cfg": 4.5,
                                   "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0},
                        "class_type": "KSampler"},
                 "14": {"inputs": {"samples": ["12", 0], "vae": ["3", 0], "tile_size": 512,
@@ -1412,7 +1443,7 @@ class Tools:
                                          headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(req, timeout=60) as r:
                 pid = json.load(r)['prompt_id']
-            deadline = time.time() + 1800
+            deadline = time.time() + 7200
             out_file = sub = ''
             while time.time() < deadline:
                 time.sleep(5)
@@ -1431,7 +1462,9 @@ class Tools:
                 if out_file:
                     break
             if not out_file:
-                raise TimeoutError('i2v job timed out')
+                raise TimeoutError(
+                    f'still rendering after 2h (no failure seen); retrieve the result later '
+                    f'with check_render("{pid}")')
             qs = urllib.parse.urlencode({'filename': out_file, 'subfolder': sub, 'type': 'output'})
             with urllib.request.urlopen(f'{COMFYUI}/view?{qs}', timeout=120) as r:
                 return r.read()
