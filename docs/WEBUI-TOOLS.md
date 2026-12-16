@@ -92,3 +92,11 @@ verifies exact content readback. They cover web research and citations, complete
 document pagination, dates, Git review, and private notes/task lists. They add
 instructions for existing tools, not executable Python plugins. Models can
 discover them through `view_skill`; inspect or disable them in Workspace / Skills.
+
+## Interactive charts (2026-12-16, oracle_models v1.9.36)
+
+`make_chart(data_json, filename)` builds self-contained Plotly HTML (CDN-loaded,
+dark theme; zoom/hover/pan/legend) from {kind: bar|line|scatter|pie|area|heatmap,
+title, x, series:[{name,y}]} and attaches it as a downloadable/openable file with
+an inline markdown link. Validated end-to-end in-process (file upload + link).
+For fully custom visuals the model can still use the native render_visualization.

@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.35
+version: 1.9.36
 """
 
 import asyncio
@@ -228,7 +228,8 @@ async def attach_audio(request, user_model, chat_id, message_id, emitter, audio_
 
 def _inline_media(tag: str, url: str) -> str:
     """Return a markdown playback/download link for the model to include verbatim in its reply."""
-    label = {'audio': '▶ Play / download audio', 'video': '▶ Play / download video'}[tag]
+    label = {'audio': '▶ Play / download audio', 'video': '▶ Play / download video',
+             'file': '📊 Open interactive chart'}[tag]
     return f'Include exactly this markdown link verbatim in your reply:\n[{label}]({url})'
 
 
@@ -852,6 +853,50 @@ class Tools:
                                  audio, ct, ext)
         return (f'Sung cover rendered from the reference recording ({len(audio)} bytes, score transcribed OK). '
                 + _inline_media('audio', url))
+
+    async def make_chart(self, data: str, filename: str = '',
+                         __request__=None, __user__=None, __event_emitter__=None,
+                         __chat_id__=None, __message_id__=None) -> str:
+        """Create an interactive chart from data and attach it as a self-contained HTML file (Plotly: zoom, hover, pan, legend toggles). data is a JSON object: {"kind": "bar"|"line"|"scatter"|"pie"|"area"|"heatmap", "title": str, "x": [labels...], "series": [{"name": str, "y": [numbers...]}, ...]}. For multiple x-axes use one series per axis set; pie takes labels in x and values in the single series' y. Example kinds cover 95% of needs; for exotic visuals write the Plotly spec yourself and pass it via render_visualization."""
+        import json as _json
+        try:
+            spec = _json.loads(data)
+        except Exception as e:
+            return f'make_chart: invalid JSON data ({e})'
+        kind = str(spec.get('kind', 'bar')).lower()
+        traces = []
+        for s in spec.get('series', []):
+            t = {'type': kind if kind != 'area' else 'scatter', 'name': s.get('name', ''),
+                 'y': s.get('y', [])}
+            if kind == 'area':
+                t['fill'] = 'tozeroy'
+            if kind in ('line', 'area', 'scatter'):
+                t['mode'] = 'markers+lines' if kind == 'scatter' else 'lines'
+                t['x'] = spec.get('x', list(range(len(t['y']))))
+            elif kind == 'pie':
+                t['labels'] = spec.get('x', [])
+            traces.append(t)
+        if not traces:
+            return 'make_chart: data.series is empty'
+        name = (filename.strip().rsplit('/', 1)[-1] if filename else 'chart') 
+        if not name.lower().endswith('.html'):
+            name += '.html'
+        html = (
+            '<!doctype html><html><head><meta charset="utf-8"><title>' + _json.dumps(str(spec.get("title", ""))).strip('"') +
+            '</title><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>'
+            '<style>body{margin:0;background:#131318;color:#eee;font-family:sans-serif}'
+            '#c{width:100vw;height:100vh}</style></head><body><div id="c"></div><script>'
+            'Plotly.newPlot("c",' + _json.dumps(traces) + ','
+            '{"title":' + _json.dumps(str(spec.get('title', ''))) +
+            ',"paper_bgcolor":"#131318","plot_bgcolor":"#1a1a22","font":{"color":"#ddd"},'
+            '"legend":{"orientation":"h"},"xaxis":{"gridcolor":"#333"},"yaxis":{"gridcolor":"#333"}},'
+            '{"responsive":true});</script></body></html>')
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                 __event_emitter__, html.encode(), 'text/html', name, 'file')
+        return (f'Interactive chart attached ({len(html)} bytes) — opens in the browser with full '
+                f'Plotly interactivity. Tell the user in one short sentence, then ' + _inline_media('file', url))
 
     async def probe_media(self, file_url: str) -> str:
         """Measure a media file (video, audio or image-as-video): returns duration in seconds, resolution, fps and each stream's codec. Use BEFORE combining audio with video to match lengths exactly, before choosing generate_video_i2v seconds, and whenever you need the real length of a generated dub/clip instead of guessing. file_url: WebUI file URL/id or http(s) URL."""
