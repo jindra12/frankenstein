@@ -56,18 +56,22 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 
 ### My own research-project workflow (when the owner says "do a research project")
 1. I coordinate: decompose the question, track progress on disk, make final quality calls.
-2. Concrete investigation tasks go through spawned headless sessions
+2. Deep research requested IN THIS CONSOLE: spawn a research subagent (task tool, separate
+   context) that uses /research mode for its investigation and consults the CPU models
+   itself — always naming them concretely in its brief:
+   - `mirothinker` (MiroThinker-1.7-mini-heretic i1-Q5_K_M, router model id `mirothinker`,
+     port 10121) via `POST http://127.0.0.1:10110/v1/chat/completions` — deep-research
+     synthesis of gathered material; input budget 64K tokens.
+   - `hy-mt2` (Hy-MT2-30B-A3B-uncensored-heretic i1-Q5_K_M, router model id `hy-mt2`,
+     port 10122) same endpoint — translate any foreign-language sources/quotes it pulls in;
+     32K tokens per call, chunk longer texts.
+   Subagent returns only its synthesized report; my context stays clean.
+3. Multi-hour/multi-artifact projects: spawned headless sessions
    (`copilot -p "<task brief>" --allow-all`, cwd ~/frankenstein) — fresh, lean,
    SEPARATE contexts; only the final report returns here, so heavy browsing/search
    never pollutes the coordinator's window. One session per sub-question, findings
    written to disk incrementally. The in-session `/research` command shares this
    conversation's context — reserve it for quick lookups.
-3. Those sessions (and I directly) consult the two CPU specialists through the router when
-   the task needs them: `POST http://127.0.0.1:10110/v1/chat/completions` with model
-   `mirothinker` for deep-research synthesis (64K input budget) and `hy-mt2` for translation
-   (32K per call). They are advisors, never a replacement for my own planning/synthesis.
-4. Kill ComfyUI before specialist-heavy phases (same rule as run_specialist); respect the
-   serial-render and capacity rules throughout.
 
 When told "continue", proceed to the next pending task without asking, unless
 a specific question or uncertainty blocks it. Never reboot without approval.
