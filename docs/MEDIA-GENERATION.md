@@ -597,3 +597,21 @@ on loopback :8090 (scripts/chatterbox-tts-server.py + run-chatterbox-server.sh).
 CPU generation ~7s audio in ~1min. dub_voice order: Chatterbox -> F5 -> OmniVoice;
 exaggeration param (~0.6) controls emotion. ASR-verified clean single-pass output
 with no dropped syllables from a 17s reference.
+
+## Speech-to-text in WebUI (2026-12-16, module 86-webui-stt)
+
+WebUI's bundled faster-whisper engine is enabled for both mic dictation and
+automatic transcription of audio/video attachments in chat ("audio file -> text").
+No new service or runtime: the Open WebUI container ships faster-whisper 1.2.1
+(non-slim image) and runs it CPU int8 on demand (~1.6GB transient RAM, ~2s model
+load). Weights: pinned deepdml/faster-whisper-large-v3-turbo-ct2 (multilingual,
+99 languages incl. Czech) rev 4df90f75321148c3a29a9e2351b7ddf8f5b115a8, cached
+in .oracle/webui-data/cache/whisper/models (persistent mount). Config keys set by
+scripts/webui-stt-setup.sh: audio.stt.engine="" (empty string selects the local
+whisper branch — 'whisper' matches no dispatch branch) and audio.stt.whisper_model
+pointing at the container-side snapshot directory (direct path avoids HF offline
+lookup quirks). Systran's faster-whisper repos are gone from the Hub; deepdml's
+is the maintained equivalent. Validated E2E: OmniVoice TTS speech ->
+POST /api/v1/audio/transcriptions -> exact transcript returned. Module install:
+./install.sh webui-stt (idempotent). Test API key sk-oracle-stt-... lives in the
+WebUI api_key table for automated checks.
