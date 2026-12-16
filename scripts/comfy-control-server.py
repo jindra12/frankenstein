@@ -42,8 +42,11 @@ Spawn sub-research per sub-question if useful. Deliver one synthesized, sourced 
 
 def _deep_research(topic: str) -> tuple[int, str]:
     prompt = DEEP_RESEARCH_PROMPT.format(topic=topic)
-    p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt, '--allow-all'],
-                       capture_output=True, text=True, timeout=5400, cwd=str(ROOT))
+    import os as _os
+    env = {**_os.environ, 'COPILOT_PROVIDER_BASE_URL': 'http://127.0.0.1:10110/v1',
+           'COPILOT_MODEL': 'qwen4'}
+    p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt, '--model', 'qwen4', '--allow-all'],
+                       capture_output=True, text=True, timeout=5400, cwd=str(ROOT), env=env)
     return p.returncode, (p.stdout + ('\n' + p.stderr if p.stderr else ''))[-8000:]
 
 

@@ -70,7 +70,7 @@ def _last_run_marker(t):
 
 def _mail(subject, body):
     p = subprocess.run(['/home/jan/frankenstein/scripts/mail-send.sh', OWNER_MAIL, subject, '-'],
-                       input=body.encode(), capture_output=True, text=True, timeout=60)
+                       input=body, capture_output=True, text=True, timeout=60)
     if p.returncode != 0:
         print('mail failed:', p.stderr[-200:], file=sys.stderr)
 
@@ -84,9 +84,13 @@ def execute(t, force=False):
     BRIEFS.mkdir(parents=True, exist_ok=True)
     outpath = BRIEFS / f"{_now():%Y-%m-%d}-{t['id']}.md"
     prompt = BRIEF_PROMPT.format(topic=t['topic'], outpath=outpath)
+    env = {**os.environ,
+           'COPILOT_PROVIDER_BASE_URL': 'http://127.0.0.1:10110/v1',
+           'COPILOT_MODEL': os.environ.get('BRIEF_MODEL', 'qwen4')}
     try:
-        p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt, '--allow-all'],
-                           capture_output=True, text=True, timeout=3600, cwd=str(ROOT))
+        p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt,
+                            '--model', os.environ.get('BRIEF_MODEL', 'qwen4'), '--allow-all'],
+                           capture_output=True, text=True, timeout=3600, cwd=str(ROOT), env=env)
         out = (p.stdout or '').strip()
         if p.returncode != 0 or not out:
             raise RuntimeError(f"rc={p.returncode} {(p.stderr or '')[-400:]}")
