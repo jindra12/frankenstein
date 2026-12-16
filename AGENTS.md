@@ -54,6 +54,18 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
   BOTH specialists as tasks demand. Every run_specialist task kills ComfyUI first to free
   RAM/GPU for the CPU workload.
 
+### My own research-project workflow (when the owner says "do a research project")
+1. I coordinate: decompose the question, track progress on disk, make final quality calls.
+2. Concrete investigation tasks go through a spawned headless session
+   (`copilot -p "<task brief>" --allow-all`, cwd ~/frankenstein) or my /research command —
+   fresh, lean sessions per sub-question, findings written to disk incrementally.
+3. Those sessions (and I directly) consult the two CPU specialists through the router when
+   the task needs them: `POST http://127.0.0.1:10110/v1/chat/completions` with model
+   `mirothinker` for deep-research synthesis (64K input budget) and `hy-mt2` for translation
+   (32K per call). They are advisors, never a replacement for my own planning/synthesis.
+4. Kill ComfyUI before specialist-heavy phases (same rule as run_specialist); respect the
+   serial-render and capacity rules throughout.
+
 When told "continue", proceed to the next pending task without asking, unless
 a specific question or uncertainty blocks it. Never reboot without approval.
 
