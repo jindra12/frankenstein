@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.36
+version: 1.9.38
 """
 
 import asyncio
@@ -458,7 +458,111 @@ class Tools:
         if task == 'translate':
             return await chat('hy-mt2', text)
         if task == 'research':
-            return await chat('mirothinker', text)
+            # MiroThinker is an agentic RL model: it answers by emitting <use_mcp_tool>
+            # calls and expects tool results back. Give it the loop, or its raw
+            # scratchpad XML becomes the "answer".
+            import re as _re
+
+            def _miro_round(messages):
+                body = json.dumps({'model': 'mirothinker', 'messages': messages}).encode()
+                req = urllib.request.Request(ROUTER + '/chat/completions', data=body,
+                                             headers={'Content-Type': 'application/json'})
+                for attempt in range(3):
+                    with urllib.request.urlopen(req, timeout=1800) as r:
+                        content = json.load(r)['choices'][0]['message'].get('content')
+                    if content:
+                        return content
+                return ''
+
+            def _strip_html(page):
+                page = _re.sub(r'(?s)<(script|style)[^>]*>.*?</\1>', ' ', page)
+                return _re.sub(r'\s+', ' ', _re.sub(r'<[^>]+>', ' ', page)).strip()
+
+            def _fetch_tool_call(reply):
+                """Execute the tool call MiroThinker emitted; return harness feed text."""
+                m = _re.search(r'"q"\s*:\s*"([^"]{3,300})"', reply)
+                if m and 'scrape' not in reply[:400]:
+                    qs = urllib.parse.quote(m.group(1))
+                    try:
+                        with urllib.request.urlopen(f'http://127.0.0.1:8888/search?q={qs}&format=json',
+                                                    timeout=30) as r:
+                            data = json.load(r)
+                        items = [f"{it.get('title', '')}\n{it.get('url', '')}\n{(it.get('content') or '')[:500]}"
+                                 for it in (data.get('results') or [])[:6]]
+                        return '\n\n'.join(items) if items else '(no results)'
+                    except Exception as exc:
+                        return f'(search failed: {exc})'
+                u = _re.search(r'"url"\s*:\s*"(https?://[^"]+)"', reply)
+                if u:
+                    try:
+                        req = urllib.request.Request(u.group(1), headers={'User-Agent': 'Mozilla/5.0'})
+                        with urllib.request.urlopen(req, timeout=45) as r:
+                            return _strip_html(r.read().decode('utf-8', 'replace'))[:8000]
+                    except Exception as exc:
+                        return f'(fetch failed: {exc})'
+                if m:
+                    qs = urllib.parse.quote(m.group(1))
+                    try:
+                        with urllib.request.urlopen(f'http://127.0.0.1:8888/search?q={qs}&format=json',
+                                                    timeout=30) as r:
+                            data = json.load(r)
+                        items = [f"{it.get('title', '')}\n{it.get('url', '')}\n{(it.get('content') or '')[:500]}"
+                                 for it in (data.get('results') or [])[:6]]
+                        return '\n\n'.join(items) if items else '(no results)'
+                    except Exception as exc:
+                        return f'(search failed: {exc})'
+                return '(could not execute requested tool; use google_search next)'
+
+            messages = [
+                {'role': 'system', 'content': (
+                    'You run inside an autonomous research pipeline. When you need information, '
+                    'emit your tool call (google_search or scrape_and_extract_info) as usual; the '
+                    'harness executes it each turn and returns the content in <tool_response>. '
+                    'Once you have enough evidence, write the complete synthesized prose answer. '
+                    'Never end on an unanswered tool call.')},
+                {'role': 'user', 'content': text},
+            ]
+            def _prose_only(reply):
+                """Last-resort scrape of prose out of a pure-XML scratchpad."""
+                clean = _re.sub(r'(?s)<use_mcp_tool>.*?</use_mcp_tool>', ' ', reply)
+                return _re.sub(r'(?s)<\w+>.*?</\w+>', ' ', clean).strip()
+
+            reply = ''
+            for rnd in range(8):
+                reply = await asyncio.to_thread(_miro_round, messages)
+                if '<use_mcp_tool>' not in reply:
+                    break
+                hits = await asyncio.to_thread(_fetch_tool_call, reply)
+                messages.append({'role': 'assistant', 'content': reply})
+                tail = ('FINAL ROUND: no more tool calls allowed — write the complete prose '
+                        'answer now.' if rnd >= 6 else
+                        'Continue: search/scrape again if needed, otherwise write the final prose answer.')
+                messages.append({'role': 'user', 'content':
+                                 f'<tool_response>\n{hits[:12000]}\n</tool_response>\n{tail}'})
+            # Evidence collected across the loop (every tool_response we fed back).
+            evidence = '\n\n'.join(m['content'].split('<tool_response>', 1)[-1].rsplit('</tool_response>', 1)[0]
+                                   for m in messages
+                                   if m['role'] == 'user' and '<tool_response>' in m.get('content', ''))
+            # Guaranteed prose round: MiroThinker rarely stops emitting tool calls on
+            # its own, so if the loop ended on one, strip the harness framing entirely
+            # and demand a plain single-shot answer from the gathered evidence.
+            def _clean(c):
+                c = _prose_only(c or '')
+                return c if c and '<use_mcp_tool>' not in c else ''
+
+            if '<use_mcp_tool>' in reply:
+                single = [{'role': 'user', 'content': (
+                    f'{text}\n\nResearch notes gathered so far:\n{evidence[-20000:]}\n\n'
+                    'Write the complete final answer in prose now. Plain text only. '
+                    'No tool calls, no XML, no scratchpad.')}]
+                forced = _clean(await asyncio.to_thread(_miro_round, single))
+                reply = forced or _clean(reply)
+            if not reply.strip():
+                # Last resort: MiroThinker refused to produce prose; synthesize its
+                # evidence with the primary model instead of returning raw XML.
+                reply = await chat('qwen4', f'{text}\n\nResearch notes gathered:\n{evidence[-20000:]}\n\n'
+                                             'Write the complete final answer in prose.')
+            return reply
         if task == 'deep':
             def _job():
                 body = json.dumps({'topic': text}).encode()

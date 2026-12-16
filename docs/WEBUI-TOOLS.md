@@ -100,3 +100,16 @@ dark theme; zoom/hover/pan/legend) from {kind: bar|line|scatter|pie|area|heatmap
 title, x, series:[{name,y}]} and attaches it as a downloadable/openable file with
 an inline markdown link. Validated end-to-end in-process (file upload + link).
 For fully custom visuals the model can still use the native render_visualization.
+
+## MiroThinker research loop (2026-12-17, oracle_models v1.9.38)
+
+MiroThinker-1.7-mini is an agentic RL model: plain chat completions surface its
+raw `<use_mcp_tool>` scratchpad XML as the "answer". `run_specialist(task='research')`
+now runs a real harness loop (up to 8 rounds): it parses each emitted tool call and
+executes it host-side — `google_search` via SearXNG (`127.0.0.1:8888`, format=json),
+`scrape_and_extract_info` via direct URL fetch + HTML strip — feeding results back in
+`<tool_response>` blocks. MiroThinker rarely stops emitting tool calls on instruction,
+so when the loop ends on one, the accumulated evidence is re-submitted as a clean
+single-shot prose request; if that still fails, qwen4 synthesizes the collected
+evidence. Final answers are always prose, never scratchpad XML. Validated end-to-end
+in-process.
