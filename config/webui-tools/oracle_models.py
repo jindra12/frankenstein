@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.33
+version: 1.9.34
 """
 
 import asyncio
@@ -441,12 +441,17 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU/GPU specialist over HTTP: translate (hy-mt2) or research (mirothinker). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup (and web_search alone would not cut it), call this with task='research' and the full question as text — MiroThinker runs the deep-research reasoning pipeline and returns a synthesized, sourced answer; pass its result on rather than answering from memory. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused) and 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup (and web_search alone would not cut it), call this with task='research' and the full question as text — MiroThinker returns a synthesized, sourced answer; pass its result on rather than answering from memory. Use speak/compose_music/draw_svg for media."""
+        # Documented per-specialist input budgets (AGENTS.md): chars ~= tokens * 3.
+        budgets = {'research': 64_000 * 3, 'translate': 32_000 * 3}
+        limit = budgets.get(task)
+        if limit and len(text) > limit:
+            text = text[:limit] + '\n\n[truncated to specialist context budget]'
         if task == 'translate':
             return await chat('hy-mt2', text)
         if task == 'research':
             return await chat('mirothinker', text)
-        return f'Unknown specialist task: {task}. Use translate, research, speak, dub_voice, compose_music or draw_svg.'
+        return f'Unknown specialist task: {task}. Use translate (Hy-MT2), research (MiroThinker), speak, dub_voice, compose_music or draw_svg.'
 
     async def draw_svg(self, prompt: str, __request__=None, __user__=None, __event_emitter__=None,
                        __chat_id__=None, __message_id__=None) -> str:

@@ -40,6 +40,17 @@ enough: the chat model can only use what this file exposes as tools.
 Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
 for simple tasks; call Inkling for reviews. No council orchestration needed.
 
+### Research & translation specialists (WebUI + agent work)
+- Deep research pipeline: **MiroThinker** (`mirothinker`, MiroThinker-1.7-mini-heretic
+  i1-Q5_K_M, port 10121). Registered native context 262K; OPERATIONAL INPUT BUDGET
+  64K tokens — keep question + gathered material lean, never stuff the whole corpus.
+- Translation pipeline: **Hy-MT2** (`hy-mt2`, Hy-MT2-30B-A3B-uncensored-heretic
+  i1-Q5_K_M, port 10122). Registered native context 262K; OPERATIONAL INPUT BUDGET
+  32K tokens per call — chunk longer texts across calls.
+- WebUI exposes both via `run_specialist(task='research'|'translate')` in oracle_models,
+  which enforces these budgets by truncation; deep-research asks route there, not to a
+  single web_search hit.
+
 When told "continue", proceed to the next pending task without asking, unless
 a specific question or uncertainty blocks it. Never reboot without approval.
 
