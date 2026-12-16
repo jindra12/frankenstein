@@ -42,9 +42,14 @@ for simple tasks; call Inkling for reviews. No council orchestration needed.
 
 ### Local mail (any session)
 Fully-local Postfix is running: **frankenstein@oracle-prague.tail07fa76.ts.net**
-(inbound from any tailnet node on :25). Send notifications with
-`scripts/mail-send.sh <to> <subject> [body-file|-]`; read received mail with
-`scripts/mail-read.py list [--unread] | show <id>`. Details: docs/MAIL.md.
+(inbound from any tailnet node on :25; outbound relayed via Brevo, free tier
+300/day). Send notifications with `scripts/mail-send.sh <to> <subject> [body-file|-]`;
+read received mail with `scripts/mail-read.py list [--unread] | show <id>`; WebUI chat
+uses the `send_email` tool. Details + quota rules: `.github/skills/email-notify/`.
+Owner directives (2026-12-16): email jindra12.underdark@gmail.com on every meaningful
+progress milestone and after deep research / complex tasks / finished animations &
+renders; long multi-hour orchestrations send one mail per finished research sub-task.
+QUOTA: batch progress into digests, never exceed ~250/day, no trivial-event mails.
 
 ### Research & translation specialists (WebUI + agent work)
 - Deep research pipeline: **MiroThinker** (`mirothinker`, MiroThinker-1.7-mini-heretic

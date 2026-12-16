@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.38
+version: 1.9.39
 """
 
 import asyncio
@@ -693,6 +693,16 @@ class Tools:
         tail = (res.get('output') or '').strip()[-400:]
         state = 'running' if res.get('running') else 'DOWN'
         return f'ComfyUI {verb} (state: {state}). {tail}'
+
+    async def send_email(self, to: str, subject: str, body: str) -> str:
+        """Send an email notification via the local mail server (relayed out through Brevo; free tier 300/day — batch notifications, never spam). Notify the owner after finishing deep research runs, complex multi-step tasks, and finished animations/renders/music. Default recipient when the owner means themselves: jindra12.underdark@gmail.com."""
+        import json as _json
+        payload = _json.dumps({'to': to, 'subject': subject, 'body': body}).encode()
+        req = urllib.request.Request(COMFY_CONTROL + '/email', data=payload,
+                                     headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = _json.load(r)
+        return res.get('output', '') if res.get('rc') == 0 else f'email failed: {res}'
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,

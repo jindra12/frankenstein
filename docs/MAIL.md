@@ -16,3 +16,17 @@ delivery: `tail07fa76.ts.net` is MagicDNS, not a real MX domain.
 
 Validated E2E: smoke-test injection delivered to Maildir; agent-sent notification
 listed and read back with decoded headers/body.
+
+## Outbound relay: Brevo (2026-12-16)
+
+Gmail rejects direct MX from this residential IP, so outbound relays through
+Brevo (smtp-relay.brevo.com:587, STARTTLS + SASL; free tier 300 mails/day).
+Sender rewriting: @oracle-prague.tail07fa76.ts.net → jindra12.underdark@gmail.com.
+Credentials live in /etc/postfix/sasl_passwd (root-only), never in the repo.
+Quota discipline (owner-mandated): digest progress into single mails, hard cap
+~250/day, no trivial-event notifications. Full rules: .github/skills/email-notify/.
+
+WebUI integration: oracle_models v1.9.39 `send_email(to, subject, body)` tool via
+the control bridge POST /email — chat agents notify the owner after deep research,
+complex tasks, and finished renders/animations; long orchestrations email per
+finished sub-task.

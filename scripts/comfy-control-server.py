@@ -84,6 +84,23 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self._json(500, {'rc': -1, 'output': str(e)})
             return
+        if self.path == '/email':
+            length = int(self.headers.get('Content-Length', 0))
+            data = json.loads(self.rfile.read(length) or b'{}')
+            to = (data.get('to') or '').strip()
+            subject = (data.get('subject') or '').strip()
+            body = data.get('body') or ''
+            if not to or '@' not in to:
+                self._json(400, {'rc': -1, 'output': 'missing/invalid to'})
+                return
+            proc = subprocess.run(['/usr/sbin/sendmail', '-t'], input=(
+                f'To: {to}\nFrom: frankenstein@oracle-prague.tail07fa76.ts.net\n'
+                f'Subject: {subject}\nContent-Type: text/plain; charset=utf-8\n\n{body}'),
+                capture_output=True, text=True, timeout=30)
+            ok = proc.returncode == 0
+            self._json(200 if ok else 500,
+                       {'rc': proc.returncode, 'output': (proc.stdout + proc.stderr)[-2000:] or 'queued'})
+            return
         if self.path not in ('/kill', '/start'):
             self._json(404, {'error': 'not found'})
             return
