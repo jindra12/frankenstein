@@ -33,8 +33,85 @@ BRIEF_PROMPT = """You are a scheduled morning worker. Topic: {topic}
 
 Do the work thoroughly (web/GitHub research via your own tools; for MiroThinker
 synthesis use /home/jan/frankenstein/scripts/oracle-research.py "<question>" —
-never hit its raw completions endpoint). Write the complete brief to
-{outpath} as markdown. Then print the full brief text as your final output."""
+never hit its raw completions endpoint). Write the brief to {outpath} as clean
+markdown, written for a busy human reader, not a log dump:
+- Open with a 3-5 bullet "Top highlights" TL;DR.
+- Then short themed sections (releases, models/research, things worth attention).
+- Prose over bullet-spam; explain WHY each item matters to the reader.
+- NO machine telemetry, no serving-state dumps, no internal choreography.
+- One page max. Then print the full markdown as your final output."""
+
+
+def _esc(s):
+    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def _inline(s):
+    import re as _re
+    s = _esc(s)
+    s = _re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+    s = _re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
+    s = _re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', s)
+    return s
+
+
+def md_to_newsletter(md, date_str):
+    """Render the brief markdown into a self-contained HTML newsletter."""
+    import re as _re
+    html_parts, para, items = [], [], []
+
+    def flush_para():
+        if para:
+            html_parts.append('<p>' + '<br>'.join(_inline(x) for x in para) + '</p>')
+            para.clear()
+
+    def flush_list():
+        if items:
+            html_parts.append('<ul>' + ''.join('<li>' + _inline(x) + '</li>' for x in items) + '</ul>')
+            items.clear()
+
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        if line.startswith('- '):
+            flush_para(); items.append(line[2:]); continue
+        flush_list()
+        if not line.strip() or line.strip() == '---':
+            flush_para(); continue
+        m = _re.match(r'^(#{1,4})\s+(.*)$', line)
+        if m:
+            flush_para()
+            lvl = min(len(m.group(1)) + 1, 4)  # h1 title added separately
+            html_parts.append(f'<h{lvl}>{_inline(m.group(2))}</h{lvl}>')
+        else:
+            para.append(line)
+    flush_para(); flush_list()
+    body = '\n'.join(html_parts)
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f4f7;">
+<div style="max-width:640px;margin:0 auto;background:#ffffff;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#222;line-height:1.55;">
+<div style="background:#1a1a2e;color:#fff;padding:20px 28px;">
+<h1 style="margin:0;font-size:22px;font-weight:600;">Morning Brief</h1>
+<div style="opacity:.75;font-size:13px;margin-top:4px;">{date_str} &middot; Oracle of Prague</div></div>
+<div style="padding:20px 28px;font-size:15px;">
+{body}
+<div style="margin-top:24px;padding-top:12px;border-top:1px solid #e5e5ea;font-size:12px;color:#999;">Sent by frankenstein@oracle-prague &middot; automated daily brief</div>
+</div></div></body></html>"""
+
+
+def _mail_multipart(subject, md_body):
+    import uuid
+    from datetime import datetime as _dt
+    boundary = f'alt-{uuid.uuid4().hex}'
+    date_str = _dt.now(TZ).strftime('%A, %B %d %Y')
+    msg = (f'To: {OWNER_MAIL}\nFrom: frankenstein@oracle-prague.tail07fa76.ts.net\n'
+           f'Subject: {subject}\nMIME-Version: 1.0\n'
+           f'Content-Type: multipart/alternative; boundary="{boundary}"\n\n'
+           f'--{boundary}\nContent-Type: text/plain; charset=utf-8\n\n{md_body}\n\n'
+           f'--{boundary}\nContent-Type: text/html; charset=utf-8\n\n{md_to_newsletter(md_body, date_str)}\n'
+           f'--{boundary}--\n')
+    p = subprocess.run(['/usr/sbin/sendmail', '-t'], input=msg, capture_output=True, text=True, timeout=60)
+    return p.returncode == 0
 
 
 def _load():
@@ -97,7 +174,8 @@ def execute(t, force=False):
     except Exception as exc:
         _mail(f"[brief-tasks] FAILED: {t['name']}", str(exc))
         return
-    _mail(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", out)
+    if not _mail_multipart(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", out):
+        _mail(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", out)
     print(f"executed {t['id']} -> {outpath}")
 
 
