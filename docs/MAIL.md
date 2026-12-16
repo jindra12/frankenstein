@@ -44,6 +44,6 @@ postfix rewrites every outbound envelope sender to it via
 
 Owner dropped Mailjet for Brevo (privacy). Postfix now points at
 smtp-relay.brevo.com:587 with a placeholder credential; when the real Brevo
-login + xsmtpsib key arrive, run: scripts/smtp-relay-set.sh smtp-relay.brevo.com:587 <login> <key>
+login + xsmtpsib key arrive, run: scripts/smtp-relay-set.sh smtp-relay.brevo.com:587 c8f098001@smtp-brevo.com <key>. The Brevo SMTP login is the GENERATED id from Settings->SMTP (like c8f098001@smtp-brevo.com), NOT the account email.
 (colon-format map, STARTTLS via smtp_tls_security_level=encrypt — both proven).
 Sender rewrite to the owner's verified Gmail stays in place (/etc/postfix/generic).
