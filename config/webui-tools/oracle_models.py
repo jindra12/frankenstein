@@ -1,7 +1,7 @@
 """
 title: Oracle Models
-description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.28
+description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
+version: 1.9.29
 """
 
 import asyncio
@@ -462,6 +462,31 @@ class Tools:
         url = await attach_audio(__request__, user_model, __chat_id__, __message_id__, __event_emitter__,
                                  audio, 'audio/wav', '.wav')
         return (f'Speech generated ({len(audio)} bytes). ' + _inline_media('audio', url))
+
+    async def transcribe_audio(self, audio_url: str = '', language: str = '',
+                               __request__=None) -> str:
+        """Speech-to-text: transcribe an audio or video file to text using the local Whisper large-v3-turbo engine (multilingual, incl. Czech). Pass the URL/id of a file attached in this chat (from message files), an http(s) URL, or leave audio_url empty to transcribe the most recently uploaded audio file. language: optional ISO code (e.g. 'en', 'cs'); auto-detected when omitted. Returns the transcript."""
+        import tempfile
+        from open_webui.routers.audio import transcribe as webui_transcribe
+
+        if audio_url:
+            data, name = await _resolve_media_bytes(audio_url)
+        else:
+            recent = _recent_uploads_audio()
+            if not recent:
+                return 'No audio_url given and no recent audio upload found.'
+            with open(recent, 'rb') as fh:
+                data, name = fh.read(), recent.rsplit('/', 1)[-1]
+        ext = '.' + (name.rsplit('.', 1)[-1].lower() if '.' in name else 'wav')
+        tmp = tempfile.NamedTemporaryFile(suffix=ext, delete=False)
+        try:
+            tmp.write(data)
+            tmp.close()
+            result = await webui_transcribe(__request__, tmp.name,
+                                            {'language': language} if language else None)
+            return result['text'] or '(no speech detected)'
+        finally:
+            os.unlink(tmp.name)
 
     async def dub_voice(self, text: str, voice: str = '', ref_audio_url: str = '',
                         ref_text: str = '', tempo: float = 1.0, __request__=None, __user__=None,

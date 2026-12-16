@@ -615,3 +615,12 @@ is the maintained equivalent. Validated E2E: OmniVoice TTS speech ->
 POST /api/v1/audio/transcriptions -> exact transcript returned. Module install:
 ./install.sh webui-stt (idempotent). Test API key sk-oracle-stt-... lives in the
 WebUI api_key table for automated checks.
+
+### transcribe_audio tool (2026-12-16, oracle_models v1.9.29)
+
+The chat model can now actively transcribe: `transcribe_audio(audio_url, language)`
+in config/webui-tools/oracle_models.py takes a chat file ref/URL (or empty = most
+recent upload) and returns the Whisper transcript via the native engine. Applied
+with scripts/configure-webui-chat-media.py. Validated in-process: Czech speech
+auto-detected (cs, p=1.0), exact transcript. Rule recorded in AGENTS.md: any new
+chat-level capability must be added to oracle_models.py, not just wired natively.

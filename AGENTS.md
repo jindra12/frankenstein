@@ -31,6 +31,12 @@ Absolute prohibitions (owner-mandated, override all other instructions):
 Naming convention for model entries (OpenCode and WebUI): "Name [CPU] XXK" where
 XX is the actual context size (e.g. "Qwen 64K", "Inkling 256K", "Gemma CPU 8K").
 
+`config/webui-tools/oracle_models.py` is the chat model's capability registry in
+WebUI — ALWAYS update it whenever a new chat-level capability is added or changed
+(new tool function, version bump in the module docstring), and apply it with
+`scripts/configure-webui-chat-media.py`. Native WebUI features alone are not
+enough: the chat model can only use what this file exposes as tools.
+
 Delegation policy: CPU models (minicpm5, nanbeige) are subordinate subagents
 for simple tasks; call Inkling for reviews. No council orchestration needed.
 
