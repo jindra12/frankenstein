@@ -17,10 +17,10 @@ delivery: `tail07fa76.ts.net` is MagicDNS, not a real MX domain.
 Validated E2E: smoke-test injection delivered to Maildir; agent-sent notification
 listed and read back with decoded headers/body.
 
-## Outbound relay: Mailjet (2026-12-16)
+## Outbound relay: Brevo (2026-12-16)
 
 Gmail rejects direct MX from this residential IP, so outbound relays through
-Mailjet (smtp.mailjet.com:587, STARTTLS + SASL; free ~200 mails/day). Gotchas that cost an hour: AUTH must follow STARTTLS (set smtp_tls_security_level=encrypt), and sasl_passwd is COLON-separated user:password — space-separated silently auths with the whole string as username. Helper: scripts/smtp-relay-set.sh <host:port> <login> <pass>..
+Brevo (smtp.mailjet.com:587, STARTTLS + SASL; free ~200 mails/day). Gotchas that cost an hour: AUTH must follow STARTTLS (set smtp_tls_security_level=encrypt), and sasl_passwd is COLON-separated user:password — space-separated silently auths with the whole string as username. Helper: scripts/smtp-relay-set.sh <host:port> <login> <pass>..
 Sender rewriting: @oracle-prague.tail07fa76.ts.net → jindra12.underdark@gmail.com.
 Credentials live in /etc/postfix/sasl_passwd (root-only), never in the repo.
 Quota discipline (owner-mandated): digest progress into single mails, hard cap
@@ -33,9 +33,17 @@ finished sub-task.
 
 ## Sender identity (2026-12-16)
 
-Mailjet sender validation for @oracle-prague.tail07fa76.ts.net addresses is
+Brevo sender validation for @oracle-prague.tail07fa76.ts.net addresses is
 impossible: the zone has no public DNS (MagicDNS is tailnet-only, verified via
-dig NS/MX @8.8.8.8 = empty), so Mailjet's activation emails can never route in.
-The owner's gmail identity (jindra12.underdark@gmail.com) is Active in Mailjet;
+dig NS/MX @8.8.8.8 = empty), so Brevo's activation emails can never route in.
+The owner's gmail identity (jindra12.underdark@gmail.com) is Active in Brevo;
 postfix rewrites every outbound envelope sender to it via
 /etc/postfix/generic (smtp_generic_maps). Sending needs no further validation.
+
+## Relay swap: Mailjet -> Brevo (2026-12-16, owner decision)
+
+Owner dropped Mailjet for Brevo (privacy). Postfix now points at
+smtp-relay.brevo.com:587 with a placeholder credential; when the real Brevo
+login + xsmtpsib key arrive, run: scripts/smtp-relay-set.sh smtp-relay.brevo.com:587 <login> <key>
+(colon-format map, STARTTLS via smtp_tls_security_level=encrypt — both proven).
+Sender rewrite to the owner's verified Gmail stays in place (/etc/postfix/generic).
