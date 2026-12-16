@@ -1,7 +1,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.22
+version: 1.9.23
 """
 
 import asyncio
@@ -1085,22 +1085,40 @@ class Tools:
                 "7": {"inputs": {"text": prompt, "clip": ["5", 0]}, "class_type": "CLIPTextEncode"},
                 "8": {"inputs": {"text": neg, "clip": ["5", 0]}, "class_type": "CLIPTextEncode"},
                 "9": {"inputs": {"vae_name": "wan_2.1_vae.safetensors"}, "class_type": "VAELoader"},
+                # Chunked context windows: long clips sample in overlapping
+                # temporal windows instead of one giant attention pass, capping
+                # RAM regardless of duration. retain_first_frame anchors the
+                # start image in every window so identity doesn't drift.
+                "16": {"inputs": {"model": ["2", 0], "context_length": min(length, 81),
+                                  "context_overlap": 30, "context_schedule": "standard_uniform",
+                                  "fuse_method": "pyramid", "freenoise": True,
+                                  "retain_first_frame": True, "context_stride": 1,
+                                  "closed_loop": False, "split_conds_to_windows": False},
+                             "class_type": "WanContextWindowsManual"},
+                "17": {"inputs": {"model": ["4", 0], "context_length": min(length, 81),
+                                  "context_overlap": 30, "context_schedule": "standard_uniform",
+                                  "fuse_method": "pyramid", "freenoise": True,
+                                  "retain_first_frame": True, "context_stride": 1,
+                                  "closed_loop": False, "split_conds_to_windows": False},
+                             "class_type": "WanContextWindowsManual"},
                 "10": {"inputs": {"positive": ["7", 0], "negative": ["8", 0], "vae": ["9", 0],
                                   "width": w, "height": h, "length": length, "batch_size": 1,
                                   "start_image": ["6", 0]}, "class_type": "WanImageToVideo"},
-                "11": {"inputs": {"model": ["2", 0], "positive": ["10", 0], "negative": ["10", 1],
+                "11": {"inputs": {"model": ["16", 0], "positive": ["10", 0], "negative": ["10", 1],
                                   "latent_image": ["10", 2], "seed": 0, "steps": 4, "cfg": 1.0,
                                   "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0,
                                   "add_noise": "enable", "noise_seed": seed, "start_at_step": 0,
                                   "end_at_step": 2, "return_with_leftover_noise": "enable"},
                        "class_type": "KSamplerAdvanced"},
-                "12": {"inputs": {"model": ["4", 0], "positive": ["10", 0], "negative": ["10", 1],
+                "12": {"inputs": {"model": ["17", 0], "positive": ["10", 0], "negative": ["10", 1],
                                   "latent_image": ["11", 0], "seed": 0, "steps": 4, "cfg": 1.0,
                                   "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0,
                                   "add_noise": "disable", "noise_seed": seed, "start_at_step": 2,
                                   "end_at_step": 4, "return_with_leftover_noise": "disable"},
                        "class_type": "KSamplerAdvanced"},
-                "13": {"inputs": {"samples": ["12", 0], "vae": ["9", 0]}, "class_type": "VAEDecode"},
+                "13": {"inputs": {"samples": ["12", 0], "vae": ["9", 0], "tile_size": 512,
+                                  "overlap": 64, "temporal_size": 64, "temporal_overlap": 8},
+                   "class_type": "VAEDecodeTiled"},
                 "14": {"inputs": {"fps": 24, "images": ["13", 0]}, "class_type": "CreateVideo"},
                 "15": {"inputs": {"filename_prefix": "oracle-i2v-hq", "format": "auto", "codec": "auto",
                                   "video": ["14", 0]}, "class_type": "SaveVideo"},
@@ -1119,11 +1137,20 @@ class Tools:
                              "length": max(9, int(round(seconds * 24 / 4)) * 4 + 1), "batch_size": 1,
                              "start_image": ["4", 0]}, "class_type": "Wan22ImageToVideoLatent"},
             "8": {"inputs": {"shift": 5.0, "model": ["1", 0]}, "class_type": "ModelSamplingSD3"},
-            "9": {"inputs": {"model": ["8", 0], "positive": ["5", 0], "negative": ["6", 0],
+            "16": {"inputs": {"model": ["8", 0],
+                              "context_length": min(max(9, int(round(seconds * 24 / 4)) * 4 + 1), 81),
+                              "context_overlap": 30, "context_schedule": "standard_uniform",
+                              "fuse_method": "pyramid", "freenoise": True,
+                              "retain_first_frame": True, "context_stride": 1,
+                              "closed_loop": False, "split_conds_to_windows": False},
+                         "class_type": "WanContextWindowsManual"},
+            "9": {"inputs": {"model": ["16", 0], "positive": ["5", 0], "negative": ["6", 0],
                              "latent_image": ["7", 0], "seed": int(time.time()) % 10**9, "steps": 25,
                              "cfg": 5.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0},
                   "class_type": "KSampler"},
-            "10": {"inputs": {"samples": ["9", 0], "vae": ["3", 0]}, "class_type": "VAEDecode"},
+            "10": {"inputs": {"samples": ["9", 0], "vae": ["3", 0], "tile_size": 512,
+                               "overlap": 64, "temporal_size": 64, "temporal_overlap": 8},
+                    "class_type": "VAEDecodeTiled"},
             "11": {"inputs": {"fps": 24, "images": ["10", 0]}, "class_type": "CreateVideo"},
             "12": {"inputs": {"filename_prefix": "oracle-i2v", "format": "auto", "codec": "auto",
                               "video": ["11", 0]}, "class_type": "SaveVideo"},
