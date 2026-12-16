@@ -174,8 +174,18 @@ def execute(t, force=False):
     except Exception as exc:
         _mail(f"[brief-tasks] FAILED: {t['name']}", str(exc))
         return
-    if not _mail_multipart(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", out):
-        _mail(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", out)
+    # Prefer the written file (clean markdown) over stdout, which carries the
+    # worker's raw tool trace ($ Shell..., edit markers).
+    try:
+        body = outpath.read_text().strip()
+    except OSError:
+        import re as _re
+        body = '\n'.join(l for l in out.splitlines()
+                         if not _re.match(r'^(\$ |✗|└|MD Edit|Changes|AI Credits|Resume|\s*$)', l)).strip()
+    if not body:
+        raise RuntimeError('empty brief body')
+    if not _mail_multipart(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", body):
+        _mail(f"[brief-tasks] {t['name']} {_now():%Y-%m-%d}", body)
     print(f"executed {t['id']} -> {outpath}")
 
 
