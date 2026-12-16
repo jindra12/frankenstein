@@ -1,0 +1,30 @@
+---
+name: deep-research
+description: Deep research workflow on the Oracle of Prague box — coordinate investigations with a research subagent using /research mode plus the named CPU specialists (MiroThinker for synthesis via scripts/oracle-research.py, Hy-MT2 for translation). Use when asked for deep research, thorough investigated answers, or research projects.
+---
+
+# Deep research (Oracle of Prague)
+
+Use when the owner asks for deep research / a thorough investigated answer beyond a simple lookup, or a research project. The coordinator keeps ownership: decomposition, progress tracking on disk, final quality decisions.
+
+## Console session (any copilot instance on this server)
+
+1. Spawn a **research subagent** (separate context) so heavy browsing never pollutes the coordinator window. Give it a concise, self-contained brief pointing at this file's paths.
+2. The subagent investigates with its own `/research`-style capability and consults the CPU specialists concretely:
+   - **Synthesis (MiroThinker-1.7-mini)** — always via the universal runner, never raw completions (raw ones return its `<use_mcp_tool>` scratchpad XML):
+     ```bash
+     /home/jan/frankenstein/scripts/oracle-research.py "<question + gathered notes>" [--rounds N] [--keep-comfy]
+     ```
+     Kills ComfyUI first by default (CPU workload needs RAM/GPU); use `--keep-comfy` only if a render is mid-flight and the owner approved sharing. Operational input budget: 64K tokens — keep prompts lean.
+   - **Translation (Hy-MT2-30B-A3B)** — `POST http://127.0.0.1:10110/v1/chat/completions` with `"model": "hy-mt2"`; translate any foreign-language sources/quotes. Budget 32K tokens per call — chunk longer texts.
+3. Multi-hour/multi-artifact projects: spawn headless sessions (`copilot -p "<brief>" --allow-all`, cwd ~/frankenstein), one per sub-question, findings written to disk incrementally (`~/downloads` for long-lived artifacts). Only final reports return to the coordinator.
+
+## WebUI chat
+
+The `run_specialist(task='research'|'translate'|'deep')` tool mirrors this pipeline (same budgets, enforced by truncation; `deep` spawns a headless copilot research session via the control bridge).
+
+## Rules
+
+- Workers write results incrementally in small steps; assemble final artifacts with small scripts, not one huge message.
+- Long-lived artifacts live on persistent disk (~/downloads), not /tmp.
+- Never run heavyweight GPU models concurrently; route reviews to Inkling exclusively.
