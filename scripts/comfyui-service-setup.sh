@@ -22,19 +22,6 @@ install -m 0644 "$ROOT/config/systemd/oracle-comfyui.service" "$unit"
 systemd-analyze --user verify "$unit"
 systemctl --user daemon-reload
 
-# Only start if not already active; never restart a healthy running instance.
-if ! systemctl --user is-active --quiet oracle-comfyui.service; then
-    systemctl --user enable --now oracle-comfyui.service
-fi
-systemctl --user enable oracle-comfyui.service >/dev/null 2>&1 || true
-
-# Health check: the ComfyUI API must answer on loopback before declaring success.
-for attempt in {1..60}; do
-    if curl --fail --silent --max-time 5 http://127.0.0.1:8188/system_stats -o /dev/null; then
-        echo 'oracle-comfyui.service is active and its API answers on loopback port 8188.'
-        exit 0
-    fi
-    sleep 2
-done
-echo 'ComfyUI service did not become healthy in time; check: journalctl --user -u oracle-comfyui.service' >&2
-exit 5
+# Owner directive 2026-12-17: manual service only; setup never starts it.
+systemctl --user disable oracle-comfyui.service
+echo 'ComfyUI service installed with startup disabled. Start manually with scripts/comfyui-start.sh.'

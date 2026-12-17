@@ -1,0 +1,8 @@
+{
+  "service": "oracle-comfyui.service",
+  "scope": "user",
+  "enabled_state": "disabled",
+  "active_state": "inactive",
+  "unit_preserved": true,
+  "setup_no_longer_enables_or_starts": true
+}
