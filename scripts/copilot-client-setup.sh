@@ -48,43 +48,36 @@ echo "  OK: Node.js $(node --version), npm $(npm --version)"
 echo
 echo "[2/4] GitHub Copilot CLI..."
 
-if command -v copilot &>/dev/null; then
-    echo "  OK: already installed ($(copilot --version 2>/dev/null | head -1 || echo 'version unknown'))"
-else
-    # Verify the package actually exists in the npm registry before installing.
-    if ! npm view "$COPILOT_PKG" version &>/dev/null; then
-        echo "ERROR: Package '$COPILOT_PKG' was not found in the npm registry." >&2
-        echo "The package name may have changed. Check https://www.npmjs.com/package/$COPILOT_PKG" >&2
-        exit 1
-    fi
-
-    PKG_VERSION=$(npm view "$COPILOT_PKG" version)
-    echo "  Installing $COPILOT_PKG@$PKG_VERSION ..."
-
-    if ! npm install -g "$COPILOT_PKG"; then
-        echo "ERROR: Failed to install $COPILOT_PKG." >&2
-        echo "If you see a permissions error, try: sudo npm install -g $COPILOT_PKG" >&2
-        exit 1
-    fi
-
-    if ! command -v copilot &>/dev/null; then
-        # npm 9+ removed 'npm bin -g'; derive the global bin dir from the prefix
-        NPM_GLOBAL_BIN="$(npm prefix -g)/bin"
-        if [[ -x "$NPM_GLOBAL_BIN/copilot" ]]; then
-            export PATH="$NPM_GLOBAL_BIN:$PATH"
-            echo "  NOTE: Added $NPM_GLOBAL_BIN to PATH for this session."
-            echo "        To make it permanent, add this to your shell profile (~/.bashrc or ~/.zshrc):"
-            echo "          export PATH=\"$NPM_GLOBAL_BIN:\$PATH\""
-        else
-            echo "ERROR: 'copilot' command not found after installation." >&2
-            echo "Check that your npm global directory is in your PATH." >&2
-            echo "Run 'npm prefix -g' to find it, then add its 'bin' subdirectory to your PATH." >&2
-            exit 1
-        fi
-    fi
-
-    echo "  OK: installed ($(copilot --version 2>/dev/null | head -1 || echo "version $PKG_VERSION"))"
+# Verify the package actually exists in the npm registry before installing.
+if ! npm view "$COPILOT_PKG" version &>/dev/null; then
+    echo "ERROR: Package '$COPILOT_PKG' was not found in the npm registry." >&2
+    echo "The package name may have changed. Check https://www.npmjs.com/package/$COPILOT_PKG" >&2
+    exit 1
 fi
+
+# Always reinstall, including when an existing copilot command is present.
+if ! npm install -g --force "$COPILOT_PKG"; then
+    echo "ERROR: Failed to install $COPILOT_PKG." >&2
+    echo "If you see a permissions error, try: sudo npm install -g $COPILOT_PKG" >&2
+    exit 1
+fi
+
+# npm 9+ removed 'npm bin -g'; derive the global bin dir from the prefix.
+NPM_GLOBAL_BIN="$(npm prefix -g)/bin"
+if [[ ":$PATH:" != *":$NPM_GLOBAL_BIN:"* ]]; then
+    export PATH="$NPM_GLOBAL_BIN:$PATH"
+    echo "  NOTE: Added $NPM_GLOBAL_BIN to PATH for this session."
+    echo "        To make it permanent, add this to your shell profile (~/.bashrc or ~/.zshrc):"
+    echo "          export PATH=\"$NPM_GLOBAL_BIN:\$PATH\""
+fi
+if ! command -v copilot &>/dev/null; then
+    echo "ERROR: 'copilot' command not found after installation." >&2
+    echo "Check that your npm global directory is in your PATH." >&2
+    echo "Run 'npm prefix -g' to find it, then add its 'bin' subdirectory to your PATH." >&2
+    exit 1
+fi
+
+echo "  OK: installed/reinstalled ($(copilot --version 2>/dev/null | head -1 || echo 'version unknown'))"
 
 # ---------------------------------------------------------------------------
 # 3. Configure BYOK provider pointing at the oracle-prague server
@@ -316,7 +309,7 @@ PROVIDERS_EOF
 
 echo "  OK: configuration written to $PROVIDERS_FILE"
 echo "  Provider: oracle ($ORACLE_API)"
-echo "  Models:   16 configured (Qwen, Inkling, Flash Next, and CPU specialists)"
+echo "  Models:   19 configured (Chonk, Qwen, Inkling, Flash Next, and CPU specialists)"
 
 # ---------------------------------------------------------------------------
 # 4. Verify connectivity to the oracle server

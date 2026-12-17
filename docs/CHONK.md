@@ -7,6 +7,8 @@ ComfyUI is a manual user service: installed, disabled at boot, currently stopped
 There is no fixed RAM reservation. The owner explicitly removed the earlier RAM
 headroom policy; the Chonk launcher does not enforce a fixed memory reserve.
 The original brief in REQUIREMENTS.md is historical where newer decisions differ.
+Session identity correction (2026-12-17): this assistant is Nemo Chonk
+(`oracle/chonk-256k`), not Qwen.
 
 ## Exact checkpoint and runtime
 

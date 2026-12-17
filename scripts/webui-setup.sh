@@ -59,6 +59,8 @@ subprocess.run(['docker','compose','-p','oracle-webui','-f',str(compose),'up','-
 subprocess.run(['systemctl','enable','--now','oracle-webui.service'],check=True)
 subprocess.run(['docker','compose','-p','oracle-webui','-f',str(compose),'ps'],check=True)
 PY
+# Open WebUI clears STATIC_DIR during startup; publish client files afterward.
+runuser -u "$SUDO_USER" -- python3 "$ROOT/scripts/publish-client-assets.py" "$ROOT"
 docker exec -i oracle-open-webui python3 - < "$ROOT/tests/webui-file-tool.py"
 curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3000/health
 echo 'Open WebUI is healthy on loopback. Owner account creation and private HTTPS checks remain.'

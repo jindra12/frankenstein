@@ -88,8 +88,8 @@ The script will:
 2. Verify the `@github/copilot` package exists in the npm registry, then
    install it globally.
 3. Configure `~/.copilot/providers.json` with the Oracle provider pointing at
-   `https://oracle-prague.tail07fa76.ts.net:8444/v1`, including all 16 models
-   served by this installation (Qwen, Inkling, Flash Next and the CPU
+   `https://oracle-prague.tail07fa76.ts.net:8444/v1`, including 19 configured
+   profiles (Chonk 64K/256K/512K, Qwen, Inkling, Flash Next and the CPU
    specialists) with their context limits.
 4. Test connectivity to the Oracle model API.
 
