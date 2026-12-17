@@ -1,7 +1,11 @@
+# GENERATED FILE - DO NOT EDIT.
+# Built by scripts/build-webui-tool.py from config/webui-tools/parts/*.py
+# (ordered by the PART ORDER list in that script). Edit the parts and rebuild:
+#   python3 scripts/build-webui-tool.py
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.40
+version: 1.9.41
 """
 
 import asyncio
@@ -647,6 +651,89 @@ class Tools:
             return result['text'] or '(no speech detected)'
         finally:
             os.unlink(tmp.name)
+
+    async def remove_background(self, image_url: str = '', __request__=None, __user__=None,
+                                __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
+        """Remove the background from an image with BiRefNet segmentation matting, returning a transparent-background RGBA PNG. Pass the URL/id of an image attached in this chat, an http(s) URL, or a WebUI file reference; leave empty to use the most recently attached image. Use when the user wants a cut-out subject (stickers, logos, composites)."""
+        import json as _json
+        import tempfile
+        if image_url:
+            data, name = await _resolve_media_bytes(image_url)
+        else:
+            ups = sorted((f for f in __import__('glob').glob('/home/jan/frankenstein/.oracle/webui-data/uploads/*') ), key=os.path.getmtime, reverse=True)
+            if not ups:
+                return 'No image_url given and no recent upload found.'
+            with open(ups[0], 'rb') as fh:
+                data = fh.read()
+            name = ups[0].rsplit('/', 1)[-1]
+        # upload into ComfyUI input dir
+        boundary = 'oracleBR'
+        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="bgsrc.png"\r\n'
+                f'Content-Type: image/png\r\n\r\n').encode() + data + f'\r\n--{boundary}--\r\n'.encode()
+        req = urllib.request.Request(COMFYUI + '/upload/image', data=body,
+                                     headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            upname = _json.load(r)['name']
+        wf = {
+            '1': {'class_type': 'LoadImage', 'inputs': {'image': upname}},
+            '2': {'class_type': 'LoadBackgroundRemovalModel', 'inputs': {'bg_removal_name': 'birefnet_v2_cod_bf16.safetensors'}},
+            '3': {'class_type': 'RemoveBackground', 'inputs': {'bg_removal_model': ['2', 0], 'image': ['1', 0]}},
+            '4': {'class_type': 'SaveImage', 'inputs': {'filename_prefix': 'oracle-nobg', 'images': ['3', 0]}},
+        }
+        req = urllib.request.Request(COMFYUI + '/prompt', data=_json.dumps({'prompt': wf}).encode(),
+                                     headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            pid = _json.load(r)['prompt_id']
+        png = None
+        for _ in range(120):
+            time.sleep(2)
+            with urllib.request.urlopen(f'{COMFYUI}/history/{pid}', timeout=30) as r:
+                hist = _json.load(r)
+            if pid in hist:
+                for node_out in hist[pid].get('outputs', {}).values():
+                    for img in node_out.get('images', []):
+                        qs = urllib.parse.urlencode({'filename': img['filename'],
+                                                     'subfolder': img.get('subfolder', ''), 'type': 'output'})
+                        with urllib.request.urlopen(f'{COMFYUI}/view?{qs}', timeout=60) as r2:
+                            png = r2.read()
+                break
+        if png is None:
+            return 'Background removal timed out — try check_render style retry later.'
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                 __event_emitter__, png, 'image/png', 'transparent.png')
+        return (f'Background removed ({len(png)} bytes, transparent PNG). Attach it or tell the user. '
+                + _inline_media('image', url))
+
+    async def combine_images(self, image_urls: list[str], prompt: str, steps: int = 8,
+                             __request__=None, __user__=None, __event_emitter__=None,
+                             __chat_id__=None, __message_id__=None) -> str:
+        """FLUX Kontext image compositing/editing: feed one or more images plus an editing instruction and get ONE new image where the instruction has been applied (put subject A into scene B, restyle, add/remove objects). image_urls: WebUI file urls/ids of 1-4 images in order ('first photo', 'second photo' semantics); prompt describes the edit. Renders locally with FLUX.1 Kontext dev Lightning (~1-2 min). Returns the composited PNG."""
+        import tempfile
+        tmpdir = tempfile.mkdtemp(prefix='oracle-kontext-')
+        args = ['/home/jan/frankenstein/.oracle/runtimes/torch-2.12.0-rocm7.14.0/bin/python',
+                '/home/jan/frankenstein/scripts/oracle-kontext.py',
+                '--steps', str(steps), '--out', os.path.join(tmpdir, 'out.png')]
+        for i, ref in enumerate(image_urls[:4]):
+            data, name = await _resolve_media_bytes(ref)
+            p = os.path.join(tmpdir, f'ref{i}{os.path.splitext(name)[1] or ".png"}')
+            with open(p, 'wb') as fh:
+                fh.write(data)
+            args += ['--img', p]
+        args += ['--prompt', prompt]
+        proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        out, _ = await asyncio.wait_for(proc.communicate(), timeout=1500)
+        result_png = os.path.join(tmpdir, 'out.png')
+        if proc.returncode != 0 or not os.path.exists(result_png):
+            return f'Kontext render failed: {(out or b"").decode(errors="replace")[-300:]}'
+        with open(result_png, 'rb') as fh:
+            png = fh.read()
+        from open_webui.models.users import UserModel
+        user_model = UserModel(**__user__) if __user__ else None
+        url = await _attach_file(__request__, user_model, __chat_id__, __message_id__,
+                                 __event_emitter__, png, 'image/png', 'kontext-result.png')
+        return (f'Composite done ({len(png)} bytes). Tell the user briefly, then ' + _inline_media('image', url))
 
     async def check_render(self, prompt_id: str, __request__=None, __user__=None,
                            __event_emitter__=None, __chat_id__=None, __message_id__=None) -> str:
