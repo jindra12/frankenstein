@@ -18,3 +18,4 @@ secrets/
 *.pcap*
 node_modules/
 .aider*
+tmp/
