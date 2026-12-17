@@ -1,4 +1,16 @@
 class Tools:
+    async def unload_specialists(self) -> str:
+        """Free RAM by killing the CPU specialist llama-servers once they are no longer needed: MiroThinker (port 10121) and Hy-MT2 (port 10122). Owner directive: after finishing deep research / translation work these must NOT remain loaded — call this when done."""
+        killed = []
+        for port, name in ((10121, 'MiroThinker'), (10122, 'Hy-MT2')):
+            r = await asyncio.to_thread(
+                _run, ['/bin/sh', '-c', f'pkill -f "port {port}" && echo killed || echo none'],
+                {'HOME': '/home/jan', 'PATH': '/usr/bin:/bin'}, 30)
+            out = (r.stdout or b'').decode().strip()
+            if 'killed' in out:
+                killed.append(name)
+        return ('Unloaded: ' + ', '.join(killed)) if killed else 'MiroThinker and Hy-MT2 were already unloaded.'
+
     async def list_models(self) -> str:
         """List every model with what it is, does and where it runs."""
         resp = await asyncio.to_thread(urllib.request.urlopen, ROUTER + '/models', timeout=30)
@@ -30,7 +42,7 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
         # Free the render lane for every specialist run (CPU-heavy, RAM-hungry).
         try:
             req = urllib.request.Request(COMFY_CONTROL + '/kill', data=b'', method='POST')

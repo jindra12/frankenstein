@@ -113,3 +113,12 @@ so when the loop ends on one, the accumulated evidence is re-submitted as a clea
 single-shot prose request; if that still fails, qwen4 synthesizes the collected
 evidence. Final answers are always prose, never scratchpad XML. Validated end-to-end
 in-process.
+
+## Specialist unload rule (2026-12-17, oracle_models v1.9.42)
+
+The CPU specialists — **MiroThinker** (llama-server, port 10121) and **Hy-MT2**
+(llama-server, port 10122) — must NOT stay resident once research/translation work
+is finished (owner directive). The WebUI exposes `unload_specialists()` which pkills
+both servers by port; the chat model is instructed via the `run_specialist` docstring
+to call it after the last specialist use. Console sessions follow the same rule in
+the deep-research skill (`.github/skills/deep-research/SKILL.md`, step 4).

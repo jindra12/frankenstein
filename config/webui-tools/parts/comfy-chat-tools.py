@@ -55,13 +55,13 @@
     async def combine_images(self, image_urls: list[str], prompt: str, steps: int = 8,
                              __request__=None, __user__=None, __event_emitter__=None,
                              __chat_id__=None, __message_id__=None) -> str:
-        """FLUX Kontext image compositing/editing: feed one or more images plus an editing instruction and get ONE new image where the instruction has been applied (put subject A into scene B, restyle, add/remove objects). image_urls: WebUI file urls/ids of 1-4 images in order ('first photo', 'second photo' semantics); prompt describes the edit. Renders locally with FLUX.1 Kontext dev Lightning (~1-2 min). Returns the composited PNG."""
+        """FLUX-free image compositing/editing with Qwen-Image-Edit: feed one or more images plus an instruction and get ONE new image where the instruction has been applied (put subjects from A and B onto a couch, restyle, add/remove objects). image_urls: WebUI file urls/ids of 1-3 images in order ('first photo', 'second photo' semantics); prompt describes the edit. Renders locally with Qwen-Image-Edit-2511 Lightning (~2-4 min). Returns the composited PNG."""
         import tempfile
-        tmpdir = tempfile.mkdtemp(prefix='oracle-kontext-')
+        tmpdir = tempfile.mkdtemp(prefix='oracle-edit-')
         args = ['/home/jan/frankenstein/.oracle/runtimes/torch-2.12.0-rocm7.14.0/bin/python',
-                '/home/jan/frankenstein/scripts/oracle-kontext.py',
+                '/home/jan/frankenstein/scripts/oracle-edit.py',
                 '--steps', str(steps), '--out', os.path.join(tmpdir, 'out.png')]
-        for i, ref in enumerate(image_urls[:4]):
+        for i, ref in enumerate(image_urls[:3]):
             data, name = await _resolve_media_bytes(ref)
             p = os.path.join(tmpdir, f'ref{i}{os.path.splitext(name)[1] or ".png"}')
             with open(p, 'wb') as fh:
@@ -72,7 +72,7 @@
         out, _ = await asyncio.wait_for(proc.communicate(), timeout=1500)
         result_png = os.path.join(tmpdir, 'out.png')
         if proc.returncode != 0 or not os.path.exists(result_png):
-            return f'Kontext render failed: {(out or b"").decode(errors="replace")[-300:]}'
+            return f'Edit render failed: {(out or b"").decode(errors="replace")[-300:]}'
         with open(result_png, 'rb') as fh:
             png = fh.read()
         from open_webui.models.users import UserModel

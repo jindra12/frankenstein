@@ -5,7 +5,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.41
+version: 1.9.43
 """
 
 import asyncio
@@ -415,6 +415,18 @@ def _yue_synth_sync(payload: dict) -> tuple[bytes, str]:
 
 
 class Tools:
+    async def unload_specialists(self) -> str:
+        """Free RAM by killing the CPU specialist llama-servers once they are no longer needed: MiroThinker (port 10121) and Hy-MT2 (port 10122). Owner directive: after finishing deep research / translation work these must NOT remain loaded — call this when done."""
+        killed = []
+        for port, name in ((10121, 'MiroThinker'), (10122, 'Hy-MT2')):
+            r = await asyncio.to_thread(
+                _run, ['/bin/sh', '-c', f'pkill -f "port {port}" && echo killed || echo none'],
+                {'HOME': '/home/jan', 'PATH': '/usr/bin:/bin'}, 30)
+            out = (r.stdout or b'').decode().strip()
+            if 'killed' in out:
+                killed.append(name)
+        return ('Unloaded: ' + ', '.join(killed)) if killed else 'MiroThinker and Hy-MT2 were already unloaded.'
+
     async def list_models(self) -> str:
         """List every model with what it is, does and where it runs."""
         resp = await asyncio.to_thread(urllib.request.urlopen, ROUTER + '/models', timeout=30)
@@ -446,7 +458,7 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
         # Free the render lane for every specialist run (CPU-heavy, RAM-hungry).
         try:
             req = urllib.request.Request(COMFY_CONTROL + '/kill', data=b'', method='POST')
@@ -709,13 +721,13 @@ class Tools:
     async def combine_images(self, image_urls: list[str], prompt: str, steps: int = 8,
                              __request__=None, __user__=None, __event_emitter__=None,
                              __chat_id__=None, __message_id__=None) -> str:
-        """FLUX Kontext image compositing/editing: feed one or more images plus an editing instruction and get ONE new image where the instruction has been applied (put subject A into scene B, restyle, add/remove objects). image_urls: WebUI file urls/ids of 1-4 images in order ('first photo', 'second photo' semantics); prompt describes the edit. Renders locally with FLUX.1 Kontext dev Lightning (~1-2 min). Returns the composited PNG."""
+        """FLUX-free image compositing/editing with Qwen-Image-Edit: feed one or more images plus an instruction and get ONE new image where the instruction has been applied (put subjects from A and B onto a couch, restyle, add/remove objects). image_urls: WebUI file urls/ids of 1-3 images in order ('first photo', 'second photo' semantics); prompt describes the edit. Renders locally with Qwen-Image-Edit-2511 Lightning (~2-4 min). Returns the composited PNG."""
         import tempfile
-        tmpdir = tempfile.mkdtemp(prefix='oracle-kontext-')
+        tmpdir = tempfile.mkdtemp(prefix='oracle-edit-')
         args = ['/home/jan/frankenstein/.oracle/runtimes/torch-2.12.0-rocm7.14.0/bin/python',
-                '/home/jan/frankenstein/scripts/oracle-kontext.py',
+                '/home/jan/frankenstein/scripts/oracle-edit.py',
                 '--steps', str(steps), '--out', os.path.join(tmpdir, 'out.png')]
-        for i, ref in enumerate(image_urls[:4]):
+        for i, ref in enumerate(image_urls[:3]):
             data, name = await _resolve_media_bytes(ref)
             p = os.path.join(tmpdir, f'ref{i}{os.path.splitext(name)[1] or ".png"}')
             with open(p, 'wb') as fh:
@@ -726,7 +738,7 @@ class Tools:
         out, _ = await asyncio.wait_for(proc.communicate(), timeout=1500)
         result_png = os.path.join(tmpdir, 'out.png')
         if proc.returncode != 0 or not os.path.exists(result_png):
-            return f'Kontext render failed: {(out or b"").decode(errors="replace")[-300:]}'
+            return f'Edit render failed: {(out or b"").decode(errors="replace")[-300:]}'
         with open(result_png, 'rb') as fh:
             png = fh.read()
         from open_webui.models.users import UserModel

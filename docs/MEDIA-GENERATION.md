@@ -636,3 +636,27 @@ video/sound generation checks :8188 and POSTs /start to the bridge when ComfyUI
 is down, then waits for readiness. Wired only; kill/start cycle not yet exercised
 (owner directive). Native WebUI video connections still hit :8188 directly and
 will error while ComfyUI is down until the next tool-mediated call revives it.
+
+### Qwen-Image-Edit compositing replaces Kontext (2026-12-17)
+
+ComfyUI 0.48.0's flux-kontext path is broken even with the official workflow
+(token-count mismatch in SamplerCustomAdvanced/KSampler — affects vanilla and
+Lightning GGUFs identically), so multi-reference compositing moved to
+**Qwen-Image-Edit-2511**: `qwen-image-edit-2511-Q4_K_M.gguf` (unsloth, ~12.8GB)
++ lightx2v **Lightning 8-step LoRA**, Qwen2.5-VL-7B fp8_scaled encoder,
+qwen_image_vae. Weights symlinked from ~/downloads/qwen-edit/ into ComfyUI's
+model dirs. CLI: `scripts/oracle-edit.py --img A --img B ... --prompt "..."`
+(graph: UnetLoaderGGUF → LoraLoaderModelOnly(lightning) + CLIPLoader(qwen_image)
++ TextEncodeQwenImageEditPlus(image1..3) + EmptySD3LatentImage(first image's
+aspect, default ≤1MP) → KSampler euler/simple cfg=1.0 steps=8). WebUI tool
+`combine_images` (oracle_models v1.9.43) shells to it, max 3 images. End-to-end
+validated: two references → one composite in ~190s including model load; owner
+approved quality. Dead kontext artifacts removed (~/downloads/kontext-build);
+scripts/oracle-kontext.py kept only as historical diffusers-backend reference.
+
+### Heretic abliteration pipeline (2026-12-17)
+
+`heretic-llm` 2.1.0 installed in the torch runtime (`$P/heretic`, runtime bin).
+Training-free behavior modification (uncensor/noslop/nosyco presets via config
+toml). Full workflow documented in the repo skill `.github/skills/abliteration/
+SKILL.md`. Upstream repo archived but functional.
