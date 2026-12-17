@@ -1,9 +1,9 @@
 {
   "id": "swift-heretic-q4-gufo",
-  "requested": "Swift Qwen4 Heretic UD-Q4_K_XL with Gufo DFlash2; owner approved 2026-12-14",
+  "requested": "Existing Swift Qwen4 Heretic UD-Q4_K_XL; Magnitude only, owner directive 2026-12-17",
   "license": "apache-2.0",
   "processor": "gpu",
-  "runtime_target": "Gufo 0.42.0",
+  "runtime_target": "Magnitude",
   "source": {
     "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
     "revision": "6e756eda6afacf513878395e435ba72364288f1d"
@@ -46,6 +46,7 @@
   "deep_context_target": 524288,
   "quantization": "UD-Q4_K_XL",
   "inference_validated": true,
-  "compatibility_status": "Gufo 0.42.0: chat, automatic tools + roundtrip, strict JSON, streaming, BF16 vision passed; DFlash2 accepted 388/483 drafts in a 512-token coding reply. Two 512K slots configured; full occupancy unvalidated.",
-  "storage_class": "specialists"
+  "compatibility_status": "Magnitude 0.3.29: real short chat passed, then unloaded; exact existing Swift weights unchanged. Full tools/vision/long-context and speculation suite not revalidated on this runtime.",
+  "storage_class": "specialists",
+  "runtime_quantization_label": "Q5_K"
 }

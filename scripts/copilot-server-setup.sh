@@ -49,6 +49,9 @@ cat > "$PROVIDERS_FILE" <<'PROVIDERS_EOF'
     }
   ],
   "models": [
+    {"id": "chonk", "provider": "oracle", "name": "Nemo Chonk 64K", "wireModel": "chonk", "maxPromptTokens": 57344, "maxContextWindowTokens": 65536, "maxOutputTokens": 8192, "capabilities": {"supports": {"toolCalls": true, "streaming": true, "reasoning_effort": ["low", "high", "max"]}}},
+    {"id": "chonk-256k", "provider": "oracle", "name": "Nemo Chonk 256K", "wireModel": "chonk", "maxPromptTokens": 253952, "maxContextWindowTokens": 262144, "maxOutputTokens": 8192, "capabilities": {"supports": {"toolCalls": true, "streaming": true, "reasoning_effort": ["low", "high", "max"]}}},
+    {"id": "chonk-deep", "provider": "oracle", "name": "Nemo Chonk 512K", "wireModel": "chonk", "maxPromptTokens": 516096, "maxContextWindowTokens": 524288, "maxOutputTokens": 8192, "capabilities": {"supports": {"toolCalls": true, "streaming": true, "reasoning_effort": ["low", "high", "max"]}}},
     {
       "id": "qwen4",
       "provider": "oracle",
@@ -205,4 +208,6 @@ else
     exit 1
 fi
 
+copilot config model oracle/chonk
+copilot config effortLevel low
 echo "=== Done. Usage: copilot   (or: copilot -p 'prompt' --model oracle/qwen4) ==="

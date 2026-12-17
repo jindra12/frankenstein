@@ -16,7 +16,7 @@ lock=json.loads((ROOT/'config/qwen4.lock.json').read_text())
 if lock['runtime_target'].startswith('Gufo'):
     subprocess.run([sys.executable,str(ROOT/'scripts/configure-qwen-gufo.py')],check=True)
     raise SystemExit(0)
-folder=ROOT/'.oracle/models'/lock['id']
+folder=ROOT/'.oracle'/lock.get('storage_class','models')/lock['id']
 for artifact in lock['artifacts']:
     assert matches(folder/artifact['filename'],artifact),'Verify qwen4-artifacts before registering'
     with (folder/artifact['filename']).open('rb') as stream:
@@ -37,7 +37,7 @@ for attempt in range(60):
 assert len(candidates)==1,'Expected exactly one local variant from the pinned Qwen folder'
 model=candidates[0]
 if quantization:
-    assert model['presentation']['variantLabel']==quantization,\
+    assert model['presentation']['variantLabel']==lock.get('runtime_quantization_label',quantization),\
         'Unexpected native variant label: '+model['presentation']['variantLabel']
 model_id=model['modelId']
 subprocess.run([str(binary),'models','context',model_id,'512k'],check=True)

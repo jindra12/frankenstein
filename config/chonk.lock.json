@@ -1,0 +1,40 @@
+{
+  "id": "chonk-atomic-uncensored-q4-k-m",
+  "processor": "gpu",
+  "storage_class": "specialists",
+  "source": {
+    "repository": "AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF",
+    "revision": "ee4c954a11a52edd92e3ed1a407eb3802f6a0e72"
+  },
+  "runtime_target": "llama.cpp-nemochonk-vulkan",
+  "runtime_revision": "6bfdc865a5054133300298863aaf048164f9cfd4",
+  "artifacts": [
+    {
+      "role": "weights",
+      "repository": "AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF",
+      "revision": "ee4c954a11a52edd92e3ed1a407eb3802f6a0e72",
+      "filename": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M-00001-of-00002.gguf",
+      "source_filename": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M/NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M-00001-of-00002.gguf",
+      "bytes": 32013086016,
+      "sha256": "8e4129ab2eb0d87583cdae291724da3ed44ed100a2796a61ac5d10df0d7d943e"
+    },
+    {
+      "role": "weights_shard2",
+      "repository": "AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF",
+      "revision": "ee4c954a11a52edd92e3ed1a407eb3802f6a0e72",
+      "filename": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M-00002-of-00002.gguf",
+      "source_filename": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M/NemoChonk-Nano-95B-A7B-Preview-Uncensored-Q4_K_M-00002-of-00002.gguf",
+      "bytes": 27039804640,
+      "sha256": "3770077687c52850dbcb764efdb085e9973c826d29ce781f3a9c51280e9d08b1"
+    }
+  ],
+  "context": 524288,
+  "slots": 3,
+  "kv_cache": "q8_0",
+  "chat_template": {
+    "source": "https://github.com/ggml-org/llama.cpp/blob/6bfdc865a5054133300298863aaf048164f9cfd4/models/templates/mistralai-Ministral-3-14B-Reasoning-2512.jinja",
+    "sha256": "39f03c383413f531fd302c06c7e982ad98c83f0657a8339ae25478ccb81fdcda",
+    "local_sha256": "b8a1a7cd217a66c4acba920017aa8e0d052c24b3a3372049e00fa49e6b3d9bcb",
+    "local_change": "Accept consecutive Copilot user/context messages; use AtomicChat low-effort MODEL_SETTINGS and a concise default system message; retain upstream Mistral tool delimiters."
+  }
+}

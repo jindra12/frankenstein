@@ -1,0 +1,220 @@
+{
+  "passed": true,
+  "checkpoint": "AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF",
+  "revision": "ee4c954a11a52edd92e3ed1a407eb3802f6a0e72",
+  "validation_scope": "Three allocated 512K slots, short inference and tool roundtrip. Full 512K input/persistent occupancy not tested.",
+  "slots": [
+    {
+      "id": 0,
+      "n_ctx": 524288,
+      "speculative": false,
+      "is_processing": false,
+      "id_task": 0,
+      "n_prompt_tokens": 166,
+      "n_prompt_tokens_processed": 0,
+      "n_prompt_tokens_cache": 0,
+      "params": {
+        "seed": 4294967295,
+        "temperature": 0.0,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 40,
+        "top_p": 0.949999988079071,
+        "min_p": 0.05000000074505806,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": 256,
+        "n_predict": 256,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "peg-native",
+        "reasoning_format": "deepseek",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "next_token": [
+        {
+          "has_next_token": false,
+          "has_new_line": false,
+          "n_remain": -1,
+          "n_decoded": 0
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "n_ctx": 524288,
+      "speculative": false,
+      "is_processing": false
+    },
+    {
+      "id": 2,
+      "n_ctx": 524288,
+      "speculative": false,
+      "is_processing": false
+    }
+  ],
+  "chat": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Hello, nice to see you!",
+          "reasoning_content": "I need respond to user \"Say hello in one short sentence.\" I'll produce concise greeting one short sentence. Should consider identity? Just say \"Hello! How can I help you today?\" That's one short sentence? It has exclamation and question, arguably two sentences. Better \"Hello! Nice to see you.\" That's two? \"Hello!\" sentence and \"Nice to see you.\" second. User wants one short sentence. Could say \"Hello, nice to see you!\" One sentence. Or \"Hello! How can I help?\" two. Use \"Hello, nice to see you!\" Good. Respond only."
+        }
+      }
+    ],
+    "created": 1797543368,
+    "model": "chonk",
+    "system_fingerprint": "b13445-6bfdc865a",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 135,
+      "prompt_tokens": 36,
+      "total_tokens": 171,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-plhcbPMeF8rGA1OWpR0e8kc8hcRFlom0",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 36,
+      "prompt_ms": 275.184,
+      "prompt_per_token_ms": 7.644000000000001,
+      "prompt_per_second": 130.82155939298795,
+      "predicted_n": 135,
+      "predicted_ms": 3029.417,
+      "predicted_per_token_ms": 22.607589552238807,
+      "predicted_per_second": 44.23293326735804
+    }
+  },
+  "tool_call": {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "I need to call the tool.",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_time",
+                "arguments": "{}"
+              },
+              "id": "E3EQZuhEsQ1cItyUBl1QigQnFpKtMkGt"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1797543369,
+    "model": "chonk",
+    "system_fingerprint": "b13445-6bfdc865a",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 15,
+      "prompt_tokens": 85,
+      "total_tokens": 100,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-UxcMM5GSR0fpDqQgU3RK4UK48Rv1tWrG",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 85,
+      "prompt_ms": 432.422,
+      "prompt_per_token_ms": 5.087317647058824,
+      "prompt_per_second": 196.56724218471768,
+      "predicted_n": 15,
+      "predicted_ms": 322.498,
+      "predicted_per_token_ms": 23.035571428571426,
+      "predicted_per_second": 43.41112192943832
+    }
+  },
+  "tool_result": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The current time is **14:32 UTC**.",
+          "reasoning_content": "I will respond concisely."
+        }
+      }
+    ],
+    "created": 1797543370,
+    "model": "chonk",
+    "system_fingerprint": "b13445-6bfdc865a",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 19,
+      "prompt_tokens": 111,
+      "total_tokens": 130,
+      "prompt_tokens_details": {
+        "cached_tokens": 99
+      }
+    },
+    "id": "chatcmpl-asmKyx12xbk1vWxeVb8uzSqEAg8yShdI",
+    "timings": {
+      "cache_n": 99,
+      "prompt_n": 12,
+      "prompt_ms": 639.246,
+      "prompt_per_token_ms": 53.2705,
+      "prompt_per_second": 18.77211589904356,
+      "predicted_n": 19,
+      "predicted_ms": 411.786,
+      "predicted_per_token_ms": 22.877,
+      "predicted_per_second": 43.712025178126495
+    }
+  },
+  "mem_available_bytes": 56445947904,
+  "gpu_memory": {
+    "/sys/class/drm/card0/device/mem_info_preempt_used": 0,
+    "/sys/class/drm/card0/device/mem_info_vram_used": 4284534784,
+    "/sys/class/drm/card0/device/mem_info_vis_vram_used": 4284534784,
+    "/sys/class/drm/card0/device/mem_info_gtt_used": 64334999552
+  }
+}

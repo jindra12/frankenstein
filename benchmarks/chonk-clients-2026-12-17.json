@@ -1,0 +1,127 @@
+{
+  "copilot_models": [
+    {
+      "id": "chonk",
+      "name": "Nemo Chonk 64K",
+      "context": 65536,
+      "effort": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    {
+      "id": "chonk-256k",
+      "name": "Nemo Chonk 256K",
+      "context": 262144,
+      "effort": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    {
+      "id": "chonk-deep",
+      "name": "Nemo Chonk 512K",
+      "context": 524288,
+      "effort": [
+        "low",
+        "high",
+        "max"
+      ]
+    }
+  ],
+  "webui_models": [
+    {
+      "id": "chonk",
+      "name": "Nemo Chonk 64K",
+      "context": 65536,
+      "reasoning_control": {
+        "label": "Reasoning",
+        "default": "low",
+        "options": {
+          "low": {
+            "label": "Low",
+            "params": {
+              "reasoning_effort": "low"
+            }
+          },
+          "high": {
+            "label": "High",
+            "params": {
+              "reasoning_effort": "high"
+            }
+          },
+          "max": {
+            "label": "Max",
+            "params": {
+              "reasoning_effort": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chonk-256k",
+      "name": "Nemo Chonk 256K",
+      "context": 262144,
+      "reasoning_control": {
+        "label": "Reasoning",
+        "default": "low",
+        "options": {
+          "low": {
+            "label": "Low",
+            "params": {
+              "reasoning_effort": "low"
+            }
+          },
+          "high": {
+            "label": "High",
+            "params": {
+              "reasoning_effort": "high"
+            }
+          },
+          "max": {
+            "label": "Max",
+            "params": {
+              "reasoning_effort": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chonk-deep",
+      "name": "Nemo Chonk 512K",
+      "context": 524288,
+      "reasoning_control": {
+        "label": "Reasoning",
+        "default": "low",
+        "options": {
+          "low": {
+            "label": "Low",
+            "params": {
+              "reasoning_effort": "low"
+            }
+          },
+          "high": {
+            "label": "High",
+            "params": {
+              "reasoning_effort": "high"
+            }
+          },
+          "max": {
+            "label": "Max",
+            "params": {
+              "reasoning_effort": "max"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "webui_default": "chonk",
+  "high_prompt_mapping_verified": true,
+  "copilot_actual_response": "Chonk ready",
+  "webui_actual_response": "Hello, nice to see you!"
+}

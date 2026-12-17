@@ -4,7 +4,7 @@
   "hooks": {
     "on_startup": {
       "preload": [
-        "qwen4"
+        "chonk"
       ]
     }
   },
@@ -52,7 +52,8 @@
               "flux3",
               "paddleocr",
               "molmo3",
-              "unlimited-svg"
+              "unlimited-svg",
+              "chonk"
             ]
           },
           "support": {
@@ -106,15 +107,14 @@
     },
     "qwen4": {
       "name": "Qwen 64K",
-      "cmd": "/home/jan/frankenstein/scripts/run-qwen-gufo.sh",
+      "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
-        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664",
-        "ORACLE_QWEN_SESSIONS=3"
+        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664"
       ],
-      "proxy": "http://127.0.0.1:10107",
-      "checkEndpoint": "/health",
-      "useModelName": "qwen4",
+      "proxy": "http://127.0.0.1:10100/inference",
+      "checkEndpoint": "/v1/models",
+      "useModelName": "local:qwen4-35b-a3b-q4_k_m:d5a8fa3058a8",
       "ttl": 0,
       "unloadTimeout": 45,
       "capacities": {
@@ -537,19 +537,19 @@
       "unlisted": false
     },
     "chonk": {
-      "name": "NemoChonk Uncensored",
+      "name": "Nemo Chonk 64K",
       "cmd": "/home/jan/frankenstein/scripts/run-chonk.sh",
       "env": [
-        "ORACLE_PORT=10123"
+        "ORACLE_PORT=10132"
       ],
-      "proxy": "http://127.0.0.1:10123",
+      "proxy": "http://127.0.0.1:10132",
       "checkEndpoint": "/health",
       "useModelName": "chonk",
       "ttl": 0,
       "unloadTimeout": 60,
       "capacities": {
-        "ram_gib": 64,
-        "gpu_slots": 0
+        "ram_gib": 80,
+        "gpu_slots": 1
       },
       "capabilities": {
         "in": [
@@ -559,12 +559,12 @@
           "text"
         ],
         "tools": true,
-        "context": 2048,
+        "context": 524288,
         "disableAuto": true
       },
       "metadata": {
-        "processor": "cpu",
-        "context_length": 2048
+        "processor": "gpu",
+        "context_length": 524288
       }
     }
   }

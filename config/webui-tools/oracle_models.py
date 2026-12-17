@@ -5,7 +5,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.43
+version: 1.9.46
 """
 
 import asyncio
@@ -192,7 +192,7 @@ def _chat_sync(model: str, prompt: str) -> str:
     except urllib.error.HTTPError as exc:
         body = exc.read().decode(errors='replace')[:200]
         return (f'Router error {exc.code} for model "{model}": {body}. '
-                'Valid ids: qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg.')
+                'Valid ids: chonk, qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg.')
     return msg.get('content') or msg.get('reasoning_content', '')
 
 
@@ -432,7 +432,8 @@ class Tools:
         resp = await asyncio.to_thread(urllib.request.urlopen, ROUTER + '/models', timeout=30)
         names = ', '.join(m['id'] for m in json.load(resp)['data'])
         return (
-            'qwen4: 35B MoE coding/reasoning LLM on GPU — main chat assistant. '
+            'chonk: AtomicChat NemoChonk Nano 95B-A7B uncensored Q4_K_M on Radeon GPU, three 512K slots, low/high/max reasoning — default chat assistant. '
+            'qwen4: 35B MoE coding/reasoning LLM on GPU through Magnitude, on demand. '
             'inkling: Mini-Unbound reasoning/vision LLM on GPU — reviews, image understanding. '
             'flash-next: Qwen Flash Next heavyweight reasoning on GPU. '
             'hy-mt2: 30B translation model on CPU. '
@@ -447,7 +448,7 @@ class Tools:
             'Attached audio/images/videos render in chat automatically.\n' + names)
 
     async def chat_model(self, model: str, prompt: str) -> str:
-        """Delegate a prompt to another Oracle model. Valid model ids exactly: qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg. Never invent ids or combine them with slashes. Only delegate when the task truly needs that specialist (translation=hy-mt2, deep research=mirothinker, vision/review=inkling); answer simple requests yourself."""
+        """Delegate a prompt to another Oracle model. Valid model ids exactly: chonk, qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg. Never invent ids or combine them with slashes. Only delegate when the task truly needs that specialist (translation=hy-mt2, deep research=mirothinker, vision/review=inkling); answer simple requests yourself."""
         return await chat(model, prompt)
 
     async def songe(self, command: str) -> str:
@@ -458,7 +459,7 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session (coordinator and Copilot workers use max reasoning) that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
         # Free the render lane for every specialist run (CPU-heavy, RAM-hungry).
         try:
             req = urllib.request.Request(COMFY_CONTROL + '/kill', data=b'', method='POST')
@@ -576,7 +577,7 @@ class Tools:
             if not reply.strip():
                 # Last resort: MiroThinker refused to produce prose; synthesize its
                 # evidence with the primary model instead of returning raw XML.
-                reply = await chat('qwen4', f'{text}\n\nResearch notes gathered:\n{evidence[-20000:]}\n\n'
+                reply = await chat('chonk', f'{text}\n\nResearch notes gathered:\n{evidence[-20000:]}\n\n'
                                              'Write the complete final answer in prose.')
             return reply
         if task == 'deep':

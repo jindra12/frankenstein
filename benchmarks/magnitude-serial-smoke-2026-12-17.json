@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-17T21:44:41.997657+00:00",
+  "passed": true,
+  "models": {
+    "qwen4": {
+      "seconds_including_load": 183.0698906609996,
+      "response": {
+        "id": "chatcmpl-icn-1",
+        "object": "chat.completion",
+        "created": 1797543885,
+        "model": "local:qwen4-35b-a3b-q4_k_m:d5a8fa3058a8",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Qwen ready",
+              "reasoning_content": "The user wants me to reply only with \"Qwen ready\"."
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 29,
+          "completion_tokens": 18,
+          "total_tokens": 47,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 29,
+          "prompt_ms": 173.139223,
+          "time_to_first_token_ms": 176.49737900000002,
+          "prompt_per_token_ms": 5.970318034482758,
+          "prompt_per_second": 167.4952647789115,
+          "predicted_n": 18,
+          "predicted_ms": 332.513035,
+          "predicted_per_token_ms": 19.559590294117648,
+          "predicted_per_second": 51.12581526315201,
+          "sampler_ms": 0.0,
+          "parser_ms": 0.5616059999999999,
+          "draft_n": 11,
+          "draft_n_accepted": 11
+        }
+      },
+      "passed": true,
+      "configured_context_tokens": 524288
+    },
+    "inkling": {
+      "seconds_including_load": 31.777310569000292,
+      "response": {
+        "id": "chatcmpl-icn-1",
+        "object": "chat.completion",
+        "created": 1797544069,
+        "model": "local:inkling-2-mini-unbound-v3.1-q4_k_m:f35bad78852c",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Inkling ready",
+              "reasoning_content": "The user asks to reply only with \"Inkling ready\". Need final exactly that. Ensure no extra words. Need consider if any safety issue? No. Final only exact string."
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 47,
+          "total_tokens": 69,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 22,
+          "prompt_ms": 184.119456,
+          "time_to_first_token_ms": 185.608417,
+          "prompt_per_token_ms": 8.369066181818182,
+          "prompt_per_second": 119.48764393481588,
+          "predicted_n": 47,
+          "predicted_ms": 1312.214786,
+          "predicted_per_token_ms": 28.526408391304347,
+          "predicted_per_second": 35.05523675755929,
+          "sampler_ms": 0.0,
+          "parser_ms": 1.313483,
+          "draft_n": 50,
+          "draft_n_accepted": 27
+        }
+      },
+      "passed": true,
+      "configured_context_tokens": 524288
+    }
+  },
+  "execution": "strictly serial",
+  "chonk_restored": true,
+  "context_validation_scope": "Both native profiles configured to 524288 tokens; tiny prompts only, no full-context occupancy validation."
+}

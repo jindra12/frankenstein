@@ -14,10 +14,8 @@ args=parser.parse_args()
 os.umask(0o077)
 subprocess.run(['python3',str(ROOT/'scripts/configure-magnitude-profiles.py')],check=True)
 mem_total=next(int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:'))
-# 4GB for the OS and interfaces. Model costs
-# include observed peak host allocations and transient loading buffers.
-ram_gib=(mem_total-4_000_000_000)//(1024**3)
-assert ram_gib>0,'Insufficient RAM beyond the operational reserve'
+ram_gib=mem_total//(1024**3)
+assert ram_gib>0,'Cannot determine physical RAM'
 models={}
 display_names={'inkling':'Inkling','qwen4':'Qwen 64K','flash-next':'Qwen Flash Next','minicpm5':'MiniCPM5','oracle-embedding':'Oracle Embeddings','minicpm-v':'MiniCPM-V','nanbeige':'Nanbeige','mirothinker':'MiroThinker','hy-mt2':'Hy-MT2','gemma4':'Gemma4','paddleocr':'PaddleOCR-VL','molmo3':'Molmo3','unlimited-svg':'Unlimited-SVG'}
 def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=False,engine='magnitude'):
@@ -47,11 +45,13 @@ inkling=json.loads((ROOT/'.oracle/registry/inkling-runtime.json').read_text())['
 add('inkling','run-magnitude-inkling.sh',10106,inkling,10,65536,['text','image'],gpu=True)
 qwen_registry=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text())
 qwen=qwen_registry['runtime_model_id']
-if qwen_registry['runtime'].startswith('gufo-'):
-    add('qwen4','run-qwen-gufo.sh',10107,'qwen4',36,524288,['text','image'],gpu=True,engine='gufo')
-    models['qwen4']['env'].append('ORACLE_QWEN_SESSIONS=3')
-else:
-    add('qwen4','run-magnitude.sh',10100,qwen,22,65536,['text','image'],gpu=True)
+assert not qwen_registry['runtime'].startswith('gufo-'), 'Owner requires Qwen exclusively in Magnitude; register it first'
+add('qwen4','run-magnitude.sh',10100,qwen,36,524288,['text','image'],gpu=True)
+# Qwen stays on demand; no Qwen preload or Gufo launcher.
+models['qwen4']['env']=[v for v in models['qwen4']['env'] if not v.startswith('ORACLE_MAGNITUDE_PRELOAD_MODEL=')]
+add('chonk','run-chonk.sh',10132,'chonk',80,524288,gpu=True,engine='llama.cpp')
+models['chonk']['name']='Nemo Chonk 64K'
+models['chonk']['ttl']=0
 add('minicpm5','run-minicpm5.sh',10101,'MiniCPM5-15B-A2.5B-Uncensored.Q4_K_M.gguf',23,524288)
 add('oracle-embedding','run-embeddings.sh',10103,'oracle-embedding',3,2048,embedding=True)
 minicpmv_registry=ROOT/'.oracle/registry/minicpmv-runtime.json'
@@ -94,11 +94,11 @@ groups={
     'support':{'persistent':True,'swap':False,'exclusive':False,'members':['oracle-embedding']},
 }
 configuration={'apiKeys':[],'healthCheckTimeout':180,
-    'hooks':{'on_startup':{'preload':['qwen4']}},
+    'hooks':{'on_startup':{'preload':['chonk']}},
     'logToStdout':'proxy','captureBuffer':0,'maxRequestBodyMB':32,
     'store':{'path':str(ROOT/'.oracle/state/llama-swap.sqlite'),'persistCaptures':False},
     'security':{'cors':{'allowedOrigins':origins}},
-    # Qwen starts at boot. Inkling has the ordinary TTL and joins the same
+    # Chonk starts at boot. Inkling has the ordinary TTL and joins the same
     # evictable group as on-demand models; no special eviction cost or preload.
     'routing':{'router':{'use':'group','settings':{'groups':groups}}},'models':models}
 (ROOT/'.oracle/state').mkdir(parents=True,exist_ok=True)
@@ -108,4 +108,4 @@ if not target.exists() or target.read_text()!=content:
     temporary=target.with_suffix('.json.tmp')
     temporary.write_text(content)
     temporary.replace(target)
-print(json.dumps({'routing_mode':'protected-native-groups','ram_capacity_estimate_gib':ram_gib,'operational_headroom_bytes':0,'interface_os_reserve_bytes':4_000_000_000,'bonus_models_run_one_at_a_time':True,'models':list(models)},indent=2))
+print(json.dumps({'routing_mode':'protected-native-groups','physical_ram_gib':ram_gib,'bonus_models_run_one_at_a_time':True,'models':list(models)},indent=2))

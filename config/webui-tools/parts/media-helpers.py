@@ -60,7 +60,7 @@ def _chat_sync(model: str, prompt: str) -> str:
     except urllib.error.HTTPError as exc:
         body = exc.read().decode(errors='replace')[:200]
         return (f'Router error {exc.code} for model "{model}": {body}. '
-                'Valid ids: qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg.')
+                'Valid ids: chonk, qwen4, inkling, flash-next, hy-mt2, mirothinker, minicpm5, nanbeige, gemma4, paddleocr, molmo3, unlimited-svg.')
     return msg.get('content') or msg.get('reasoning_content', '')
 
 
