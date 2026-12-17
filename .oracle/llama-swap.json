@@ -535,6 +535,37 @@
         "context_length": 262144
       },
       "unlisted": false
+    },
+    "chonk": {
+      "name": "NemoChonk Uncensored",
+      "cmd": "/home/jan/frankenstein/scripts/run-chonk.sh",
+      "env": [
+        "ORACLE_PORT=10123"
+      ],
+      "proxy": "http://127.0.0.1:10123",
+      "checkEndpoint": "/health",
+      "useModelName": "chonk",
+      "ttl": 0,
+      "unloadTimeout": 60,
+      "capacities": {
+        "ram_gib": 64,
+        "gpu_slots": 0
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 2048,
+        "disableAuto": true
+      },
+      "metadata": {
+        "processor": "cpu",
+        "context_length": 2048
+      }
     }
   }
 }
