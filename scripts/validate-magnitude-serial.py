@@ -7,6 +7,8 @@ import time
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
+if json.loads((ROOT/'config/qwen4.lock.json').read_text())['runtime_target'].startswith('Gufo'):
+    raise SystemExit('This historical Magnitude Qwen smoke check is disabled: Qwen belongs to Gufo.')
 BASE='http://127.0.0.1:10110'
 report={'date':datetime.datetime.now(datetime.timezone.utc).isoformat(),'passed':False,'models':{},'execution':'strictly serial'}
 

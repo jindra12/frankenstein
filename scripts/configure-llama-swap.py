@@ -43,12 +43,10 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
     models[name]=m
 inkling=json.loads((ROOT/'.oracle/registry/inkling-runtime.json').read_text())['runtime_model_id']
 add('inkling','run-magnitude-inkling.sh',10106,inkling,10,65536,['text','image'],gpu=True)
-qwen_registry=json.loads((ROOT/'.oracle/registry/qwen4-runtime.json').read_text())
-qwen=qwen_registry['runtime_model_id']
-assert not qwen_registry['runtime'].startswith('gufo-'), 'Owner requires Qwen exclusively in Magnitude; register it first'
-add('qwen4','run-magnitude.sh',10100,qwen,36,524288,['text','image'],gpu=True)
-# Qwen stays on demand; no Qwen preload or Gufo launcher.
-models['qwen4']['env']=[v for v in models['qwen4']['env'] if not v.startswith('ORACLE_MAGNITUDE_PRELOAD_MODEL=')]
+qwen_pin=json.loads((ROOT/'config/qwen4.lock.json').read_text())
+assert qwen_pin['runtime_target'].startswith('Gufo'), 'Owner-selected Qwen runtime must be Gufo'
+add('qwen4','run-qwen-gufo.sh',10107,'qwen4',36,524288,['text','image'],gpu=True,engine='gufo')
+models['qwen4']['env'].append('ORACLE_QWEN_SESSIONS=3')
 add('chonk','run-chonk.sh',10132,'chonk',80,524288,gpu=True,engine='llama.cpp')
 models['chonk']['name']='Nemo Chonk 64K'
 models['chonk']['ttl']=0
@@ -89,16 +87,16 @@ if status.exists():
 # Owner-selected authentication: loopback listener behind private Tailscale
 # Serve. Tailscale device/SSO access is the boundary; no second client secret.
 groups={
-    'gpu-primary':{'persistent':True,'swap':True,'exclusive':False,'members':[n for n in ('qwen4','flash-next') if n in models]},
-    'bonus':{'persistent':False,'swap':True,'exclusive':False,'members':[n for n in models if n not in ('qwen4','flash-next','oracle-embedding')]},
+    'gpu-primary':{'persistent':True,'swap':True,'exclusive':False,'members':[n for n in ('qwen4','chonk','flash-next') if n in models]},
+    'bonus':{'persistent':False,'swap':True,'exclusive':False,'members':[n for n in models if n not in ('qwen4','chonk','flash-next','oracle-embedding')]},
     'support':{'persistent':True,'swap':False,'exclusive':False,'members':['oracle-embedding']},
 }
 configuration={'apiKeys':[],'healthCheckTimeout':180,
-    'hooks':{'on_startup':{'preload':['chonk']}},
+    'hooks':{'on_startup':{'preload':['qwen4']}},
     'logToStdout':'proxy','captureBuffer':0,'maxRequestBodyMB':32,
     'store':{'path':str(ROOT/'.oracle/state/llama-swap.sqlite'),'persistCaptures':False},
     'security':{'cors':{'allowedOrigins':origins}},
-    # Chonk starts at boot. Inkling has the ordinary TTL and joins the same
+    # Qwen starts at boot; Qwen and Chonk swap within gpu-primary. Inkling joins the same
     # evictable group as on-demand models; no special eviction cost or preload.
     'routing':{'router':{'use':'group','settings':{'groups':groups}}},'models':models}
 (ROOT/'.oracle/state').mkdir(parents=True,exist_ok=True)

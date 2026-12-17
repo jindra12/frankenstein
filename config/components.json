@@ -78,5 +78,8 @@
     "current_gap": "Gufo reserves three 512K Qwen slots; full-depth performance/retention remains unvalidated. Inkling residency protection intentionally removed by owner.",
     "cpu": "CPU models are secondary to the primary GPU models."
   },
-  "owner_handoff": "Qwen is Swift Heretic UD-Q4_K_XL on Gufo 0.42.0 with DFlash2. Inkling retains its original model on Magnitude but now unloads like ordinary on-demand models. Old Qwen folders detached/hidden from Magnitude; model files and private histories preserved."
+  "owner_handoff": "Qwen is Swift Heretic UD-Q4_K_XL on Gufo 0.42.0 with DFlash2. Inkling retains its original model on Magnitude but now unloads like ordinary on-demand models. Old Qwen folders detached/hidden from Magnitude; model files and private histories preserved.",
+  "staged": {
+    "qwen-chonk-switch": "Owner configuration-only change: next router start restores exact Gufo Swift Qwen with three 512K slots, preloads Qwen only, removes Magnitude Qwen registrations, and puts Qwen/Chonk in one native swap group. No activation or runtime test performed. docs/QWEN-CHONK-SWITCH.md"
+  }
 }

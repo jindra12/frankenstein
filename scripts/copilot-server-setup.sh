@@ -208,6 +208,6 @@ else
     exit 1
 fi
 
-copilot config model oracle/chonk
+copilot config model oracle/qwen4
 copilot config effortLevel low
 echo "=== Done. Usage: copilot   (or: copilot -p 'prompt' --model oracle/qwen4) ==="

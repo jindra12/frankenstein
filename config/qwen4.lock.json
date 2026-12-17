@@ -1,9 +1,9 @@
 {
   "id": "swift-heretic-q4-gufo",
-  "requested": "Existing Swift Qwen4 Heretic UD-Q4_K_XL; Magnitude only, owner directive 2026-12-17",
+  "requested": "Existing Swift Qwen4 Heretic UD-Q4_K_XL with Gufo DFlash2; primary startup model, owner directive 2026-12-17",
   "license": "apache-2.0",
   "processor": "gpu",
-  "runtime_target": "Magnitude",
+  "runtime_target": "Gufo 0.42.0",
   "source": {
     "repository": "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
     "revision": "6e756eda6afacf513878395e435ba72364288f1d"
@@ -45,8 +45,8 @@
   "conversation_context_target": 65536,
   "deep_context_target": 524288,
   "quantization": "UD-Q4_K_XL",
-  "inference_validated": true,
-  "compatibility_status": "Magnitude 0.3.29: real short chat passed, then unloaded; exact existing Swift weights unchanged. Full tools/vision/long-context and speculation suite not revalidated on this runtime.",
+  "inference_validated": false,
+  "compatibility_status": "Gufo restoration staged only. Same pinned artifacts and runtime as prior validated deployment; no runtime/inference test performed for this configuration-only change.",
   "storage_class": "specialists",
-  "runtime_quantization_label": "Q5_K"
+  "historical_gufo_validation": true
 }

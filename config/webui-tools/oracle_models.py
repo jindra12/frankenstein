@@ -5,7 +5,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.46
+version: 1.9.47
 """
 
 import asyncio
@@ -432,8 +432,8 @@ class Tools:
         resp = await asyncio.to_thread(urllib.request.urlopen, ROUTER + '/models', timeout=30)
         names = ', '.join(m['id'] for m in json.load(resp)['data'])
         return (
-            'chonk: AtomicChat NemoChonk Nano 95B-A7B uncensored Q4_K_M on Radeon GPU, three 512K slots, low/high/max reasoning — default chat assistant. '
-            'qwen4: 35B MoE coding/reasoning LLM on GPU through Magnitude, on demand. '
+            'chonk: AtomicChat NemoChonk Nano 95B-A7B uncensored Q4_K_M on Radeon GPU, three 512K slots, low/high/max reasoning — on demand. '
+            'qwen4: Swift Heretic 35B MoE coding/reasoning LLM on GPU through Gufo — default chat assistant. Requesting Qwen or Chonk unloads the other. '
             'inkling: Mini-Unbound reasoning/vision LLM on GPU — reviews, image understanding. '
             'flash-next: Qwen Flash Next heavyweight reasoning on GPU. '
             'hy-mt2: 30B translation model on CPU. '

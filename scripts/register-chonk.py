@@ -40,7 +40,7 @@ if args.clients:
         data = json.loads(path.read_text())
         data['models'] = entries + [m for m in data['models'] if m['id'] not in {e['id'] for e in entries}]
         save(path, data)
-    subprocess.run(['copilot', 'config', 'model', 'oracle/chonk'], check=True)
+    subprocess.run(['copilot', 'config', 'model', 'oracle/qwen4'], check=True)
     subprocess.run(['copilot', 'config', 'effortLevel', 'low'], check=True)
     from oracle.webui_admin import request
     settings = request(ROOT, '/api/v1/configs/models')
@@ -64,24 +64,19 @@ if args.clients:
             form['access_grants'] = previous.get('access_grants', [])
             (backup / (identifier + '-webui.json')).write_text(json.dumps(previous, indent=2)+'\n')
         request(ROOT, '/api/v1/models/model/update' if previous else '/api/v1/models/create', form)
-    settings['DEFAULT_MODELS'] = 'chonk'
+    settings['DEFAULT_MODELS'] = 'qwen4'
     saved = request(ROOT, '/api/v1/configs/models', settings)
-    assert saved['DEFAULT_MODELS'] == 'chonk'
+    assert saved['DEFAULT_MODELS'] == 'qwen4'
     visible = request(ROOT, '/api/models')
     assert {m['id'] for m in visible['data']} >= {e['id'] for e in entries}, 'Chonk profiles are absent from WebUI discovery'
-    print('Chonk visible in WebUI and Copilot; default for new chats/sessions.')
+    print('Chonk remains available in WebUI and Copilot; Qwen is the default for new chats/sessions.')
 else:
     verified = json.loads((ROOT / '.oracle/registry/chonk-atomic-uncensored-q4-k-m.json').read_text())
     assert verified['status'] == 'artifacts-verified'
     assert (ROOT / '.oracle/runtimes/chonk/bin/llama-server').exists()
-    native = json.loads((ROOT / '.oracle/registry/qwen4-runtime.json').read_text())
-    assert native['runtime'].startswith('magnitude-'), 'Qwen must be registered with Magnitude first'
     path = ROOT / '.oracle/llama-swap.json'
     data = json.loads(path.read_text())
-    qwen = data['models']['qwen4']
-    qwen.update(cmd=str(ROOT / 'scripts/run-magnitude.sh'), proxy='http://127.0.0.1:10100/inference',
-                checkEndpoint='/v1/models', useModelName=native['runtime_model_id'],
-                env=['ORACLE_MANAGED_PROXY=1', 'ORACLE_GPU_HOST_BUDGET_BYTES=38654705664'])
+    assert data['models']['qwen4']['cmd'].endswith('/run-qwen-gufo.sh'), 'Apply the Gufo startup configuration first'
     data['models']['chonk'] = {
         'name': entry['name'], 'cmd': str(ROOT / 'scripts/run-chonk.sh'),
         'env': ['ORACLE_PORT=10132'], 'proxy': 'http://127.0.0.1:10132',
@@ -92,10 +87,14 @@ else:
     groups = data['routing']['router']['settings']['groups']
     for group in groups.values():
         group['members'] = [m for m in group['members'] if m != 'chonk']
-    groups['bonus']['members'].append('chonk')
-    data.setdefault('hooks', {}).setdefault('on_startup', {})['preload'] = ['chonk']
+    primary = groups['gpu-primary']
+    primary.update(swap=True, persistent=True, exclusive=False)
+    if 'qwen4' not in primary['members']:
+        primary['members'].append('qwen4')
+    primary['members'].append('chonk')
+    data.setdefault('hooks', {}).setdefault('on_startup', {})['preload'] = ['qwen4']
     staged = backup / 'router-staged.json'
     staged.write_text(json.dumps(data, indent=2)+'\n')
     subprocess.run([str(ROOT / '.oracle/runtimes/llama-swap/280/llama-swap'), '-config', str(staged), '-validate'], check=True)
     save(path, data)
-    print('Router config updated: Chonk boot preload, Qwen exclusively Magnitude, no Gufo startup.')
+    print('Router config updated: Gufo Qwen boots; requesting Qwen or Chonk unloads the other.')

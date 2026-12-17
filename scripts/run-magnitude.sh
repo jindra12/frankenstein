@@ -6,6 +6,7 @@ python3 "$ROOT/oracle/control.py" guard --ram-bytes "${ORACLE_GPU_HOST_BUDGET_BY
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 if [[ -n ${ORACLE_MAGNITUDE_PRELOAD_MODEL:-} ]]; then
+    [[ $ORACLE_MAGNITUDE_PRELOAD_MODEL != local:qwen4-* ]] || { echo 'Qwen belongs to Gufo; refusing a stale Magnitude preload.' >&2; exit 3; }
     umask 077
     "$ROOT/scripts/preload-magnitude.sh" "$ORACLE_MAGNITUDE_PRELOAD_MODEL" > "$ROOT/.oracle/logs/primary-gpu-preload.log" 2>&1 &
 fi

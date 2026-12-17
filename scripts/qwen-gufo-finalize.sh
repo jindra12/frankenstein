@@ -29,17 +29,17 @@ def get(*args): return json.loads(subprocess.check_output([cli,*args,'--json'],t
 data=get('models','list','--all'); folders=set(); removed=[]
 for m in data.get('models',[]):
     mid=m['modelId']; path=m.get('origin',{}).get('source',{}).get('path','')
-    if mid.startswith('local:qwen4-') or pathlib.Path(path).name in ('tenet-v3','swift-heretic-q5'):
-        assert path and pathlib.Path(path).is_relative_to(r/'.oracle/models'), 'Unexpected external Qwen folder'
+    if mid.startswith('local:qwen4-') or pathlib.Path(path).name in ('tenet-v3','swift-heretic-q5','swift-heretic-q4-gufo'):
+        assert path and (pathlib.Path(path).is_relative_to(r/'.oracle/models') or pathlib.Path(path)==r/'.oracle/specialists/swift-heretic-q4-gufo'), 'Unexpected external Qwen folder'
         subprocess.run([cli,'models','hide',mid,'--json'],check=True,stdout=subprocess.DEVNULL)
         folders.add(path); removed.append(mid)
 watched=get('models','folders','list')
 for item in watched['locations']:
     if item.get('kind')=='Folder':
         for p in item['paths']:
-            if p['path'] in folders or pathlib.Path(p['path']).name in ('tenet-v3','swift-heretic-q5'):
+            if p['path'] in folders or pathlib.Path(p['path']).name in ('tenet-v3','swift-heretic-q5','swift-heretic-q4-gufo'):
                 subprocess.run([cli,'models','folders','remove',p['path'],'--json'],check=True,stdout=subprocess.DEVNULL)
 visible=get('models','list')
-assert not any(m['modelId'].startswith('local:qwen4-') or pathlib.Path(m.get('origin',{}).get('source',{}).get('path','')).name in ('tenet-v3','swift-heretic-q5') for m in visible.get('models',[]))
+assert not any(m['modelId'].startswith('local:qwen4-') or pathlib.Path(m.get('origin',{}).get('source',{}).get('path','')).name in ('tenet-v3','swift-heretic-q5','swift-heretic-q4-gufo') for m in visible.get('models',[]))
 print(json.dumps({'removed_from_magnitude':removed,'detached_folders':sorted(folders),'weights_deleted':False}))
 PY
