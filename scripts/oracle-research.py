@@ -5,7 +5,7 @@ MiroThinker-1.7-mini is an agentic RL model: raw chat completions return its
 <use_mcp_tool> scratchpad XML. This script runs the real harness loop around it:
 executes each emitted tool call (google_search via SearXNG, scrape_and_extract_info
 via direct fetch), feeds results back, then forces a clean prose answer from the
-gathered evidence (qwen4 synthesis as last resort). Output is always prose.
+gathered evidence (primary Chonk synthesis as last resort). Output is always prose.
 
 Usage:
     oracle-research.py "the question" [--rounds N] [--keep-comfy]
@@ -112,7 +112,7 @@ def research(question, rounds=8):
             'No tool calls, no XML, no scratchpad.')}]
         reply = _clean(_chat('mirothinker', single)) or _clean(reply)
     if not reply.strip():
-        reply = _chat('qwen4', f'{question}\n\nResearch notes gathered:\n{evidence[-20000:]}\n\n'
+        reply = _chat('chonk', f'{question}\n\nResearch notes gathered:\n{evidence[-20000:]}\n\n'
                                'Write the complete final answer in prose.')
     return reply.strip() or '(research produced no content)'
 

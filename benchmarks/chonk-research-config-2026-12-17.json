@@ -1,0 +1,31 @@
+{
+  "coordinator_model": "oracle/chonk-deep",
+  "coordinator_effort": "max",
+  "subagents": {
+    "agents": {
+      "research": {
+        "model": "oracle/chonk-deep",
+        "effortLevel": "max"
+      },
+      "general-purpose": {
+        "model": "oracle/chonk-deep",
+        "effortLevel": "max"
+      },
+      "explore": {
+        "model": "oracle/chonk-deep",
+        "effortLevel": "max"
+      },
+      "task": {
+        "model": "oracle/chonk-deep",
+        "effortLevel": "max"
+      },
+      "plan": {
+        "model": "oracle/chonk-deep",
+        "effortLevel": "max"
+      }
+    }
+  },
+  "webui_dispatch": "scripts/run-deep-research.sh",
+  "dispatch_mock_passed": true,
+  "actual_research_inference_launched": false
+}

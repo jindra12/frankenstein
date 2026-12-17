@@ -1,0 +1,13 @@
+{
+  "model": "oracle/chonk-deep",
+  "effortLevel": "max",
+  "subagents": {
+    "agents": {
+      "research": {"model": "oracle/chonk-deep", "effortLevel": "max"},
+      "general-purpose": {"model": "oracle/chonk-deep", "effortLevel": "max"},
+      "explore": {"model": "oracle/chonk-deep", "effortLevel": "max"},
+      "task": {"model": "oracle/chonk-deep", "effortLevel": "max"},
+      "plan": {"model": "oracle/chonk-deep", "effortLevel": "max"}
+    }
+  }
+}

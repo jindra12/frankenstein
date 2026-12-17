@@ -34,19 +34,18 @@ def _run(script: str, timeout: int = 1800) -> tuple[int, str]:
 
 DEEP_RESEARCH_PROMPT = """You are the Oracle deep-research orchestrator. Research this thoroughly using GitHub/web search and your own reasoning: {topic}
 
-Local specialist models you MUST consult as the task demands (OpenAI-compatible, auto-loading):
-- Deep-research synthesis: POST http://127.0.0.1:10110/v1/chat/completions body {{"model":"mirothinker","messages":[{{"role":"user","content":"..."}}]}} — input budget 64K tokens, keep material lean.
-- Translation: same endpoint with {{"model":"hy-mt2",...}} — 32K tokens per call, chunk long texts.
-Spawn sub-research per sub-question if useful. Deliver one synthesized, sourced report at the end."""
+Use max reasoning for the coordinator and every reasoning-capable Copilot subagent.
+Read .github/skills/deep-research/SKILL.md before starting. Keep worker concurrency
+unchanged and keep briefs lean. Consult MiroThinker only through
+scripts/oracle-research.py (64K input budget), never its raw completion endpoint.
+Use hy-mt2 for translation (32K input budget). Unload CPU specialists when done.
+Deliver one synthesized, sourced report at the end."""
 
 
 def _deep_research(topic: str) -> tuple[int, str]:
     prompt = DEEP_RESEARCH_PROMPT.format(topic=topic)
-    import os as _os
-    env = {**_os.environ, 'COPILOT_PROVIDER_BASE_URL': 'http://127.0.0.1:10110/v1',
-           'COPILOT_MODEL': 'qwen4'}
-    p = subprocess.run(['/home/jan/.local/bin/copilot', '-p', prompt, '--model', 'qwen4', '--allow-all'],
-                       capture_output=True, text=True, timeout=5400, cwd=str(ROOT), env=env)
+    p = subprocess.run([str(ROOT / 'scripts/run-deep-research.sh'), '-p', prompt, '--allow-all'],
+                       capture_output=True, text=True, timeout=5400, cwd=str(ROOT))
     return p.returncode, (p.stdout + ('\n' + p.stderr if p.stderr else ''))[-8000:]
 
 

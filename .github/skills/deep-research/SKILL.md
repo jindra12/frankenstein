@@ -7,6 +7,18 @@ description: Deep research workflow on the Oracle of Prague box — coordinate i
 
 Use when the owner asks for deep research / a thorough investigated answer beyond a simple lookup, or a research project. The coordinator keeps ownership: decomposition, progress tracking on disk, final quality decisions.
 
+## Reasoning policy (owner, 2026-12-17)
+
+Deep research uses **max** reasoning for its coordinator and reasoning-capable
+Copilot subagents. Start headless research through `scripts/run-deep-research.sh`
+with `-p "<brief>"`; this passes `--reasoning-effort max` and uses the dedicated
+research settings profile from `config/deep-research.settings.json`. It keeps
+ordinary chat's low default unchanged. The WebUI `/deep-research` bridge invokes
+the same launcher. Do not silently downgrade workers to low/medium. This does
+not change worker concurrency or add runtimes. Native CPU specialists retain
+model-specific reasoning; a selectable effort level is not claimed where their
+runtime has no such control.
+
 ## Console session (any copilot instance on this server)
 
 1. Spawn a **research subagent** (separate context) so heavy browsing never pollutes the coordinator window. Give it a concise, self-contained brief pointing at this file's paths.
@@ -17,7 +29,7 @@ Use when the owner asks for deep research / a thorough investigated answer beyon
      ```
      Kills ComfyUI first by default (CPU workload needs RAM/GPU); use `--keep-comfy` only if a render is mid-flight and the owner approved sharing. Operational input budget: 64K tokens — keep prompts lean.
    - **Translation (Hy-MT2-30B-A3B)** — `POST http://127.0.0.1:10110/v1/chat/completions` with `"model": "hy-mt2"`; translate any foreign-language sources/quotes. Budget 32K tokens per call — chunk longer texts.
-3. Multi-hour/multi-artifact projects: spawn headless sessions (`copilot -p "<brief>" --allow-all`, cwd ~/frankenstein), one per sub-question, findings written to disk incrementally (`~/downloads` for long-lived artifacts). Only final reports return to the coordinator.
+3. Multi-hour/multi-artifact projects: spawn headless sessions (`scripts/run-deep-research.sh -p "<brief>" --allow-all`, cwd ~/frankenstein), one per sub-question, findings written to disk incrementally (`~/downloads` for long-lived artifacts). Only final reports return to the coordinator.
 4. **Unload the CPU specialists when finished** — they must NOT stay resident after the research is done:
    - **MiroThinker** (llama-server, port 10121): `pkill -f "port 10121"` or kill its PID.
    - **Hy-MT2** (llama-server, port 10122): `pkill -f "port 10122"` or kill its PID.
