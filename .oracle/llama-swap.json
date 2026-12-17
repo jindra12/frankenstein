@@ -4,7 +4,7 @@
   "hooks": {
     "on_startup": {
       "preload": [
-        "chonk"
+        "qwen4"
       ]
     }
   },
@@ -34,6 +34,7 @@
             "exclusive": false,
             "members": [
               "qwen4",
+              "chonk",
               "flash-next"
             ]
           },
@@ -52,8 +53,7 @@
               "flux3",
               "paddleocr",
               "molmo3",
-              "unlimited-svg",
-              "chonk"
+              "unlimited-svg"
             ]
           },
           "support": {
@@ -107,14 +107,15 @@
     },
     "qwen4": {
       "name": "Qwen 64K",
-      "cmd": "/home/jan/frankenstein/scripts/run-magnitude.sh",
+      "cmd": "/home/jan/frankenstein/scripts/run-qwen-gufo.sh",
       "env": [
         "ORACLE_MANAGED_PROXY=1",
-        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664"
+        "ORACLE_GPU_HOST_BUDGET_BYTES=38654705664",
+        "ORACLE_QWEN_SESSIONS=3"
       ],
-      "proxy": "http://127.0.0.1:10100/inference",
-      "checkEndpoint": "/v1/models",
-      "useModelName": "local:qwen4-35b-a3b-q4_k_m:d5a8fa3058a8",
+      "proxy": "http://127.0.0.1:10107",
+      "checkEndpoint": "/health",
+      "useModelName": "qwen4",
       "ttl": 0,
       "unloadTimeout": 45,
       "capacities": {
