@@ -37,6 +37,9 @@ def add(name,script,port,native,ram,context,modalities=None,gpu=False,embedding=
                 m['env'].append('ORACLE_MAGNITUDE_PRELOAD_MODEL='+native)
                 m['env'].append('ORACLE_MAGNITUDE_CONTEXT=512k')
             m['ttl']=0
+    if name in ['qwen4','chonk','inkling','flash-next']:
+        m['capabilities']['reasoning']=True
+        m['capabilities']['reasoning_efforts']=['low','high','max']
     if name in ['minicpm5','minicpm-v']:m['filters']={'setParams':{'chat_template_kwargs?':{'enable_thinking':False}}}
     if name == 'qwen4':m['filters']={'setParams':{'min_p':0.01,'presence_penalty':1.5}}
     if embedding:m['evict_cost']=100
