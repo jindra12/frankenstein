@@ -7,6 +7,8 @@ description: Deep research workflow on the Oracle of Prague box — coordinate i
 
 Use when the owner asks for deep research / a thorough investigated answer beyond a simple lookup, or a research project. The coordinator keeps ownership: decomposition, progress tracking on disk, final quality decisions.
 
+**Model rule (owner, 2026-12-18): deep research runs on Qwen (`oracle/qwen4-deep`, max reasoning) — never Chonk unless the owner explicitly asks for it.**
+
 ## Reasoning policy (owner, 2026-12-17)
 
 Deep research uses **max** reasoning for its coordinator and reasoning-capable

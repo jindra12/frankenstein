@@ -35,6 +35,7 @@ def _run(script: str, timeout: int = 1800) -> tuple[int, str]:
 DEEP_RESEARCH_PROMPT = """You are the Oracle deep-research orchestrator. Research this thoroughly using GitHub/web search and your own reasoning: {topic}
 
 Use max reasoning for the coordinator and every reasoning-capable Copilot subagent.
+Deep research runs on Qwen (oracle/qwen4-deep); never use Chonk for research sessions.
 Read .github/skills/deep-research/SKILL.md before starting. Keep worker concurrency
 unchanged and keep briefs lean. Ground first in the local knowledge base: call
 oracle_rag_search (or grep docs/) for anything about this installation before web

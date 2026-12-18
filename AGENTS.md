@@ -112,6 +112,9 @@ repeating guesses; never waste the owner's time with unverified speculation.
 
 ## Deep research on the hybrid GPU/CPU stack: guidance
 
+**Model rule (owner, 2026-12-18): deep research runs on Qwen (`oracle/qwen4-deep`,
+max reasoning) — NEVER Chonk unless the owner explicitly asks for it.**
+
 Model routing (oracle provider via llama-swap/magnitude) is shared by every
 session, including the orchestrator itself. Heavy parallel workers compete for
 one backend; treat capacity as a first-class constraint, not an afterthought.

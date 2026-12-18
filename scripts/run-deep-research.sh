@@ -18,4 +18,4 @@ for name in ['providers.json','mcp-config.json','skills','agents','copilot-instr
  if source.exists() and not target.exists():target.symlink_to(source,target_is_directory=source.is_dir())
 PY
 export COPILOT_HOME="$ORACLE_RESEARCH_HOME"
-exec copilot --model oracle/chonk-deep --reasoning-effort max "$@"
+exec copilot --model oracle/qwen4-deep --reasoning-effort max "$@"

@@ -1,13 +1,28 @@
 {
-  "model": "oracle/chonk-deep",
+  "model": "oracle/qwen4-deep",
   "effortLevel": "max",
   "subagents": {
     "agents": {
-      "research": {"model": "oracle/chonk-deep", "effortLevel": "max"},
-      "general-purpose": {"model": "oracle/chonk-deep", "effortLevel": "max"},
-      "explore": {"model": "oracle/chonk-deep", "effortLevel": "max"},
-      "task": {"model": "oracle/chonk-deep", "effortLevel": "max"},
-      "plan": {"model": "oracle/chonk-deep", "effortLevel": "max"}
+      "research": {
+        "model": "oracle/qwen4-deep",
+        "effortLevel": "max"
+      },
+      "general-purpose": {
+        "model": "oracle/qwen4-deep",
+        "effortLevel": "max"
+      },
+      "explore": {
+        "model": "oracle/qwen4-deep",
+        "effortLevel": "max"
+      },
+      "task": {
+        "model": "oracle/qwen4-deep",
+        "effortLevel": "max"
+      },
+      "plan": {
+        "model": "oracle/qwen4-deep",
+        "effortLevel": "max"
+      }
     }
   }
 }
