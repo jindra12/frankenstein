@@ -157,6 +157,44 @@
         }
       }
     },
+    "chonk": {
+      "name": "Nemo Chonk 64K",
+      "cmd": "/home/jan/frankenstein/scripts/run-chonk.sh",
+      "env": [
+        "ORACLE_MANAGED_PROXY=1",
+        "ORACLE_GPU_HOST_BUDGET_BYTES=85899345920"
+      ],
+      "proxy": "http://127.0.0.1:10132",
+      "checkEndpoint": "/health",
+      "useModelName": "chonk",
+      "ttl": 0,
+      "unloadTimeout": 45,
+      "capacities": {
+        "ram_gib": 80,
+        "gpu_slots": 1
+      },
+      "capabilities": {
+        "in": [
+          "text"
+        ],
+        "out": [
+          "text"
+        ],
+        "tools": true,
+        "context": 524288,
+        "disableAuto": true,
+        "reasoning": true,
+        "reasoning_efforts": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      "metadata": {
+        "processor": "gpu",
+        "context_length": 524288
+      }
+    },
     "minicpm5": {
       "name": "MiniCPM5",
       "cmd": "/home/jan/frankenstein/scripts/run-minicpm5.sh",
@@ -554,43 +592,6 @@
         "context_length": 262144
       },
       "unlisted": false
-    },
-    "chonk": {
-      "name": "Nemo Chonk 64K",
-      "cmd": "/home/jan/frankenstein/scripts/run-chonk.sh",
-      "env": [
-        "ORACLE_PORT=10132"
-      ],
-      "proxy": "http://127.0.0.1:10132",
-      "checkEndpoint": "/health",
-      "useModelName": "chonk",
-      "ttl": 0,
-      "unloadTimeout": 60,
-      "capacities": {
-        "ram_gib": 80,
-        "gpu_slots": 1
-      },
-      "capabilities": {
-        "in": [
-          "text"
-        ],
-        "out": [
-          "text"
-        ],
-        "tools": true,
-        "context": 524288,
-        "disableAuto": true,
-        "reasoning": true,
-        "reasoning_efforts": [
-          "low",
-          "high",
-          "max"
-        ]
-      },
-      "metadata": {
-        "processor": "gpu",
-        "context_length": 524288
-      }
     }
   }
 }
