@@ -13,8 +13,14 @@ for source in (
     root / 'scripts/copilot-client-setup.sh',
     root / 'scripts/browser-ai-setup.sh',
     root / 'config/copilot-instructions/oracle-rag.instructions.md',
+    root / 'config/copilot-instructions/deep-research.instructions.md',
+    (root / '.github/skills/deep-research/SKILL.md', 'deep-research-SKILL.md'),
 ):
-    target = destination / source.name
+    if isinstance(source, tuple):
+        source, name = source
+    else:
+        name = source.name
+    target = destination / name
     shutil.copyfile(source, target)
     target.chmod(0o644)
 print('Client setup assets published after WebUI static initialization.')

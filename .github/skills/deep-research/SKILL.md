@@ -42,8 +42,18 @@ The `run_specialist(task='research'|'translate'|'deep')` tool mirrors this pipel
 
 ## Rules
 
-- Rules
-  - Workers ground locally first (`oracle_rag_search` / grep docs/) before web research; cite doc sources, admit empty retrieval instead of guessing.
-  - Workers write results incrementally in small steps; assemble final artifacts with small scripts, not one huge message.
+- Workers ground locally first (`oracle_rag_search` / grep docs/) before web research; cite doc sources, admit empty retrieval instead of guessing.
+- Workers write results incrementally in small steps; assemble final artifacts with small scripts, not one huge message.
 - Long-lived artifacts live on persistent disk (~/downloads), not /tmp.
 - Never run heavyweight GPU models concurrently; route reviews to Inkling exclusively.
+
+## Remote machines (any tailnet copilot without this checkout)
+
+The pipeline runs on the Oracle box; reach its pieces over the tailnet:
+- **MiroThinker synthesis**: no local runner — call `mirothinker` directly at
+  `https://oracle-prague.tail07fa76.ts.net:8444/v1/chat/completions` (64K input
+  budget), or trigger the whole orchestrated run via WebUI `run_specialist(task='deep')`.
+- **Hy-MT2 translation**: same endpoint with `"model": "hy-mt2"` (32K budget per call).
+- **Grounding**: `oracle_rag_search` MCP server at `https://oracle-prague.tail07fa76.ts.net:8445/mcp`;
+  if nothing was retrieved, say so — never invent installation facts.
+- Unloading specialists after runs is the box coordinator's job (WebUI deep runs handle it).

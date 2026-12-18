@@ -324,12 +324,18 @@ if command -v copilot &>/dev/null; then
             || echo "  WARNING: could not register oracle-rag MCP; re-run 'copilot mcp add --transport http oracle-rag $RAG_URL'" >&2
     fi
     mkdir -p "$HOME/.copilot/instructions"
-    if [ ! -f "$HOME/.copilot/instructions/oracle-rag.instructions.md" ]; then
-        BASE_URL=$(echo "$ORACLE_API" | sed 's|:8444/v1$||')
-        curl -fsSL "${BASE_URL}/static/oracle-rag.instructions.md" \
-            -o "$HOME/.copilot/instructions/oracle-rag.instructions.md" \
-            && echo "  OK: search-first grounding instructions installed" \
-            || echo "  WARNING: could not fetch grounding instructions" >&2
+    BASE_URL=$(echo "$ORACLE_API" | sed 's|:8444/v1$||')
+    for f in oracle-rag.instructions.md deep-research.instructions.md; do
+        [ -f "$HOME/.copilot/instructions/$f" ] || \
+            curl -fsSL "${BASE_URL}/static/$f" -o "$HOME/.copilot/instructions/$f" \
+                && echo "  OK: installed $f" || echo "  WARNING: could not fetch $f" >&2
+    done
+    mkdir -p "$HOME/.copilot/skills/deep-research"
+    if [ ! -f "$HOME/.copilot/skills/deep-research/SKILL.md" ]; then
+        curl -fsSL "${BASE_URL}/static/deep-research-SKILL.md" \
+            -o "$HOME/.copilot/skills/deep-research/SKILL.md" \
+            && echo "  OK: deep-research skill installed" \
+            || echo "  WARNING: could not fetch deep-research skill" >&2
     fi
 fi
 
