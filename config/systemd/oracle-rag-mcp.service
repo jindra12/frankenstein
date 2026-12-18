@@ -1,0 +1,19 @@
+[Unit]
+Description=Oracle Docs RAG MCP server (stdio + loopback Streamable HTTP)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/frankenstein
+ExecStart=/usr/bin/python3 %h/frankenstein/scripts/oracle-rag-mcp.py --http 8451
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=%h/frankenstein
+
+[Install]
+WantedBy=default.target

@@ -15,4 +15,6 @@ runuser -u "$SUDO_USER" -- "$ROOT/.oracle/runtimes/tailscale_1.106.4_amd64/tails
     --socket "$ROOT/.oracle/tailscale.sock" serve --bg --https=8443 --yes http://127.0.0.1:4096
 runuser -u "$SUDO_USER" -- "$ROOT/.oracle/runtimes/tailscale_1.106.4_amd64/tailscale" \
     --socket "$ROOT/.oracle/tailscale.sock" serve --bg --https=8444 --yes http://127.0.0.1:10110
+runuser -u "$SUDO_USER" -- "$ROOT/.oracle/runtimes/tailscale_1.106.4_amd64/tailscale" \
+    --socket "$ROOT/.oracle/tailscale.sock" serve --bg --https=8445 --yes http://127.0.0.1:8451
 echo 'Core services enabled for boot; web chat and model readiness still require functional checks.'

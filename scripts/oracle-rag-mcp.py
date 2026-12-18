@@ -95,6 +95,8 @@ def handle_call(name, arguments):
 
 
 def main():
+    if '--http' in sys.argv:
+        return http_main()
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -103,46 +105,94 @@ def main():
             msg = json.loads(line)
         except json.JSONDecodeError:
             continue
-        method = msg.get('method')
-        msg_id = msg.get('id')
-        if msg_id is None:  # notification
+        result = dispatch(msg)
+        if result is None:  # notification
             continue
-        if method == 'initialize':
-            result = {
-                'protocolVersion': PROTOCOL_VERSIONS[0],
-                'capabilities': {'tools': {}},
-                'serverInfo': {'name': 'oracle-rag', 'version': '1.0.0'},
-            }
-        elif method == 'tools/list':
-            result = {'tools': [{
-                'name': 'oracle_rag_search',
-                'description': ('Semantic search over the Oracle of Prague installation knowledge base '
-                                '(docs/: installation state, model documentation, checkpoints, decisions). '
-                                'Use before planning, deciding, or answering questions about this box; '
-                                'it reduces hallucination by grounding answers in indexed facts.'),
-                'inputSchema': {
-                    'type': 'object',
-                    'properties': {
-                        'query': {'type': 'string', 'description': 'Natural-language question or topic.'},
-                        'limit': {'type': 'integer', 'description': 'Max chunks (1-20, default 6).'},
-                    },
-                    'required': ['query'],
-                },
-            }]}
-        elif method == 'tools/call':
-            params = msg.get('params') or {}
-            try:
-                text = handle_call(params.get('name'), params.get('arguments'))
-                result = {'content': [{'type': 'text', 'text': text}]}
-            except Exception as e:  # surface failures to the model, keep the server alive
-                result = {'content': [{'type': 'text', 'text': f'oracle_rag_search failed: {e}'}],
-                          'isError': True}
-        elif method == 'ping':
-            result = {}
-        else:
-            result = {'error': f'method not found: {method}'}
-        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': msg_id, 'result': result}) + '\n')
+        sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': msg.get('id'), 'result': result}) + '\n')
         sys.stdout.flush()
+
+
+def dispatch(msg):
+    """Handle one JSON-RPC message; returns None for notifications."""
+    method = msg.get('method')
+    msg_id = msg.get('id')
+    if msg_id is None:
+        return None
+    if method == 'initialize':
+        return {
+            'protocolVersion': PROTOCOL_VERSIONS[0],
+            'capabilities': {'tools': {}},
+            'serverInfo': {'name': 'oracle-rag', 'version': '1.1.0'},
+        }
+    if method == 'tools/list':
+        return {'tools': [{
+            'name': 'oracle_rag_search',
+            'description': ('Semantic search over the Oracle of Prague installation knowledge base '
+                            '(docs/: installation state, model documentation, checkpoints, decisions). '
+                            'Use before planning, deciding, or answering questions about this box; '
+                            'it reduces hallucination by grounding answers in indexed facts.'),
+            'inputSchema': {
+                'type': 'object',
+                'properties': {
+                    'query': {'type': 'string', 'description': 'Natural-language question or topic.'},
+                    'limit': {'type': 'integer', 'description': 'Max chunks (1-20, default 6).'},
+                },
+                'required': ['query'],
+            },
+        }]}
+    if method == 'tools/call':
+        params = msg.get('params') or {}
+        try:
+            text = handle_call(params.get('name'), params.get('arguments'))
+            return {'content': [{'type': 'text', 'text': text}]}
+        except Exception as e:  # surface failures to the model, keep the server alive
+            return {'content': [{'type': 'text', 'text': f'oracle_rag_search failed: {e}'}],
+                    'isError': True}
+    if method == 'ping':
+        return {}
+    return {'error': f'method not found: {method}'}
+
+
+def http_main():
+    """Stateless Streamable HTTP MCP endpoint for remote tailnet clients."""
+    import http.server
+    port_arg = sys.argv[sys.argv.index('--http') + 1:]
+    port = int(port_arg[0]) if port_arg else 8451
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def _send(self, code, body, ctype='application/json'):
+            raw = body.encode() if isinstance(body, str) else json.dumps(body).encode()
+            self.send_response(code)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_POST(self):
+            if self.path.rstrip('/') not in ('/mcp', ''):
+                return self._send(404, {'error': 'not found'})
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                msg = json.loads(self.rfile.read(length) or b'{}')
+            except json.JSONDecodeError:
+                return self._send(400, {'error': 'bad json'})
+            result = dispatch(msg)
+            if result is None:
+                return self._send(202, '')
+            return self._send(200, {'jsonrpc': '2.0', 'id': msg.get('id'), 'result': result})
+
+        def do_GET(self):
+            if self.path in ('/health', '/'):
+                return self._send(200, {'status': 'ok', 'collection': COLLECTION})
+            return self._send(405, {'error': 'method not allowed'})
+
+        def do_DELETE(self):
+            return self._send(204, '')
+
+        def log_message(self, fmt, *args):
+            pass  # silence per-request logging
+
+    http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
 
 
 if __name__ == '__main__':

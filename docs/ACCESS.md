@@ -158,6 +158,13 @@ Extension's client-management page shows and revokes all AI connections.
 - Web chat: **https://oracle-prague.tail07fa76.ts.net/**. Use your existing WebUI
   account; enable Web Search in the chat controls for online lookup.
 - Model API: **https://oracle-prague.tail07fa76.ts.net:8444/v1**.
+- Docs RAG (MCP): **https://oracle-prague.tail07fa76.ts.net:8445/mcp** — Streamable
+  HTTP MCP server exposing `oracle_rag_search` over the Qdrant `oracle-docs`
+  knowledge base (`scripts/oracle-rag-mcp.py`, systemd user unit
+  `oracle-rag-mcp.service`). On any tailnet machine, register it with:
+  `copilot mcp add --transport http oracle-rag https://oracle-prague.tail07fa76.ts.net:8445/mcp`
+  (the client setup script does this automatically). On this box itself a local
+  stdio registration of the same script also works.
 
 The API uses the owner-only tailnet as its authentication boundary. No second
 API password is required. If another client requires a nonempty API-key field,

@@ -312,6 +312,20 @@ echo "  Provider: oracle ($ORACLE_API)"
 echo "  Models:   19 configured (Chonk, Qwen, Inkling, Flash Next, and CPU specialists)"
 
 # ---------------------------------------------------------------------------
+# 3b. Register the Oracle Docs RAG MCP server (remote over tailnet)
+# ---------------------------------------------------------------------------
+if command -v copilot &>/dev/null; then
+    if copilot mcp list 2>/dev/null | grep -q '^oracle-rag'; then
+        echo "  OK: oracle-rag MCP already registered"
+    else
+        RAG_URL=$(echo "$ORACLE_API" | sed 's|:8444/v1$|:8445|')/mcp
+        copilot mcp add --transport http oracle-rag "$RAG_URL" \
+            && echo "  OK: oracle-rag MCP registered (grounded retrieval for every session)" \
+            || echo "  WARNING: could not register oracle-rag MCP; re-run 'copilot mcp add --transport http oracle-rag $RAG_URL'" >&2
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # 4. Verify connectivity to the oracle server
 # ---------------------------------------------------------------------------
 echo
