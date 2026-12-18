@@ -49,11 +49,22 @@ The `run_specialist(task='research'|'translate'|'deep')` tool mirrors this pipel
 
 ## Remote machines (any tailnet copilot without this checkout)
 
-The pipeline runs on the Oracle box; reach its pieces over the tailnet:
-- **MiroThinker synthesis**: no local runner — call `mirothinker` directly at
-  `https://oracle-prague.tail07fa76.ts.net:8444/v1/chat/completions` (64K input
-  budget), or trigger the whole orchestrated run via WebUI `run_specialist(task='deep')`.
-- **Hy-MT2 translation**: same endpoint with `"model": "hy-mt2"` (32K budget per call).
-- **Grounding**: `oracle_rag_search` MCP server at `https://oracle-prague.tail07fa76.ts.net:8445/mcp`;
-  if nothing was retrieved, say so — never invent installation facts.
-- Unloading specialists after runs is the box coordinator's job (WebUI deep runs handle it).
+Everything above describing localhost ports (`:10110`, `:10121`, `:10122`) and
+box-only scripts runs **on the Oracle box** — you do NOT have llama-swap,
+MiroThinker or Hy-MT2 processes locally, and that is expected. The models are
+available to you *through Copilot itself*: your `oracle` provider exposes every
+wire model, so never curl raw endpoints — just use the models:
+
+| Box-internal | You use instead (inside Copilot) |
+|---|---|
+| MiroThinker synthesis (`scripts/oracle-research.py`, `:10121`) | run the synthesis on model `mirothinker`: start a session/subagent with `copilot --model oracle/mirothinker -p "<question + gathered notes>"`, or `/model` switch in-session |
+| Hy-MT2 translation (`:10122`) | same pattern with `oracle/hy-mt2` |
+| Qdrant RAG MCP (`:8451` / `:6333`) | the registered `oracle-rag` MCP server → `oracle_rag_search` tool |
+
+Hard input budgets still apply: mirothinker 64K tokens, hy-mt2 32K per call —
+keep prompts lean, excess gets truncated. MiroThinker's raw output can contain
+`<use_mcp_tool>` scratchpad XML; ask for prose. Delegate heavy synthesis to
+these models via subagents (`--model oracle/mirothinker`) so their long output
+never pollutes your coordinator context. Unloading specialists after runs is
+the box coordinator's job (WebUI deep runs handle it). Never report "CPU
+integration unavailable" just because nothing runs on your local ports.
