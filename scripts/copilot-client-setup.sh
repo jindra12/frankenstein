@@ -121,7 +121,8 @@ cat > "$PROVIDERS_FILE" <<'PROVIDERS_EOF'
       "capabilities": {
         "supports": {
           "toolCalls": true,
-          "streaming": true
+          "streaming": true,
+          "reasoning_effort": ["low", "high", "max"]
         }
       }
     },
@@ -136,7 +137,8 @@ cat > "$PROVIDERS_FILE" <<'PROVIDERS_EOF'
       "capabilities": {
         "supports": {
           "toolCalls": true,
-          "streaming": true
+          "streaming": true,
+          "reasoning_effort": ["low", "high", "max"]
         }
       }
     },
@@ -151,7 +153,8 @@ cat > "$PROVIDERS_FILE" <<'PROVIDERS_EOF'
       "capabilities": {
         "supports": {
           "toolCalls": true,
-          "streaming": true
+          "streaming": true,
+          "reasoning_effort": ["low", "high", "max"]
         }
       }
     },
