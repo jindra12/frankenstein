@@ -323,6 +323,14 @@ if command -v copilot &>/dev/null; then
             && echo "  OK: oracle-rag MCP registered (grounded retrieval for every session)" \
             || echo "  WARNING: could not register oracle-rag MCP; re-run 'copilot mcp add --transport http oracle-rag $RAG_URL'" >&2
     fi
+    mkdir -p "$HOME/.copilot/instructions"
+    if [ ! -f "$HOME/.copilot/instructions/oracle-rag.instructions.md" ]; then
+        BASE_URL=$(echo "$ORACLE_API" | sed 's|:8444/v1$||')
+        curl -fsSL "${BASE_URL}/static/oracle-rag.instructions.md" \
+            -o "$HOME/.copilot/instructions/oracle-rag.instructions.md" \
+            && echo "  OK: search-first grounding instructions installed" \
+            || echo "  WARNING: could not fetch grounding instructions" >&2
+    fi
 fi
 
 # ---------------------------------------------------------------------------

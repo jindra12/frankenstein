@@ -12,6 +12,7 @@ for source in (
     root / 'config/opencode-well-known.json',
     root / 'scripts/copilot-client-setup.sh',
     root / 'scripts/browser-ai-setup.sh',
+    root / 'config/copilot-instructions/oracle-rag.instructions.md',
 ):
     target = destination / source.name
     shutil.copyfile(source, target)

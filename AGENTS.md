@@ -204,7 +204,11 @@ verify syntax after every batch.
   histories into it.
 - Consultation material: before planning, deciding or answering questions
   about this installation, consult the indexed docs (and their sources)
-  instead of re-deriving knowledge from scratch or guessing.
+  instead of re-deriving knowledge from scratch or guessing. Preferred path:
+  the `oracle_rag_search` MCP tool (server `oracle-rag`; loopback stdio via
+  scripts/oracle-rag-mcp.py, tailnet HTTP at :8445/mcp) — search-first, then
+  cite the returned doc paths. config/copilot-instructions/oracle-rag.instructions.md
+  enforces this for every session on machines that installed it.
 - Context relief: do not carry bulky persistent knowledge inside a session —
   it lives in docs/ and RAG; retrieve only what the current task needs and
   keep sessions lean.
