@@ -116,6 +116,11 @@ Model routing (oracle provider via llama-swap/magnitude) is shared by every
 session, including the orchestrator itself. Heavy parallel workers compete for
 one backend; treat capacity as a first-class constraint, not an afterthought.
 
+Grounding: before any deep-research run (console or WebUI `deep`), search the
+local knowledge base — `oracle_rag_search` MCP tool or grep docs/ — for
+installation facts; pass that instruction into every worker brief and cite doc
+sources in reports. Full workflow: .github/skills/deep-research/SKILL.md.
+
 ### Advisor model, not replacement reasoning
 - Lightweight CPU models are specialists to consult — translation (hy-mt2),
   deep research synthesis (mirothinker), quick subtasks (MiniCPM5). They extend

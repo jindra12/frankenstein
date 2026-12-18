@@ -21,6 +21,7 @@ runtime has no such control.
 
 ## Console session (any copilot instance on this server)
 
+0. **Ground locally first.** Before any web research, search the local knowledge base: the `oracle_rag_search` MCP tool (Qdrant `oracle-docs`, embeddings of docs/) or plain `grep -rn docs/`. Everything about this installation — models, ports, versions, past decisions — is there; cite doc sources and say "not recorded" when retrieval is empty. Brief every worker with the same instruction.
 1. Spawn a **research subagent** (separate context) so heavy browsing never pollutes the coordinator window. Give it a concise, self-contained brief pointing at this file's paths.
 2. The subagent investigates with its own `/research`-style capability and consults the CPU specialists concretely:
    - **Synthesis (MiroThinker-1.7-mini)** — always via the universal runner, never raw completions (raw ones return its `<use_mcp_tool>` scratchpad XML):
@@ -41,6 +42,8 @@ The `run_specialist(task='research'|'translate'|'deep')` tool mirrors this pipel
 
 ## Rules
 
-- Workers write results incrementally in small steps; assemble final artifacts with small scripts, not one huge message.
+- Rules
+  - Workers ground locally first (`oracle_rag_search` / grep docs/) before web research; cite doc sources, admit empty retrieval instead of guessing.
+  - Workers write results incrementally in small steps; assemble final artifacts with small scripts, not one huge message.
 - Long-lived artifacts live on persistent disk (~/downloads), not /tmp.
 - Never run heavyweight GPU models concurrently; route reviews to Inkling exclusively.

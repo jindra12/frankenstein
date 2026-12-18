@@ -5,7 +5,7 @@
 """
 title: Oracle Models
 description: Chat with all Oracle models and run specialists (translate, research, tts, stt transcription, dubbing, music, svg, image-to-video i2v animation).
-version: 1.9.47
+version: 1.9.48
 """
 
 import asyncio
@@ -459,7 +459,7 @@ class Tools:
         return (r.stdout or b'').decode(errors='replace') or (r.stderr or b'').decode(errors='replace')
 
     async def run_specialist(self, task: str, text: str) -> str:
-        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session (coordinator and Copilot workers use max reasoning) that spawns its own investigation and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
+        """Run a CPU specialist over HTTP. Tasks: 'research' = MiroThinker-1.7-mini (deep-research reasoning pipeline; input budget 64K tokens — long material gets truncated, keep prompts focused), 'translate' = Hy-MT2-30B-A3B (translation; input budget 32K tokens per call, chunk longer texts yourself), 'deep' = full copilot /research-style deep-research session (coordinator and Copilot workers use max reasoning) that spawns its own investigation, grounds itself first in the local docs/ knowledge base (oracle_rag_search), and consults the research AND translate specialists as tasks demand — best for thorough multi-part questions; slow (tens of minutes). DEEP RESEARCH ROUTING: when the user asks for deep research / a thorough investigated answer on anything beyond a simple lookup, prefer task='deep'; use 'research' for quick single-shot synthesis. Every specialist run first kills ComfyUI to free RAM/GPU for the CPU workload. UNLOAD RULE (owner directive): MiroThinker (port 10121) and Hy-MT2 (port 10122) must NOT stay resident — after the last specialist use in a conversation/task, run unload_specialists() so both llama-servers die. Use speak/compose_music/draw_svg for media."""
         # Free the render lane for every specialist run (CPU-heavy, RAM-hungry).
         try:
             req = urllib.request.Request(COMFY_CONTROL + '/kill', data=b'', method='POST')

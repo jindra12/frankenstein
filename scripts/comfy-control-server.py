@@ -36,7 +36,10 @@ DEEP_RESEARCH_PROMPT = """You are the Oracle deep-research orchestrator. Researc
 
 Use max reasoning for the coordinator and every reasoning-capable Copilot subagent.
 Read .github/skills/deep-research/SKILL.md before starting. Keep worker concurrency
-unchanged and keep briefs lean. Consult MiroThinker only through
+unchanged and keep briefs lean. Ground first in the local knowledge base: call
+oracle_rag_search (or grep docs/) for anything about this installation before web
+research, and cite the doc sources; if it has no answer, say so instead of guessing.
+Consult MiroThinker only through
 scripts/oracle-research.py (64K input budget), never its raw completion endpoint.
 Use hy-mt2 for translation (32K input budget). Unload CPU specialists when done.
 Deliver one synthesized, sourced report at the end."""
