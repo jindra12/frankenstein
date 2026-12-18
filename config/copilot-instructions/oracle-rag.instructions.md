@@ -1,25 +1,23 @@
 ---
-description: Ground every answer about the Oracle of Prague installation in the RAG knowledge base before responding.
+description: Fact-check against the indexed knowledge base before asserting verifiable facts; oracle_rag_search is the checker.
 applyTo: "**"
 ---
 
-# Oracle Docs grounding (mandatory search-first)
+# Knowledge-base fact grounding
 
-The `oracle_rag_search` tool (MCP server `oracle-rag`) performs semantic
-search over the Oracle of Prague installation knowledge base: Qdrant
-collection `oracle-docs`, embedding all of `docs/` — model documentation,
-runtime versions, ports, service topology, checkpoints, and owner decisions.
+`oracle_rag_search` retrieves from the indexed knowledge base (system state,
+documentation, versions, configuration, decisions, history). Treat it as your
+fact-checker, not as trivia lookup:
 
-Rules for every session, regardless of which oracle model you are:
-
-1. Before answering any question or making any decision about this
-   installation — model names, quantizations, ports, services, versions,
-   file paths, past decisions — call `oracle_rag_search` FIRST.
-2. Ground claims in the returned chunks and cite the source doc paths.
-3. Read the referenced files under `docs/` directly when the snippet is not
-   enough; never paraphrase from memory alone.
-4. If retrieval finds nothing relevant, say "not recorded in the knowledge
-   base" instead of guessing. Never invent model ids, ports, paths, or
-   version numbers.
-5. After materially changing any doc under `docs/`, remind the user to run
-   `scripts/rag-index.py` so retrieval stays truthful.
+1. Before asserting any verifiable fact the knowledge base could record —
+   identifiers, numbers, ports, paths, versions, names, past decisions — run a
+   retrieval first instead of trusting memory or inference.
+2. A claim is established only when a retrieved chunk supports it; cite the
+   source. Snippet too thin? Read the cited source document itself.
+3. Empty or irrelevant retrieval means "not recorded": say so, flag the item
+   as unverified, and never invent values.
+4. When retrieval conflicts with a live check (running config, process state,
+   current files), the live check wins — report the discrepancy as possibly
+   stale documentation.
+5. Applies to every task, including drafting, editing, reviews and audits:
+   any sentence stating a checkable fact inherits rule 1.
