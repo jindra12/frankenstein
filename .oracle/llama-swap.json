@@ -95,7 +95,13 @@
         ],
         "tools": true,
         "context": 65536,
-        "disableAuto": true
+        "disableAuto": true,
+        "reasoning": true,
+        "reasoning_efforts": [
+          "low",
+          "high",
+          "max"
+        ]
       },
       "metadata": {
         "processor": "gpu",
@@ -132,7 +138,13 @@
         ],
         "tools": true,
         "context": 524288,
-        "disableAuto": true
+        "disableAuto": true,
+        "reasoning": true,
+        "reasoning_efforts": [
+          "low",
+          "high",
+          "max"
+        ]
       },
       "metadata": {
         "processor": "gpu",
@@ -529,7 +541,13 @@
         ],
         "tools": true,
         "context": 262144,
-        "disableAuto": true
+        "disableAuto": true,
+        "reasoning": true,
+        "reasoning_efforts": [
+          "low",
+          "high",
+          "max"
+        ]
       },
       "metadata": {
         "processor": "gpu",
@@ -561,7 +579,13 @@
         ],
         "tools": true,
         "context": 524288,
-        "disableAuto": true
+        "disableAuto": true,
+        "reasoning": true,
+        "reasoning_efforts": [
+          "low",
+          "high",
+          "max"
+        ]
       },
       "metadata": {
         "processor": "gpu",
