@@ -10,7 +10,7 @@
     "llama-cpu": "v1.1.1 CPU-only native build; real MiniCPM5 inference with DSpark and Q8 KV passed",
     "inkling": "Restored original; concurrency validated",
     "minicpm5": "Exact Q4 + DSpark CPU; 512K slot allocated; 16,234-token prompt and conversational checks passed; full 512K throughput pending",
-    "startup": "Enabled oracle-gateway; startup hook preloads separate Vulkan Chonk only. Qwen exclusively Magnitude on demand; Gufo launcher disabled. ComfyUI service retained with boot startup disabled. Physical cold boot untested.",
+    "startup": "Gufo Qwen preloads at router start; Qwen/Chonk native mutual switching configured. ComfyUI boot remains disabled. Router restart guard fixed and actual start plus Qwen inference verified 2026-12-18; cold boot not tested.",
     "api": "Chat completions validated; responses pending",
     "qwen4": "Existing Swift Heretic weights registered with Magnitude 0.3.29; native ID local:qwen4-35b-a3b-q4_k_m:d5a8fa3058a8; on demand, no Gufo or boot preload. Short real response passed and unloaded, strictly serial with Inkling. Cold first load 183 seconds. benchmarks/magnitude-serial-smoke-2026-12-17.json",
     "embeddings": "BGE-M3 Q8 dense CPU; Unicode indexing and owner WebUI upload confirmed",
@@ -63,7 +63,8 @@
     "mail": "IMPLEMENTED & VALIDATED 2026-12-16: fully-local postfix MTA (module 93-mail, scripts/mail-service-setup.sh) on loopback+tailscale :25, virtual Maildir delivery to ~/Maildir/virtual/frankenstein for frankenstein@oracle-prague.tail07fa76.ts.net; boot-enabled; tooling scripts/mail-send.sh + scripts/mail-read.py; E2E inject->deliver->read validated both directions. docs/MAIL.md",
     "chonk": "AtomicChat uncensored Q4_K_M, exact hashes verified. Separate pinned llama.cpp Vulkan runtime on Radeon 8060S, three allocated 512K Q8 slots; chat and real tool roundtrip passed, 35\u201344 tok/s. Copilot/WebUI 64K/256K/512K profiles installed, Chonk default. Full 512K occupancy and cold boot untested. docs/CHONK.md Native Copilot greeting and WebUI 512K profile returned real replies; low/high/max reasoning exposed and high verified in rendered prompt.",
     "deep-research-reasoning": "Dedicated native Copilot research profile: coordinator and research/general-purpose/explore/task/plan workers use max reasoning, Chonk 512K. WebUI bridge uses same launcher. Configuration/native CLI readback and dispatch checks passed; no new research job launched for verification.",
-    "oracle-rag-mcp": "Streamable HTTP + stdio MCP server (scripts/oracle-rag-mcp.py, systemd oracle-rag-mcp.service, tailscale serve :8445) exposing oracle_rag_search over Qdrant oracle-docs; validated end-to-end from a fresh qwen4 Copilot session"
+    "oracle-rag-mcp": "Streamable HTTP + stdio MCP server (scripts/oracle-rag-mcp.py, systemd oracle-rag-mcp.service, tailscale serve :8445) exposing oracle_rag_search over Qdrant oracle-docs; validated end-to-end from a fresh qwen4 Copilot session",
+    "router-startup-recovery": "2026-12-18: fixed startup port guard rejecting recently closed TCP connections (SO_REUSEADDR). Regression fails before/passes after; live listener still rejected and reasoning controls preserved. Router restored; real Gufo Qwen high-effort reply passed. benchmarks/router-startup-recovery-2026-12-18.json"
   },
   "pending": {
     "hummingbird-xt": "5B weights downloaded; AMD inference stack segfaults on ROCm (flash-attn/aiter unavailable for py3.13); retry pending"
@@ -80,7 +81,5 @@
     "cpu": "CPU models are secondary to the primary GPU models."
   },
   "owner_handoff": "Qwen is Swift Heretic UD-Q4_K_XL on Gufo 0.42.0 with DFlash2. Inkling retains its original model on Magnitude but now unloads like ordinary on-demand models. Old Qwen folders detached/hidden from Magnitude; model files and private histories preserved.",
-  "staged": {
-    "qwen-chonk-switch": "Owner configuration-only change: next router start restores exact Gufo Swift Qwen with three 512K slots, preloads Qwen only, removes Magnitude Qwen registrations, and puts Qwen/Chonk in one native swap group. No activation or runtime test performed. docs/QWEN-CHONK-SWITCH.md"
-  }
+  "staged": {}
 }

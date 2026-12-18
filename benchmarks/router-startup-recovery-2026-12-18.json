@@ -1,0 +1,19 @@
+{
+  "date_utc": "2026-12-18T21:50:39.791817+00:00",
+  "failure": "Router startup guard failed with EADDRINUSE following service restart; systemd exhausted restart attempts.",
+  "observed_restart_utc": "2026-12-18T21:42:59Z",
+  "regression_before_fix": "recently closed TCP connection reproduces EADDRINUSE; actual listener and reasoning preservation checks pass",
+  "regression_after_fix": "3 checks pass: TIME_WAIT restart, live listener rejected, reasoning fields retained",
+  "fix": "SO_REUSEADDR on temporary startup guard socket; no SO_REUSEPORT",
+  "real_inference": {
+    "model": "qwen4",
+    "runtime": "Gufo 0.42.0",
+    "reasoning_effort": "high",
+    "reply": "Qwen ready",
+    "reasoning_returned": true,
+    "finish_reason": "stop"
+  },
+  "reasoning_controls_removed": false,
+  "chonk_loaded": false,
+  "production_restart_cycle_tested": false
+}

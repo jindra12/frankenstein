@@ -12,6 +12,14 @@ import socket
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def assert_router_port_free(port):
+    with socket.socket() as guard:
+        # Match the router listener's restart semantics: closing TCP sessions
+        # may leave TIME_WAIT sockets even after the old listener has exited.
+        # This still rejects an actual listening socket; do not use SO_REUSEPORT.
+        guard.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        guard.bind(('127.0.0.1', port))
+
 def configure_router(data, root=ROOT):
     data = copy.deepcopy(data)
     qwen = data['models']['qwen4']
@@ -30,8 +38,7 @@ def configure_router(data, root=ROOT):
 def main():
     os.umask(0o077)
     # A running router watches its file. Refuse to touch it or start a hot reload.
-    with socket.socket() as guard:
-        guard.bind(('127.0.0.1', int(os.environ.get('ORACLE_GATEWAY_PORT', '10110'))))
+    assert_router_port_free(int(os.environ.get('ORACLE_GATEWAY_PORT', '10110')))
     backup = ROOT/'.oracle/backups/qwen-chonk-switch'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     backup.mkdir(parents=True, exist_ok=True)
     def save(path, data, name):
